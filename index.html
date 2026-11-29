@@ -41,6 +41,7 @@ input,select,textarea{padding:9px;border:2px solid #9ca3af;border-radius:8px;fon
 .b-yellow{background:linear-gradient(135deg,#facc15,#ca8a04);color:#000}
 .b-fee{background:linear-gradient(135deg,#f59e0b,#b45309)}
 .b-exit{background:linear-gradient(135deg,#be123c,#7f1d1d)}
+.b-remark{background:linear-gradient(135deg,#0ea5e9,#0c4a6e)}
 .summary{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;align-items:center}
 .chip{padding:6px 12px;border-radius:20px;font-weight:bold;background:#e5e7eb;color:#111}
 .chip.total{background:#e0e7ff;color:#3730a3}
@@ -84,6 +85,8 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:600px){.grid2{grid-template-columns:1fr}}
 .sec{font-weight:bold;color:#4c1d95;border-bottom:2px solid #c4b5fd;padding-bottom:3px;margin-top:6px}
+.chk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chk label{flex-direction:row;align-items:center;font-weight:normal;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:11px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.3s;z-index:60;font-weight:bold;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 #toast.err{background:var(--red)}
@@ -106,7 +109,7 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
 #tbody .btn.del{background:linear-gradient(135deg,#ef4444,#991b1b)}
 #tbody .btn.exit{background:linear-gradient(135deg,#be123c,#7f1d1d)}
 #tbody .btn.fee{background:linear-gradient(135deg,#10b981,#065f46)}
-#tbody .btn.dash{background:linear-gradient(135deg,#e11d48,#9f1239)}
+#tbody .btn.remark{background:linear-gradient(135deg,#0ea5e9,#0c4a6e)}
 </style>
 </head>
 <body>
@@ -211,6 +214,16 @@ const ALERT_DAYS = [3, 5, 7];
 const DASH_MIN_DAYS = 2;
 const COOLDOWN_MS = 10000;
 const EXIT_REASONS = ['Transfer to another school', 'Parents request', 'Continuous absence', 'Misconduct', 'Fee default', 'Other'];
+const REMARK_TYPES = [
+  ['homework', 'ہوم ورک نہیں / Homework not done'],
+  ['copy', 'کاپی نامکمل / Copy incomplete'],
+  ['book', 'کتاب / کاپی نہیں لایا / Book or copy not brought'],
+  ['uniform', 'وردی نہیں / Uniform not worn'],
+  ['shoes', 'مقررہ جوتے نہیں / School shoes not worn'],
+  ['cleanliness', 'صفائی کر کے نہیں آیا / Not clean'],
+  ['property', 'اسکول کی املاک کو نقصان / Damage to school property'],
+  ['other', 'دیگر / Other']
+];
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -269,7 +282,7 @@ function toast(msg, err = false) {
 const state = {
   user: null, inited: false, classes: [], students: [], att: new Map(),
   classId: 'all', date: '', seq: 0, msgLang: store.get('msgLang') || 'ur',
-  alerts: [], dash: [], feeMap: {}, queue: [], queueDone: new Set(), lastWa: 0, cooldown: null
+  alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueDone: new Set(), lastWa: 0, cooldown: null
 };
 let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '';
 
@@ -320,14 +333,18 @@ async function upsertChunks(table, rows, opts) {
   return out;
 }
 async function insertChunks(table, rows) {
+  let out = [];
   for (let i = 0; i < rows.length; i += 500) {
-    const { error } = await sb.from(table).insert(rows.slice(i, i + 500));
+    const { data, error } = await sb.from(table).insert(rows.slice(i, i + 500)).select();
     if (error) throw error;
+    out = out.concat(data || []);
   }
+  return out;
 }
 
 function classNameOf(id) { return (state.classes.find(c => c.id === id) || {}).name || ''; }
 function classBase(id) { return Number((state.classes.find(c => c.id === id) || {}).base_fee || 0); }
+function remarkLabel(code) { const f = REMARK_TYPES.find(x => x[0] === code); return f ? f[1] : code; }
 
 function messageText(name, status, date) {
   if (state.msgLang === 'en') {
@@ -458,6 +475,13 @@ async function loadFeeMap() {
   state.feeMap = {};
   (data || []).forEach(r => { state.feeMap[r.student_id] = (state.feeMap[r.student_id] || 0) + Number(r.outstanding || 0); });
 }
+async function loadRemarkCounts() {
+  state.remarkCount = new Map();
+  const ids = state.students.map(s => s.id);
+  if (!ids.length) return;
+  const { data } = await sb.from('student_remarks').select('student_id').in('student_id', ids);
+  (data || []).forEach(r => state.remarkCount.set(r.student_id, (state.remarkCount.get(r.student_id) || 0) + 1));
+}
 async function loadDay() {
   if (!state.classes.length) return;
   const seq = ++state.seq;
@@ -488,12 +512,13 @@ async function loadDay() {
     }
   }
   await loadFeeMap();
+  await loadRemarkCounts();
   await loadAlerts();
   await loadDashboard();
   render();
 }
 
-/* ---------- الرٹ اور ڈیش بورڈ (مسلسل غیر حاضری / چھٹی / لیٹ) ---------- */
+/* ---------- الرٹ اور ڈیش بورڈ ---------- */
 async function loadAlerts() {
   state.alerts = [];
   const ids = state.students.map(s => s.id);
@@ -515,7 +540,6 @@ async function loadAlerts() {
   });
   state.alerts.sort((a, b) => b.days - a.days);
 }
-// مسلسل 2 یا زیادہ دن غیر حاضر، چھٹی یا لیٹ (آج تک)
 async function loadDashboard() {
   state.dash = [];
   const ids = state.students.map(s => s.id);
@@ -543,11 +567,12 @@ function renderDashboard() {
   if (!state.dash.length) { $('dashBox').innerHTML = ''; return; }
   $('dashBox').innerHTML = `<div class="dash"><h3>🚨 مسلسل ${DASH_MIN_DAYS} یا زیادہ دن غیر حاضر / چھٹی / لیٹ (${state.dash.length})</h3>
     <div class="tw"><table>
-      <tr><th>#</th><th>نام</th><th>کلاس</th><th>ایڈمیشن</th><th>مسلسل دن</th><th>غیر حاضر</th><th>چھٹی</th><th>لیٹ</th><th>پیغام</th></tr>
+      <tr><th>#</th><th>نام</th><th>کلاس</th><th>ایڈمیشن</th><th>مسلسل دن</th><th>غیر حاضر</th><th>چھٹی</th><th>لیٹ</th><th>ریمارکس</th><th>پیغام</th></tr>
       ${state.dash.map((d, i) => `<tr>
         <td>${i + 1}</td><td><b>${esc(d.s.name)}</b></td><td>${esc(classNameOf(d.s.class_id))}</td>
         <td>${esc(d.s.admission_no)}</td><td><b class="warn">${d.days}</b></td>
         <td>${d.kinds.A}</td><td>${d.kinds.L}</td><td>${d.kinds.T}</td>
+        <td>${state.remarkCount.get(d.s.id) || 0}</td>
         <td class="nowrap">
           <button class="btn sm b-wa" data-dwa="${d.s.id}">📲 واٹس ایپ</button>
           <button class="btn sm b-sms" data-dsms="${d.s.id}">📱 SMS</button>
@@ -618,6 +643,7 @@ function render() {
         <button class="btn sm face" data-act="face" data-id="${s.id}">📸 Face</button>
         <button class="btn sm purple" data-act="profile" data-id="${s.id}">📋 Profile</button>
         <button class="btn sm form" data-act="form" data-id="${s.id}">📝 Form</button>
+        <button class="btn sm remark" data-act="remark" data-id="${s.id}">📝 ریمارکس (${state.remarkCount.get(s.id) || 0})</button>
       </td>
       <td><button class="btn sm edit" data-act="edit" data-id="${s.id}">✏️ Edit</button></td>
       <td><button class="btn sm del" data-act="del" data-id="${s.id}">🗑️ Delete</button></td>
@@ -688,13 +714,63 @@ $('tbody').addEventListener('click', e => {
     case 'face': openFaceRegister(s); break;
     case 'profile': openProfile(s); break;
     case 'form': openStudentForm(s, true); break;
+    case 'remark': openRemarks(s); break;
     case 'edit': openStudentForm(s); break;
     case 'del': deleteStudent(s); break;
     case 'exit': openExitForm(s); break;
   }
 });
 
-/* ---------- ڈیش بورڈ کے پیغامات (ٹیبل فارمیٹ) ---------- */
+/* ---------- ریمارکس ---------- */
+async function openRemarks(s) {
+  const { data: list, error } = await sb.from('student_remarks').select('*')
+    .eq('student_id', s.id).order('remark_date', { ascending: false }).limit(100);
+  if (error) return toast(error.message, true);
+  const hist = (list || []).map(r => `<tr><td>${prettyDate(r.remark_date)}</td><td>${esc(remarkLabel(r.category))}</td>
+    <td>${esc(r.subject || '—')}</td><td>${esc(r.detail || '—')}</td></tr>`).join('');
+  openModal(`📝 ریمارکس: ${s.name}`, `
+    <div class="sec">نیا ریمارک / New remark</div>
+    <label>تاریخ / Date<input type="date" id="rmDate" value="${state.date}"></label>
+    <div class="chk">
+      ${REMARK_TYPES.map(([k, l]) => `<label><input type="checkbox" class="rmChk" value="${k}"> ${esc(l)}</label>`).join('')}
+    </div>
+    <label>مضمون (اگر کاپی یا کتاب کی کمی ہو) / Subject (optional)<input id="rmSubj" placeholder="مثلاً: ریاضی / Maths"></label>
+    <label>تفصیل / Detail (optional)<textarea id="rmDetail" rows="2" style="width:100%"></textarea></label>
+    <div class="ma"><button class="btn b-green" id="rmSave">💾 ریمارک محفوظ کریں</button></div>
+    <div class="sec">پچھلے ریمارکس / Previous remarks</div>
+    <div class="tw">${hist ? `<table><tr><th>تاریخ</th><th>قسم</th><th>مضمون</th><th>تفصیل</th></tr>${hist}</table>` : '<p class="hint">کوئی ریمارک نہیں</p>'}</div>
+    <div class="sec">والدین کو پیغام / Message to parents</div>
+    <div class="ma">
+      <button class="btn b-wa" id="rmWa">📲 واٹس ایپ (ٹیبل)</button>
+      <button class="btn b-sms" id="rmSms">📱 SMS (ٹیبل)</button>
+    </div>`);
+  $('rmSave').onclick = async () => {
+    const picks = [...document.querySelectorAll('.rmChk:checked')].map(x => x.value);
+    if (!picks.length) return toast('کم از کم ایک قسم منتخب کریں', true);
+    const rows = picks.map(c => ({
+      student_id: s.id, remark_date: $('rmDate').value || state.date, category: c,
+      subject: $('rmSubj').value.trim() || null, detail: $('rmDetail').value.trim() || null, created_by: state.user.id
+    }));
+    const { error: e } = await sb.from('student_remarks').insert(rows);
+    if (e) return toast(e.message, true);
+    toast('✅ ریمارک محفوظ ہو گیا');
+    await loadRemarkCounts();
+    openRemarks(s);
+    render();
+  };
+  $('rmWa').onclick = () => sendRaw(s, 'wa', remarkTableText(s, list || []));
+  $('rmSms').onclick = () => sendRaw(s, 'sms', remarkTableText(s, list || []));
+}
+function remarkTableText(s, list) {
+  const top = list.slice(0, 10);
+  const lines = top.map(r => `${prettyDate(r.remark_date)} | ${remarkLabel(r.category)} | ${r.subject || '-'}`).join('\n');
+  if (state.msgLang === 'en') {
+    return `Assalam o Alaikum!\nStudent: ${s.name} (${s.admission_no})\nClass: ${classNameOf(s.class_id)}\nRemarks (Date | Type | Subject):\n${lines || 'No remarks'}\n\nAl Suffah High School`;
+  }
+  return `السلام علیکم!\nطالب علم: ${s.name} (${s.admission_no})\nکلاس: ${classNameOf(s.class_id)}\nریمارکس (تاریخ | قسم | مضمون):\n${lines || 'کوئی ریمارک نہیں'}\n\nالصفہ پبلک ہائی اسکول`;
+}
+
+/* ---------- ڈیش بورڈ کے پیغامات ---------- */
 function dashMessageText(d) {
   const rows = `Date: ${prettyDate(state.date)}\nAbsent: ${d.kinds.A} | Leave: ${d.kinds.L} | Late: ${d.kinds.T} | Consecutive days: ${d.days}`;
   if (state.msgLang === 'en') {
@@ -707,8 +783,7 @@ document.addEventListener('click', e => {
   if (w) {
     const id = Number(w.dataset.dwa || w.dataset.dsms);
     const d = state.dash.find(x => x.s.id === id);
-    if (!d) return;
-    sendRaw(d.s, w.dataset.dwa ? 'wa' : 'sms', dashMessageText(d));
+    if (d) sendRaw(d.s, w.dataset.dwa ? 'wa' : 'sms', dashMessageText(d));
     return;
   }
   if (e.target.closest('[data-dashall]')) {
@@ -1348,7 +1423,7 @@ $('fileInput').onchange = async e => {
 $('backupBtn').onclick = async () => {
   try {
     toast(t('working'));
-    const [classes, students, attendance, message_logs, audit, fv, fp, fa, fs, ex, exits] = await Promise.all([
+    const [classes, students, attendance, message_logs, audit, fv, fp, fa, fs, ex, exits, remarks] = await Promise.all([
       fetchAll('classes', 'id,name,sort_order,base_fee'),
       fetchAll('students', '*'),
       fetchAll('attendance', 'id,student_id,date,status'),
@@ -1359,13 +1434,14 @@ $('backupBtn').onclick = async () => {
       fetchAll('fee_payment_allocations', '*'),
       fetchAll('fee_settings', '*'),
       fetchAll('expenses', '*'),
-      fetchAll('student_exits', '*')
+      fetchAll('student_exits', '*'),
+      fetchAll('student_remarks', '*')
     ]);
     const payload = {
-      version: 4, created_at: new Date().toISOString(),
+      version: 5, created_at: new Date().toISOString(),
       classes, students, attendance, message_logs, attendance_audit_logs: audit,
       fee_vouchers: fv, fee_payments: fp, fee_payment_allocations: fa, fee_settings: fs, expenses: ex,
-      student_exits: exits
+      student_exits: exits, student_remarks: remarks
     };
     downloadBlob(`backup_${todayStr()}.json`, new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     toast(t('backupDone'));
@@ -1488,6 +1564,14 @@ async function restoreData(p) {
       note: x.note ?? null, action_date: x.action_date ?? null
     })).filter(r => r.student_id);
     if (exitRows.length) await insertChunks('student_exits', exitRows);
+  }
+
+  if (Array.isArray(p.student_remarks) && p.student_remarks.length) {
+    const remRows = p.student_remarks.map(r => ({
+      student_id: oldStudentToNew.get(r.student_id), remark_date: r.remark_date, category: r.category,
+      subject: r.subject ?? null, detail: r.detail ?? null
+    })).filter(r => r.student_id);
+    if (remRows.length) await insertChunks('student_remarks', remRows);
   }
 }
 

@@ -42,6 +42,7 @@ input,select,textarea{padding:9px;border:2px solid #9ca3af;border-radius:8px;fon
 .b-fee{background:linear-gradient(135deg,#f59e0b,#b45309)}
 .b-exit{background:linear-gradient(135deg,#be123c,#7f1d1d)}
 .b-remark{background:linear-gradient(135deg,#0ea5e9,#0c4a6e)}
+.b-hw{background:linear-gradient(135deg,#16a34a,#14532d)}
 .summary{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;align-items:center}
 .chip{padding:6px 12px;border-radius:20px;font-weight:bold;background:#e5e7eb;color:#111}
 .chip.total{background:#e0e7ff;color:#3730a3}
@@ -149,6 +150,7 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
     <button class="btn b-indigo" id="recordsBtn">📚 Records / Exited students</button>
     <button class="btn b-green" id="markAllBtn">✅ Mark all present</button>
     <button class="btn b-purple" id="faceCheckBtn">📷 Face check-in</button>
+    <button class="btn b-hw" id="hwBtn">📚 ہوم ورک / Homework</button>
   </section>
 
   <section class="card summary" id="summary"></section>
@@ -769,6 +771,104 @@ function remarkTableText(s, list) {
   }
   return `السلام علیکم!\nطالب علم: ${s.name} (${s.admission_no})\nکلاس: ${classNameOf(s.class_id)}\nریمارکس (تاریخ | قسم | مضمون):\n${lines || 'کوئی ریمارک نہیں'}\n\nالصفہ پبلک ہائی اسکول`;
 }
+
+/* ---------- ہوم ورک (کلاس وار، مضمون وار، ٹیبل) ---------- */
+async function openHomework() {
+  const cid = state.classId !== 'all' ? state.classId : (state.classes[0] || {}).id;
+  const clsOpts = state.classes.map(c => `<option value="${c.id}" ${String(c.id) === String(cid) ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  openModal('📚 ہوم ورک / Homework', `
+    <div class="sec">نیا ہوم ورک / New homework</div>
+    <div class="grid2">
+      <label>کلاس / Class<select id="hwCls">${clsOpts}</select></label>
+      <label>تاریخ / Date<input type="date" id="hwDate" value="${state.date}"></label>
+      <label>مضمون / Subject<input id="hwSubj" placeholder="مثلاً: ریاضی / Maths"></label>
+      <label>کام / Task<input id="hwTask" placeholder="مثلاً: Exercise 3.2 مکمل کریں"></label>
+    </div>
+    <div class="ma"><button class="btn b-green" id="hwSave">💾 ہوم ورک محفوظ کریں</button></div>
+    <div class="sec">ہوم ورک کی فہرست / Homework list</div>
+    <div id="hwList" class="tw"></div>
+    <div class="ma"><button class="btn b-wa" id="hwWa">📲 واٹس ایپ (ٹیبل)</button><button class="btn b-sms" id="hwSms">📱 SMS (ٹیبل)</button></div>`);
+  $('hwCls').onchange = loadHwList;
+  $('hwSave').onclick = saveHomework;
+  $('hwWa').onclick = () => sendHwToParents('wa');
+  $('hwSms').onclick = () => sendHwToParents('sms');
+  loadHwList();
+}
+async function loadHwList() {
+  const cid = Number($('hwCls').value);
+  const { data, error } = await sb.from('homework').select('*').eq('class_id', cid)
+    .order('hw_date', { ascending: false }).order('subject').limit(100);
+  if (error) return toast(error.message, true);
+  $('hwList').innerHTML = (data || []).length ? `<table>
+    <tr><th>تاریخ</th><th>مضمون</th><th>کام</th><th>عمل</th></tr>
+    ${data.map(h => `<tr><td>${prettyDate(h.hw_date)}</td><td><b>${esc(h.subject)}</b></td><td>${esc(h.task)}</td>
+      <td><button class="btn sm del" data-hwdel="${h.id}">🗑️ حذف</button></td></tr>`).join('')}
+  </table>` : '<p class="hint">اس کلاس کا کوئی ہوم ورک درج نہیں</p>';
+}
+async function saveHomework() {
+  const cid = Number($('hwCls').value), subj = $('hwSubj').value.trim(), task = $('hwTask').value.trim();
+  if (!subj || !task) return toast('مضمون اور کام لکھیں', true);
+  const { error } = await sb.from('homework').insert({
+    class_id: cid, subject: subj, task, hw_date: $('hwDate').value || state.date, created_by: state.user.id
+  });
+  if (error) return toast(error.message, true);
+  $('hwSubj').value = ''; $('hwTask').value = '';
+  toast('✅ ہوم ورک محفوظ ہو گیا');
+  loadHwList();
+}
+document.addEventListener('click', async e => {
+  const d = e.target.closest('[data-hwdel]');
+  if (!d) return;
+  if (!confirm('یہ ہوم ورک حذف کریں؟')) return;
+  const { error } = await sb.from('homework').delete().eq('id', Number(d.dataset.hwdel));
+  if (error) return toast(error.message, true);
+  loadHwList();
+});
+async function sendHwToParents(channel) {
+  const cid = Number($('hwCls').value);
+  const cname = classNameOf(cid);
+  const { data } = await sb.from('homework').select('*').eq('class_id', cid)
+    .eq('hw_date', $('hwDate').value || state.date).order('subject');
+  const rows = (data || []).map(h => `${h.subject} | ${h.task}`).join('\n');
+  const students = state.students.filter(s => s.class_id === cid);
+  if (!students.length) return toast('اس کلاس میں طلباء نہیں', true);
+  if (!rows) return toast('اس تاریخ کا ہوم ورک نہیں ملا', true);
+  const text = state.msgLang === 'en'
+    ? `Assalam o Alaikum!\nClass: ${cname}\nHomework (${prettyDate($('hwDate').value || state.date)}):\nSubject | Task\n${rows}\n\nAl Suffah High School`
+    : `السلام علیکم!\nکلاس: ${cname}\nہوم ورک (${prettyDate($('hwDate').value || state.date)}):\nمضمون | کام\n${rows}\n\nالصفہ پبلک ہائی اسکول`;
+  state.queue = students.map(s => s.id);
+  state.queueDone = new Set();
+  state.lastWa = 0;
+  state.hwText = text;
+  state.hwChannel = channel;
+  openModal(`📨 ہوم ورک پیغام (${students.length})`, '');
+  renderHwQueue();
+}
+function renderHwQueue() {
+  const list = state.queue.map(id => state.students.find(x => x.id === id)).filter(Boolean);
+  const next = list.find(s => !state.queueDone.has(s.id));
+  const remaining = state.lastWa + COOLDOWN_MS - Date.now();
+  clearTimeout(state.cooldown);
+  if (next && remaining > 0) state.cooldown = setTimeout(renderHwQueue, remaining + 50);
+  const label = !next ? '✅ All messages sent' : remaining > 0 ? `Wait ${Math.ceil(remaining / 1000)} sec...` : `▶ Next: ${next.name}`;
+  $('modalBody').innerHTML = `
+    <p class="hint">ہر کلک پر پیغام تیار کھلے گا، وہاں Send دبائیں۔ ہر پیغام کے درمیان 10 سیکنڈ کا وقفہ ہے۔</p>
+    <div class="actions" style="margin:10px 0">
+      <button class="btn b-wa" id="queueNext" ${(!next || remaining > 0) ? 'disabled' : ''}>${label}</button>
+    </div>
+    <table><tr><th>#</th><th>نام</th><th>موبائل</th><th>✔</th></tr>
+      ${list.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.mobile)}</td>
+        <td>${state.queueDone.has(s.id) ? '✅' : ''}</td></tr>`).join('')}
+    </table>`;
+  const btn = $('queueNext');
+  if (btn && next) btn.onclick = () => {
+    state.lastWa = Date.now();
+    state.queueDone.add(next.id);
+    sendRaw(next, state.hwChannel, state.hwText);
+    renderHwQueue();
+  };
+}
+$('hwBtn').onclick = openHomework;
 
 /* ---------- ڈیش بورڈ کے پیغامات ---------- */
 function dashMessageText(d) {
@@ -1423,7 +1523,7 @@ $('fileInput').onchange = async e => {
 $('backupBtn').onclick = async () => {
   try {
     toast(t('working'));
-    const [classes, students, attendance, message_logs, audit, fv, fp, fa, fs, ex, exits, remarks] = await Promise.all([
+    const [classes, students, attendance, message_logs, audit, fv, fp, fa, fs, ex, exits, remarks, hw] = await Promise.all([
       fetchAll('classes', 'id,name,sort_order,base_fee'),
       fetchAll('students', '*'),
       fetchAll('attendance', 'id,student_id,date,status'),
@@ -1435,13 +1535,14 @@ $('backupBtn').onclick = async () => {
       fetchAll('fee_settings', '*'),
       fetchAll('expenses', '*'),
       fetchAll('student_exits', '*'),
-      fetchAll('student_remarks', '*')
+      fetchAll('student_remarks', '*'),
+      fetchAll('homework', '*')
     ]);
     const payload = {
-      version: 5, created_at: new Date().toISOString(),
+      version: 6, created_at: new Date().toISOString(),
       classes, students, attendance, message_logs, attendance_audit_logs: audit,
       fee_vouchers: fv, fee_payments: fp, fee_payment_allocations: fa, fee_settings: fs, expenses: ex,
-      student_exits: exits, student_remarks: remarks
+      student_exits: exits, student_remarks: remarks, homework: hw
     };
     downloadBlob(`backup_${todayStr()}.json`, new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     toast(t('backupDone'));
@@ -1572,6 +1673,13 @@ async function restoreData(p) {
       subject: r.subject ?? null, detail: r.detail ?? null
     })).filter(r => r.student_id);
     if (remRows.length) await insertChunks('student_remarks', remRows);
+  }
+
+  if (Array.isArray(p.homework) && p.homework.length) {
+    const hwRows = p.homework.map(h => ({
+      class_id: oldClassToNew.get(h.class_id), subject: h.subject, hw_date: h.hw_date, task: h.task
+    })).filter(h => h.class_id);
+    if (hwRows.length) await insertChunks('homework', hwRows);
   }
 }
 

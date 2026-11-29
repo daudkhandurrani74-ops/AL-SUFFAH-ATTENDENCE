@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,13 +13,14 @@
 *{box-sizing:border-box}
 body{font-family:Tahoma,Arial,sans-serif;background:#f0f4ff;margin:0;padding:10px;color:#111;font-size:14px}
 .ur{font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif;line-height:1.9}
-.school{font-size:20px;font-weight:900;letter-spacing:1px;text-align:center;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.35);margin-bottom:8px}
-.top{background:linear-gradient(90deg,#4c1d95,#1d4ed8,#0891b2);border-radius:14px;padding:12px;margin-bottom:10px}
+.top{background:linear-gradient(90deg,#4c1d95,#1d4ed8,#0891b2);color:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.school{font-size:20px;font-weight:900;letter-spacing:1px;text-align:center;text-shadow:0 2px 4px rgba(0,0,0,.35);margin-bottom:8px}
 .card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 h3{margin:0 0 8px;font-size:16px}h4{margin:10px 0 6px}
 label{display:flex;flex-direction:column;gap:3px;font-weight:bold;font-size:12px;color:#111}
 input,select,textarea{padding:8px;border:2px solid #9ca3af;border-radius:8px;font-size:15px;background:#fff;color:#111;max-width:100%;font-family:inherit}
 textarea{width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
 .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
 .help{font-size:12px;color:#374151;background:#f8fafc;border-right:4px solid #6366f1;padding:6px 8px;border-radius:6px;margin:4px 0}
 .btn{border:none;color:#fff;padding:9px 12px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:13px;box-shadow:0 4px 0 rgba(0,0,0,.25);display:inline-block;background:#6c757d}
@@ -48,6 +49,7 @@ textarea{width:100%}
 .kpi{background:linear-gradient(135deg,#fff,#eef2ff);border-radius:14px;padding:12px;text-align:center;box-shadow:0 6px 14px rgba(79,70,229,.15)}
 .kpi b{display:block;font-size:20px;color:#3730a3}.kpi span{font-size:12px;color:#374151}
 .bigCount{font-size:26px;font-weight:900;color:#991b1b;background:#fee2e2;border-radius:12px;padding:10px;text-align:center;margin:8px 0}
+.warnBox{background:#fef2f2;border:2px solid #f87171;border-radius:10px;padding:10px;margin:8px 0;font-weight:bold;color:#991b1b}
 table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
 th,td{border:1px solid #d1d5db;padding:6px;text-align:center;color:#111}
 th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
@@ -69,12 +71,8 @@ tr.rowR td{background:#fecaca!important}
 .copy .sig{display:flex;justify-content:flex-end;margin-top:6mm;font-size:11px}
 .copy .note{font-size:10px;border-top:1px dashed #666;margin-top:3px;padding-top:2px}
 .adv{text-align:center;color:#065f46;font-weight:bold;font-size:11px}
-.epBox{border:4px double #0f766e;border-radius:14px;padding:12px;text-align:center;background:#fff;margin:8px auto;max-width:520px}
-.epBox .h{font-size:20px;font-weight:900;color:#065f46}
-.epBox .stamp{font-size:26px;font-weight:900;color:#15803d;border:4px solid #15803d;display:inline-block;padding:2px 12px;border-radius:10px;transform:rotate(-4deg);margin:6px 0}
-.epBox .amt{font-size:30px;font-weight:900;color:#111}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:10px;z-index:50}
-.mbox{background:#fff;border-radius:14px;padding:16px;width:min(720px,100%);max-height:90vh;overflow:auto}
+.mbox{background:#fff;border-radius:14px;padding:16px;width:min(900px,100%);max-height:90vh;overflow:auto}
 .ma{display:flex;justify-content:flex-end;margin-top:10px;gap:8px;flex-wrap:wrap}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#198754;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.3s;z-index:60;font-weight:bold;max-width:90vw;text-align:center}
 #toast.show{opacity:1}#toast.err{background:#dc2626}
@@ -88,11 +86,11 @@ tr.rowR td{background:#fecaca!important}
 <div id="login" class="login" hidden>
   <div class="lc">
     <div class="school" style="color:#4c1d95;text-shadow:none">AL SUFFAH PUBLIC HIGH SCHOOL</div>
-    <input id="lPhone" type="tel" placeholder="موبائل نمبر (03001234567)">
-    <input id="lPass" type="password" placeholder="پاس ورڈ / Password">
-    <button class="btn b-blue" id="lBtn">🔐 لاگ اِن / Login</button>
+    <input id="lPhone" type="tel" placeholder="Mobile number (03001234567)">
+    <input id="lPass" type="password" placeholder="Password">
+    <button class="btn b-blue" id="lBtn">🔐 Login</button>
     <p id="lMsg" class="msg"></p>
-    <a href="index.html">← حاضری / Attendance</a>
+    <a href="index.html">← Attendance</a>
   </div>
 </div>
 
@@ -100,73 +98,75 @@ tr.rowR td{background:#fecaca!important}
   <div class="top">
     <div class="school">🏫 AL SUFFAH PUBLIC HIGH SCHOOL</div>
     <div class="row2" style="justify-content:center">
-      <a class="btn b-blue" href="index.html">🏫 حاضری</a>
+      <a class="btn b-blue" href="index.html">🏫 Attendance</a>
       <span id="who" style="font-size:13px;color:#fff"></span>
       <button class="btn b-red" id="logout">Logout</button>
     </div>
   </div>
 
-  <section class="card">
-    <div class="row2">
-      <label>سال / Year<select id="pY"></select></label>
-      <label>مہینہ / Month<select id="pM"></select></label>
-      <label>کلاس / Class<select id="pC"></select></label>
-      <label>کاغذ / Paper<select id="psize"><option value="A4">A4</option><option value="Legal">Legal</option></select></label>
-      <label>رخ / Orientation<select id="porient"><option value="portrait">عمودی</option><option value="landscape">افقی</option></select></label>
-      <label>بل کی زبان / Bill<select id="blang"><option value="ur">اردو</option><option value="en">English</option><option value="both">اردو + English</option></select></label>
-      <label>پیغام کی زبان / Message<select id="mlang"><option value="ur">اردو</option><option value="en">English</option></select></label>
-    </div>
-    <div class="help">📌 سال، مہینہ اور کلاس یہیں سے چنیں۔ بل اور رپورٹ اسی مہینے کے مطابق بنیں گے۔</div>
+  <section class="card bar">
+    <label>Year<select id="pY"></select></label>
+    <label>Month<select id="pM"></select></label>
+    <label>Class<select id="pC"></select></label>
+    <label>Paper<select id="psize"><option value="A4">A4</option><option value="Legal">Legal</option></select></label>
+    <label>Orientation<select id="porient"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+    <label>Bill language<select id="blang"><option value="en">English</option><option value="ur">اردو</option><option value="both">Both</option></select></label>
+    <label>Message language<select id="mlang"><option value="en">English</option><option value="ur">اردو</option></select></label>
+    <label>Screen language<select id="uilang"><option value="en">English</option><option value="ur">اردو</option></select></label>
   </section>
 
   <nav class="tabs">
-    <button data-tab="gen" id="t-gen">📊 خلاصہ اور نیا مہینہ</button>
-    <button data-tab="pay" id="t-pay">💵 فیس وصولی</button>
-    <button data-tab="bills" id="t-bills">📄 بل</button>
-    <button data-tab="def" id="t-def">⚠️ ڈیفالٹرز</button>
-    <button data-tab="exp" id="t-exp">🧾 آمدن اور اخراجات</button>
-    <button data-tab="set" id="t-set">⚙️ ترتیب</button>
+    <button data-tab="gen" id="t-gen">📊 Summary & New Month Bill</button>
+    <button data-tab="pay" id="t-pay">💵 Payment</button>
+    <button data-tab="bills" id="t-bills">📄 Bills</button>
+    <button data-tab="def" id="t-def">⚠️ Defaulters</button>
+    <button data-tab="exp" id="t-exp">🧾 Income & Expenses</button>
+    <button data-tab="set" id="t-set">⚙️ Settings</button>
   </nav>
 
   <!-- خلاصہ اور نیا مہینہ -->
   <section id="tab-gen" class="tab">
     <div class="card">
-      <h3>📥 نیا مہینہ بنائیں</h3>
-      <div class="help">📌 یہ بٹن ہر مہینے صرف ایک بار دبائیں۔ اس سے منتخب مہینے کے وائوچر بنتے ہیں۔ دوبارہ دبانے سے پرانے وائوچر نہیں بدلتے۔</div>
+      <h3>📥 Create new month vouchers</h3>
+      <div class="help">📌 Press once per month. Creates vouchers for the selected month. Pressing again does not change old vouchers.</div>
       <div class="row2">
-        <button class="btn b-green" id="genBtn">📥 منتخب مہینے کے وائوچر بنائیں</button>
-        <button class="btn b-indigo" id="reportBtn">📈 رپورٹس</button>
+        <button class="btn b-green" id="genBtn">📥 Generate vouchers</button>
+        <button class="btn b-indigo" id="reportBtn">📈 Reports</button>
       </div>
     </div>
     <div class="kpis" id="kpis"></div>
-    <div class="card"><div id="sumT"></div></div>
+    <div class="card"><div id="sumT" class="tw"></div></div>
   </section>
 
-  <!-- فیس وصولی -->
+  <!-- ادائیگی -->
   <section id="tab-pay" class="tab" hidden>
     <div class="card" style="border:2px solid #818cf8">
-      <h3>⚡ ایڈمیشن نمبر لکھیں اور Enter دبائیں</h3>
+      <h3>⚡ Type admission no and press Enter</h3>
       <div class="row2">
-        <input id="qAdm" style="flex:1" autocomplete="off" placeholder="ایڈمیشن نمبر">
-        <button class="btn b-indigo" id="findBtn">🔎 تلاش</button>
+        <input id="qAdm" style="flex:1" autocomplete="off" placeholder="Admission no">
+        <button class="btn b-indigo" id="findBtn">🔎 Find</button>
       </div>
       <div id="payPanel"></div>
     </div>
     <div id="rcptArea"></div>
+
     <div class="card">
+      <h3>📋 Payments table</h3>
+      <div class="help">📌 Choose the period, then <b>👁 Print preview</b> shows the table first. <b>🖨 Print</b> prints it.</div>
       <div class="row2">
-        <button class="btn b-blue" data-k="today">آج</button>
-        <button class="btn b-indigo" data-k="yesterday">کل</button>
-        <button class="btn b-purple" data-k="week">پورا ہفتہ</button>
+        <button class="btn b-blue" data-k="today">Today</button>
+        <button class="btn b-indigo" data-k="yesterday">Yesterday</button>
+        <button class="btn b-purple" data-k="week">Whole week</button>
       </div>
       <div class="row2">
-        <label>سے<input type="date" id="pFrom"></label>
-        <label>تک<input type="date" id="pTo"></label>
-        <button class="btn b-teal" data-k="range">تاریخ کی رینج</button>
+        <label>From<input type="date" id="pFrom"></label>
+        <label>To<input type="date" id="pTo"></label>
+        <button class="btn b-teal" data-k="range">Date range</button>
       </div>
       <div class="row2">
-        <button class="btn b-dark" id="plPrint">🖨 فہرست پرنٹ</button>
-        <button class="btn b-wa" id="plSendAll">📨 سب کو واٹس ایپ</button>
+        <button class="btn b-gold" id="plPreview">👁 Print preview</button>
+        <button class="btn b-dark" id="plPrint">🖨 Print</button>
+        <button class="btn b-wa" id="plSendAll">📨 Send to all (one by one)</button>
       </div>
     </div>
     <div class="card"><div id="payListT"></div></div>
@@ -175,19 +175,19 @@ tr.rowR td{background:#fecaca!important}
   <!-- بل -->
   <section id="tab-bills" class="tab" hidden>
     <div class="card">
-      <div class="help">📌 <b>نیا مہینے کا بل</b> یہیں سے پرنٹ ہوگا: کلاس منتخب کریں، پھر <b>🖨 کلاس کے سب بل</b> دبائیں۔ کسی ایک بچے کا بل <b>🖨</b> سے نکلے گا۔ بل میں پچھلے مہینوں کا بقایا اور کل باقی رقم دکھتی ہے۔</div>
+      <div class="help">📌 <b>New month bill</b> prints from here: choose class, then <b>🖨 All bills of class</b>. For one student press <b>🖨</b>. Bill shows previous dues and total balance.</div>
       <div class="row2">
-        <input id="bQ" style="flex:1" placeholder="نام / ایڈمیشن / موبائل">
-        <button class="btn b-purple" id="bAllBtn">🖨 کلاس کے سب بل</button>
-        <button class="btn b-blue" id="bSelBtn">🖨 منتخب بل</button>
-        <button class="btn b-gold" id="noteBtn">📝 بل کا نوٹ</button>
+        <input id="bQ" style="flex:1" placeholder="Name / admission / mobile">
+        <button class="btn b-purple" id="bAllBtn">🖨 All bills of class</button>
+        <button class="btn b-blue" id="bSelBtn">🖨 Selected bills</button>
+        <button class="btn b-gold" id="noteBtn">📝 Bill note</button>
       </div>
       <div class="row2">
-        <label>بقایا کی تفصیل<select id="dueMode"><option value="full">مہینہ وار</option><option value="total">صرف کل</option></select></label>
+        <label>Dues detail<select id="dueMode"><option value="full">Month-wise</option><option value="total">Total only</option></select></label>
       </div>
     </div>
     <div class="card tw"><table>
-      <thead><tr><th>✔</th><th>#</th><th>نام</th><th>ایڈمیشن</th><th>کلاس</th><th>واجب (اس ماہ)</th><th>پچھلا بقایا</th><th>کل باقی</th><th>حیثیت</th><th>عمل</th></tr></thead>
+      <thead><tr><th>✔</th><th>#</th><th>Name</th><th>Adm</th><th>Class</th><th>Billed (this month)</th><th>Previous due</th><th>Total balance</th><th>Status</th><th>Action</th></tr></thead>
       <tbody id="bTb"></tbody>
     </table></div>
   </section>
@@ -196,25 +196,25 @@ tr.rowR td{background:#fecaca!important}
   <section id="tab-def" class="tab" hidden>
     <div class="card">
       <div class="row2">
-        <button class="btn b-red" data-dst="unpaid">❌ ادا نہیں</button>
-        <button class="btn b-orange" data-dst="partial">🟠 جزوی</button>
-        <button class="btn b-green" data-dst="paid">✅ مکمل</button>
+        <button class="btn b-red" data-dst="unpaid">❌ Not paid</button>
+        <button class="btn b-orange" data-dst="partial">🟠 Partial</button>
+        <button class="btn b-green" data-dst="paid">✅ Paid</button>
       </div>
       <div class="row2">
-        <label>کم از کم بقایا<input id="rMin" type="number" min="0"></label>
-        <label>زیادہ سے زیادہ بقایا<input id="rMax" type="number" min="0"></label>
-        <button class="btn b-indigo" id="rApply">🔍 لگائیں</button>
+        <label>Min due<input id="rMin" type="number" min="0"></label>
+        <label>Max due<input id="rMax" type="number" min="0"></label>
+        <button class="btn b-indigo" id="rApply">🔍 Apply</button>
       </div>
       <div class="row2">
-        <label><input type="checkbox" id="colorOn" checked> بقایا کی رقم کے مطابق رنگ دکھائیں</label>
-        <button class="btn b-purple" id="dPrintBtn">🖨 فہرست پرنٹ</button>
-        <button class="btn b-gold" id="remBtn">✉️ یاددہانی کا متن</button>
-        <button class="btn b-wa" id="dSendBtn">📨 ٹِک شدہ کو (مینوئل متن)</button>
+        <label><input type="checkbox" id="colorOn" checked> Show colour by due amount</label>
+        <button class="btn b-purple" id="dPrintBtn">🖨 Print list</button>
+        <button class="btn b-gold" id="remBtn">✉️ Reminder text</button>
+        <button class="btn b-wa" id="dSendBtn">📨 Send to ticked (manual text)</button>
       </div>
       <div id="defCount"></div>
     </div>
     <div class="card tw"><table>
-      <thead><tr><th>✔</th><th>#</th><th>نام</th><th>ایڈمیشن</th><th>کلاس</th><th>موبائل</th><th>بقایا</th><th>حیثیت</th><th>عمل</th></tr></thead>
+      <thead><tr><th>✔</th><th>#</th><th>Name</th><th>Adm</th><th>Class</th><th>Mobile</th><th>Due</th><th>Status</th><th>Action</th></tr></thead>
       <tbody id="dTb"></tbody>
     </table></div>
   </section>
@@ -223,19 +223,19 @@ tr.rowR td{background:#fecaca!important}
   <section id="tab-exp" class="tab" hidden>
     <div class="kpis" id="expK"></div>
     <div class="card">
-      <h3>🧾 نیا اندراج</h3>
+      <h3>🧾 New entry</h3>
       <div class="row2">
-        <select id="eKind"><option value="expense">خرچ</option><option value="income">آمدن</option></select>
-        <input id="eCat" list="catList" style="flex:1" placeholder="قسم">
+        <select id="eKind"><option value="expense">Expense</option><option value="income">Income</option></select>
+        <input id="eCat" list="catList" style="flex:1" placeholder="Category">
         <datalist id="catList"></datalist>
-        <input id="eAmt" type="number" min="1" placeholder="رقم">
+        <input id="eAmt" type="number" min="1" placeholder="Amount">
         <input id="eDate" type="date">
-        <input id="eNote" style="flex:1" placeholder="نوٹ">
-        <button class="btn b-green" id="eSaveBtn">💾 محفوظ</button>
+        <input id="eNote" style="flex:1" placeholder="Note">
+        <button class="btn b-green" id="eSaveBtn">💾 Save</button>
       </div>
     </div>
     <div class="card tw"><table>
-      <thead><tr><th>تاریخ</th><th>قسم</th><th>زمرہ</th><th>رقم</th><th>نوٹ</th><th>عمل</th></tr></thead>
+      <thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th>Note</th><th>Action</th></tr></thead>
       <tbody id="eTb"></tbody>
     </table></div>
   </section>
@@ -243,32 +243,32 @@ tr.rowR td{background:#fecaca!important}
   <!-- ترتیب -->
   <section id="tab-set" class="tab" hidden>
     <div class="card">
-      <h3>🎓 کلاس کی ماہانہ فیس</h3>
-      <div class="help">📌 یہاں مقرر کی گئی فیس نئے طالب علم کی ڈیفالٹ فیس بنتی ہے (اگر فارم میں فیس خالی ہو)۔</div>
+      <h3>🎓 Class monthly fee</h3>
+      <div class="help">📌 Fee set here is the default for new students (when the admission form fee is empty).</div>
       <div class="tw" id="clsFees"></div>
     </div>
     <div class="card">
-      <h3>🧮 ایک کلک سے فیصد فیس (کلاس وار)</h3>
-      <div class="help">📌 کلاس چنیں، طلباء کو ٹِک کریں، پھر 100٪ / 80٪ / 50٪ / 30٪ یا اپنا فیصد دبائیں۔ فیس = کلاس کی فیس × فیصد۔ یہ موجودہ مہینے کے وائوچر میں بھی فوراً لاگو ہوتی ہے۔</div>
+      <h3>🧮 One-click percentage fee (by class)</h3>
+      <div class="help">📌 Choose class, tick students, then 100% / 80% / 50% / 30% or your own %. Fee = class fee × %. Applies to this month's voucher too.</div>
       <div class="row2">
-        <label>کلاس<select id="bCls"></select></label>
-        <button class="btn b-dark" id="bSelAllBtn">سب منتخب</button>
-        <button class="btn b-dark" id="bSelNoneBtn">ہٹائیں</button>
+        <label>Class<select id="bCls"></select></label>
+        <button class="btn b-dark" id="bSelAllBtn">Select all</button>
+        <button class="btn b-dark" id="bSelNoneBtn">Clear</button>
       </div>
       <div class="row2">
-        <button class="btn b-green" data-act="pct" data-pct="100">100٪</button>
-        <button class="btn b-lime" data-act="pct" data-pct="80">80٪</button>
-        <button class="btn b-sky" data-act="pct" data-pct="50">50٪</button>
-        <button class="btn b-gold" data-act="pct" data-pct="30">30٪</button>
+        <button class="btn b-green" data-act="pct" data-pct="100">100%</button>
+        <button class="btn b-lime" data-act="pct" data-pct="80">80%</button>
+        <button class="btn b-sky" data-act="pct" data-pct="50">50%</button>
+        <button class="btn b-gold" data-act="pct" data-pct="30">30%</button>
         <input id="bCustom" type="number" min="1" max="100" placeholder="%" style="width:90px">
-        <button class="btn b-purple" id="bCustomBtn" data-act="pctCustom">اپنی فیصد لاگو کریں</button>
+        <button class="btn b-purple" data-act="pctCustom">Apply own %</button>
       </div>
       <div class="tw" id="bList"></div>
     </div>
     <div class="card">
-      <h3>👤 طالب علم کی فیس بدلیں</h3>
-      <div class="help">📌 ایڈمیشن نمبر، نام یا موبائل سے طالب علم چنیں۔ <b>مخصوص فیس</b> میں رقم لکھ کر <b>💾 محفوظ</b> دبائیں۔ یہ تبدیلی موجودہ مہینے کے بل، بقایا اور ڈیفالٹر سب میں ظاہر ہوگی۔ کلاس کی فیس بدلنے سے یہ نہیں بدلتی۔</div>
-      <div class="row2"><input id="sQ" style="flex:1" placeholder="ایڈمیشن / نام / موبائل"></div>
+      <h3>👤 Change a student's fee</h3>
+      <div class="help">📌 Choose student by admission no, name or mobile. Change the custom fee or use the % buttons. Change shows in this month's bill, dues and defaulters.</div>
+      <div class="row2"><input id="sQ" style="flex:1" placeholder="Admission / name / mobile"></div>
       <div id="sRes"></div>
       <div id="sEd"></div>
     </div>
@@ -279,7 +279,7 @@ tr.rowR td{background:#fecaca!important}
   <div class="mbox">
     <h3 id="mT"></h3>
     <div id="mB"></div>
-    <div class="ma"><button class="btn b-dark" id="mC">بند کریں</button></div>
+    <div class="ma"><button class="btn b-dark" id="mC">Close</button></div>
   </div>
 </div>
 
@@ -293,6 +293,7 @@ const DOMAIN = '@suffah.com';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = id => document.getElementById(id);
+const setT = (id, h) => { const el = $(id); if (el) el.innerHTML = h; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const pad = n => String(n).padStart(2, '0');
@@ -301,23 +302,71 @@ const ME = ['January','February','March','April','May','June','July','August','S
 const pKey = (y, m) => y * 100 + m;
 const isDigits = s => /^\d+$/.test(s);
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const prettyDate = s => { const [y, m, d] = String(s).split('-'); return `${d}/${m}/${y}`; };
 const admNum = s => { const n = parseInt(String(s.admission_no).replace(/\D/g, ''), 10); return isNaN(n) ? Infinity : n; };
 const byAdm = (a, b) => (admNum(a) - admNum(b)) || String(a.admission_no).localeCompare(String(b.admission_no));
-const EXP_CATS = ['بجلی کا بل','پانی کا بل','امتحان کا خرچہ','لیپ ٹاپ خرچہ','لیپ ٹاپ ریپیئرنگ','کنسٹرکشن','چیئر ریپیئرنگ','ٹیچر میل','سپورٹس کا سامان','جنریٹر پٹرول','سولر پلانٹ خرچہ','پانی کا پائپ','جھاڑو','سافٹ ویئر ریوینیول','سکول ریوینیول','بورڈ ریوینیول','ٹیچر ٹور کرایہ'];
+const EXP_CATS = ['Electricity bill','Water bill','Exam expense','Laptop expense','Laptop repairing','Construction','Chair repairing','Teacher meal','Sports goods','Generator petrol','Solar plant expense','Water pipe','Broom','Software renewal','School renewal','Board renewal','Teacher tour rent'];
 
-const METHODS = [['cash','نقد'],['bank','بینک'],['easypaisa','ایزی پیسہ'],['jazzcash','جاز کیش']];
-const methodText = m => (METHODS.find(x => x[0] === m) || [0, 'نقد'])[1];
+const METHODS = [['cash','Cash'],['bank','Bank'],['easypaisa','EasyPaisa'],['jazzcash','JazzCash']];
+const methodText = m => (METHODS.find(x => x[0] === m) || [0, 'Cash'])[1];
+
+const TX = {
+  schoolName: ['AL SUFFAH PUBLIC HIGH SCHOOL', 'الصفہ پبلک ہائی اسکول'],
+  addr: ['Daraban Kalan, District D.I. Khan', 'داربن کلاں، ضلع ڈیرہ اسماعیل خان'],
+  name: ['Name', 'نام'], adm: ['Adm. No', 'ایڈمیشن'], cls: ['Class', 'کلاس'], father: ['Father', 'والد'],
+  fee: ['Monthly fee', 'ماہانہ فیس'], sib: ['Sibling discount', 'بہن/بھائی رعایت'], conc: ['Concession', 'خصوصی رعایت'],
+  fine: ['Fine', 'جرمانہ'], adv: ['Advance adjusted', 'ایڈوانس ایڈجسٹ'], newBill: ['This month bill', 'اس ماہ کا بل'],
+  prevDues: ['Previous months dues', 'پچھلے مہینوں کا بقایا'], prev: ['Previous dues', 'پچھلا بقایا'],
+  grand: ['Total payable', 'کل واجب الادا'], paidB: ['Paid', 'ادا شدہ'], remB: ['Balance due', 'باقی بقایا'],
+  dueDate: ['Due date', 'آخری تاریخ'], schoolCopy: ['School copy', 'اسکول کی کاپی'], stuCopy: ['Student copy', 'طالب علم کی کاپی'],
+  sigA: ['Accountant', 'اکاؤنٹنٹ'], stPaid: ['PAID', 'ادا شدہ'], stPart: ['PARTIAL', 'جزوی'], stUn: ['UNPAID', 'غیر ادا شدہ'],
+  advNote: ['Advance adjusted this month', 'ایڈوانس رقم اس ماہ ایڈجسٹ کی گئی'],
+  receipt: ['Fee receipt', 'فیس رسید'], rcpt: ['Receipt', 'رسید'], date: ['Date', 'تاریخ'], time: ['Time', 'وقت'],
+  amount: ['Amount', 'رقم'], method: ['Method', 'طریقہ'], paidAmt: ['Paid', 'ادا'], dueNow: ['Due now', 'باقی بقایا'],
+  total: ['Total', 'کل'], action: ['Action', 'عمل'], status: ['Status', 'حیثیت'], mobile: ['Mobile', 'موبائل'],
+  dueT: ['Due', 'بقایا'], totalDue: ['Total due', 'کل بقایا'], billed: ['Billed', 'واجب'], collected: ['Collected', 'وصول شدہ'],
+  pending: ['Pending', 'باقی'], defaulters: ['Defaulters', 'ڈیفالٹرز'], advance: ['Advance', 'ایڈوانس'],
+  paymentsList: ['Payments table', 'ادائیگیوں کی ٹیبل'], defT: ['Defaulter list', 'ڈیفالٹر لسٹ'],
+  rem: ['Balance', 'باقی'], recv: ['Received', 'وصول شدہ'], stamp: ['PAID — ادا ہو گیا', 'ادا ہو گیا — PAID']
+};
+let lang = 'en';
+const tx = (k, mode) => {
+  const v = TX[k]; if (!v) return k;
+  const [e, u] = v;
+  if (mode === 'en') return e;
+  if (mode === 'ur') return `<span class="ur">${u}</span>`;
+  return `<span class="ur">${u}</span> / ${e}`;
+};
+const ui = k => tx(k, state.uiLang);
+const lab = k => tx(k, state.bl);
 
 const state = {
   user: null, inited: false, classes: [], students: [], vouchers: [], settings: {},
   setSel: null, qSel: null, rcpt: null, checked: new Set(), bChk: new Set(), dChk: new Set(),
+  ml: 'en', bl: 'en', uiLang: 'en',
   defFilter: 'unpaid', defMin: '', defMax: '', payMode: 'today', payList: [],
-  expRows: [], feeIncome: 0, colorOn: true, curTab: 'gen', lastReport: ''
+  expRows: [], feeIncome: 0, colorOn: true, curTab: 'gen', exitedAll: [], lastReport: ''
 };
+try {
+  state.ml = localStorage.getItem('mlang') || 'en';
+  state.bl = localStorage.getItem('blang') || 'en';
+  state.uiLang = localStorage.getItem('uilang') || 'en';
+} catch (e) {}
+let qList = [], qIdx = 0, qLast = 0, qTimer = null;
+const COOL = 10000;
+
+function applyDirection() {
+  document.documentElement.dir = state.uiLang === 'ur' ? 'rtl' : 'ltr';
+  document.documentElement.lang = state.uiLang === 'ur' ? 'ur' : 'en';
+  document.body.style.direction = state.uiLang === 'ur' ? 'rtl' : 'ltr';
+}
 
 function toast(msg, err = false) {
-  const el = $('toast'); el.textContent = msg; el.className = 'show' + (err ? ' err' : '');
-  clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 3000);
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.className = '', 3000);
 }
 function normalizePK(num) {
   let d = String(num || '').replace(/\D/g, '');
@@ -334,6 +383,7 @@ const vsOf = id => state.vouchers.filter(v => v.student_id === id);
 const owedOf = id => vsOf(id).reduce((a, v) => a + Number(v.outstanding || 0), 0);
 const period = () => ({ y: Number($('pY').value), m: Number($('pM').value) });
 const filt = () => { const c = $('pC').value; return state.students.filter(s => c === 'all' || String(s.class_id) === c).sort(byAdm); };
+const isExited = s => s.status === 'exited';
 const statusOf = id => {
   const o = owedOf(id), p = vsOf(id).reduce((a, v) => a + Number(v.paid || 0), 0);
   return o <= 0 ? 'paid' : p > 0 ? 'partial' : 'unpaid';
@@ -342,10 +392,15 @@ const defList = () => {
   const min = Number(state.defMin || 0), max = state.defMax === '' ? Infinity : Number(state.defMax);
   return filt().filter(s => { const o = owedOf(s.id); return o > 0 && o >= min && o <= max && statusOf(s.id) === state.defFilter; }).sort(byAdm);
 };
-function findStudents(q) {
+const paper = () => {
+  const size = $('psize').value, orient = $('porient').value;
+  const H = { 'A4|portrait': 281, 'A4|landscape': 194, 'Legal|portrait': 340, 'Legal|landscape': 200 };
+  return { size: size === 'Legal' ? 'legal' : 'A4', orient, h: H[size + '|' + orient] };
+};
+function findStudents(q, pool) {
   q = q.trim().toLowerCase();
   if (!q) return [];
-  return state.students.filter(s =>
+  return (pool || state.students).filter(s =>
     String(s.admission_no).toLowerCase() === q ||
     (isDigits(q) && normalizePK(s.mobile) === normalizePK(q)) ||
     (s.father_name || '').toLowerCase().includes(q) ||
@@ -380,35 +435,41 @@ async function logMsg(s, ch) {
   await sb.from('message_logs').insert({ student_id: s.id, date: todayStr(), channel: ch, sent_by: state.user.id });
 }
 function sendWa(s, text) {
-  if (!isValidMobile(s.mobile)) return toast('موبائل نمبر درست نہیں', true);
+  if (!isValidMobile(s.mobile)) return toast('Invalid mobile number', true);
   window.open(`https://wa.me/${normalizePK(s.mobile)}?text=${encodeURIComponent(text)}`, '_blank');
   logMsg(s, 'wa');
 }
 function sendSms(s, text) {
   const num = smsNum(s);
-  if (!isValidMobile(num)) return toast('نمبر درست نہیں', true);
+  if (!isValidMobile(num)) return toast('Invalid number', true);
   logMsg(s, 'sms');
   location.href = `sms:+${normalizePK(num)}${/iPhone|iPad|iPod/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(text)}`;
 }
 function callWa(s) {
-  if (!isValidMobile(s.mobile)) return toast('موبائل نمبر درست نہیں', true);
+  if (!isValidMobile(s.mobile)) return toast('Invalid mobile number', true);
   window.open(`https://wa.me/${normalizePK(s.mobile)}`, '_blank');
 }
 function callSim(s) {
   const num = smsNum(s);
-  if (!isValidMobile(num)) return toast('نمبر درست نہیں', true);
+  if (!isValidMobile(num)) return toast('Invalid number', true);
   location.href = 'tel:+' + normalizePK(num);
 }
 
 function billText(b) {
+  if (state.ml === 'en') {
+    return `Assalam o Alaikum!\nFee slip: ${b.s.name} (${b.s.admission_no})\n${ME[b.m-1]} ${b.y}\nMonthly fee: ${money(b.v.base_fee)}\nPrevious dues: ${money(b.prevAmt)}\nTotal payable: ${money(b.total)}\nPaid: ${money(b.paid)}\nTotal balance: ${money(b.rem)}\n\nAl Suffah High School`;
+  }
   return `السلام علیکم!\n${b.s.name} کی ${MU[b.m-1]} ${b.y} کی فیس:\nماہانہ فیس: ${money(b.v.base_fee)}\nپچھلا بقایا: ${money(b.prevAmt)}\nکل واجب الادا: ${money(b.total)}\nادا شدہ: ${money(b.paid)}\nکل باقی بقایا: ${money(b.rem)}\n\nالصفہ پبلک ہائی اسکول`;
+}
+function rcptText(s, amt, rc, owed) {
+  if (state.ml === 'en') {
+    return `Assalam o Alaikum!\n${s.name}: Rs. ${money(amt)} received.\nReceipt: ${rc}\n${owed > 0 ? `Balance: Rs. ${money(owed)}` : 'All fees paid.'}\n\nAl Suffah High School`;
+  }
+  return `السلام علیکم!\n${s.name} کی فیس میں ${money(amt)} روپے وصول ہو گئے۔\nرسید نمبر: ${rc}\n${owed > 0 ? `باقی بقایا: ${money(owed)}` : 'تمام فیس مکمل ادا ہے۔'}\n\nالصفہ پبلک ہائی اسکول`;
 }
 const DEFAULT_REMIND = 'محترم والدین، السلام علیکم! {name} کی فیس کا بقایا {amount} روپے ہے۔ براہ کرم جلد جمع کروائیں۔ شکریہ۔ الصفہ پبلک ہائی اسکول';
 function defaultRemText(s) { return (state.settings.reminder_tpl_ur || DEFAULT_REMIND).replace('{name}', s.name).replace('{amount}', money(owedOf(s.id))); }
 function manualRemText(s) { return (localStorage.getItem('remTplCustom') || DEFAULT_REMIND).replace('{name}', s.name).replace('{amount}', money(owedOf(s.id))); }
-function rcptText(s, amt, rc, owed) {
-  return `السلام علیکم!\n${s.name} کی فیس میں ${money(amt)} روپے وصول ہو گئے۔\nرسید نمبر: ${rc}\n${owed > 0 ? `باقی بقایا: ${money(owed)}` : 'تمام فیس مکمل ادا ہے۔'}\n\nالصفہ پبلک ہائی اسکول`;
-}
 
 function makeBill(s, y, m) {
   const vs = vsOf(s.id);
@@ -420,114 +481,180 @@ function makeBill(s, y, m) {
   const total = prevAmt + Number(v.amount_due || 0);
   const rem = prevAmt + Number(v.outstanding || 0);
   const paid = Math.max(0, total - rem);
-  return { s, v, y, m, older, prevAmt, total, paid, rem, cls: cls(s.class_id) };
+  return { s, v, y, m, older, prevAmt, total, paid, rem, cls: cls(s.class_id), due: `10/${pad(m)}/${y}` };
 }
 const billFor = s => { const p = period(); return makeBill(s, p.y, p.m); };
+function statusTxt(b, mode) {
+  const key = b.rem <= 0 ? 'stPaid' : b.paid > 0 ? 'stPart' : 'stUn';
+  return tx(key, mode || state.bl);
+}
 
-function billCopy(labelText, b) {
+function billCopy(labelKey, b) {
   const s = b.s, v = b.v;
   const row = (a, val, c = '') => `<tr class="${c}"><td>${a}</td><td class="r">${val}</td></tr>`;
-  const showDetail = $('dueMode').value === 'full';
+  const showDetail = (state.settings.bill_show_breakdown !== false) && $('dueMode').value === 'full';
   let older = '';
   if (b.older.length) {
     older = showDetail
-      ? `<table>${b.older.map(x => row(`${MU[x.fee_month-1]} ${x.fee_year} — بقایا`, money(x.outstanding))).join('')}${row('پچھلے مہینوں کا کل بقایا', money(b.prevAmt), 'tot')}</table>`
-      : `<table>${row('پچھلا بقایا', money(b.prevAmt))}</table>`;
+      ? `<table>${b.older.map(x => row(`${MU[x.fee_month-1]} ${x.fee_year} — ${tx('dueT', state.bl)}`, money(x.outstanding))).join('')}${row(lab('prevDues'), money(b.prevAmt), 'tot')}</table>`
+      : `<table>${row(lab('prev'), money(b.prevAmt))}</table>`;
   }
-  const note = state.settings.bill_note_ur || '';
-  const status = b.rem <= 0 ? 'ادا شدہ' : b.paid > 0 ? 'جزوی' : 'غیر ادا شدہ';
+  const note = (state.bl === 'ur' ? state.settings.bill_note_ur : state.settings.bill_note_en) || state.settings.bill_note_en || '';
   return `<div class="copy">
-    <div class="hd">الصفہ پبلک ہائی اسکول</div>
-    <div style="text-align:center;font-size:11px">داربن کلاں، ضلع ڈیرہ اسماعیل خان</div>
-    <div class="ttl">${labelText} — ${MU[b.m-1]} ${b.y}</div>
+    <div class="hd">${lab('schoolName')}</div>
+    <div style="text-align:center;font-size:11px">${lab('addr')}</div>
+    <div class="ttl">${lab(labelKey)} — ${MU[b.m-1]} ${b.y}</div>
     <table>
-      <tr><td>نام</td><td class="r">${esc(s.name)}</td><td>ایڈمیشن</td><td class="r">${esc(s.admission_no)}</td></tr>
-      <tr><td>والد</td><td class="r">${esc(s.father_name || '—')}</td><td>کلاس</td><td class="r">${esc(b.cls)}</td></tr>
+      <tr><td>${lab('name')}</td><td class="r">${esc(s.name)}</td><td>${lab('adm')}</td><td class="r">${esc(s.admission_no)}</td></tr>
+      <tr><td>${lab('father')}</td><td class="r">${esc(s.father_name || '—')}</td><td>${lab('cls')}</td><td class="r">${esc(b.cls)}</td></tr>
     </table>
     <table>
-      <tr><td>ماہانہ فیس (اس ماہ)</td><td class="r">${money(v.base_fee)}</td></tr>
-      <tr><td>بہن/بھائی رعایت</td><td class="r">- ${money(v.sibling_discount)}</td></tr>
-      <tr><td>خصوصی رعایت</td><td class="r">- ${money(v.concession)}</td></tr>
-      <tr><td>جرمانہ</td><td class="r">+ ${money(v.fine)}</td></tr>
-      <tr><td>ایڈوانس ایڈجسٹ</td><td class="r">- ${money(v.credit_applied)}</td></tr>
-      <tr class="tot"><td>اس ماہ کا بل</td><td class="r">${money(v.amount_due)}</td></tr>
+      <tr><td>${lab('fee')}</td><td class="r">${money(v.base_fee)}</td></tr>
+      <tr><td>${lab('sib')}</td><td class="r">- ${money(v.sibling_discount)}</td></tr>
+      <tr><td>${lab('conc')}</td><td class="r">- ${money(v.concession)}</td></tr>
+      <tr><td>${lab('fine')}</td><td class="r">+ ${money(v.fine)}</td></tr>
+      <tr><td>${lab('adv')}</td><td class="r">- ${money(v.credit_applied)}</td></tr>
+      <tr class="tot"><td>${lab('newBill')}</td><td class="r">${money(v.amount_due)}</td></tr>
     </table>
     ${older}
     <table>
-      <tr class="tot"><td>کل واجب الادا</td><td class="r">${money(b.total)}</td></tr>
-      <tr><td>ادا شدہ</td><td class="r">${money(b.paid)}</td></tr>
-      <tr class="tot"><td>کل باقی بقایا (والدین کی ذمہ داری)</td><td class="r"><b style="font-size:15px">${money(b.rem)}</b></td></tr>
+      <tr class="tot"><td>${lab('grand')}</td><td class="r">${money(b.total)}</td></tr>
+      <tr><td>${lab('paidB')}</td><td class="r">${money(b.paid)}</td></tr>
+      <tr class="tot"><td>${lab('remB')}</td><td class="r"><b style="font-size:15px">${money(b.rem)}</b></td></tr>
     </table>
-    <div class="st">${status}</div>
-    <div style="font-size:11px">آخری تاریخ: 10/${pad(b.m)}/${b.y}</div>
+    ${Number(v.credit_applied) > 0 ? `<div class="adv">${lab('advNote')}</div>` : ''}
+    <div class="st">${statusTxt(b, state.bl)}</div>
+    <div style="font-size:11px">${lab('dueDate')}: ${b.due}</div>
     ${note ? `<div class="note">${esc(note)}</div>` : ''}
-    <div class="sig"><span>اکاؤنٹنٹ کے دستخط<br><br>______________</span></div>
+    <div class="sig"><span>${lab('sigA')}${state.settings.accountant_name ? '<br>' + esc(state.settings.accountant_name) : ''}<br>______________</span></div>
   </div>`;
 }
-const pairRow = b => `<div style="display:flex;gap:4mm;flex:1;min-height:0">${billCopy('اسکول کی کاپی', b)}${billCopy('طالب علم کی کاپی', b)}</div>`;
+const pairRow = b => `<div style="display:flex;gap:4mm;flex:1;min-height:0">${billCopy('schoolCopy', b)}${billCopy('stuCopy', b)}</div>`;
+function esc2(s) { return esc(s); }
 
-function printDoc(body, size, orient) {
+function printDoc(body, size, orient, dirRtl) {
   const w = window.open('', '_blank');
-  if (!w) return toast('پاپ اپ کی اجازت دیں', true);
+  if (!w) return toast('Please allow pop-ups', true);
   w.document.open();
-  w.document.write(`<!DOCTYPE html><html dir="rtl" lang="ur"><head><meta charset="UTF-8"><title>Print</title>
+  w.document.write(`<!DOCTYPE html><html dir="${dirRtl ? 'rtl' : 'ltr'}" lang="${dirRtl ? 'ur' : 'en'}"><head><meta charset="UTF-8"><title>Print</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
   <style>
   @page{size:${size} ${orient};margin:6mm}
   body{margin:0;font-family:Tahoma,Arial,sans-serif;color:#111}
+  .ur{font-family:'Noto Nastaliq Urdu',serif;line-height:1.8}
   table.list{width:100%;border-collapse:collapse;font-size:12px}
   table.list td,table.list th{border:1px solid #444;padding:3px;text-align:center}
+  table.list tr.tot td{background:#e5e7eb;font-weight:bold}
   .page{display:flex;flex-direction:column;gap:4mm;box-sizing:border-box;page-break-after:always}
   .copy{flex:1;border:1px dashed #666;padding:3mm;color:#111;font-size:12px;overflow:hidden;box-sizing:border-box}
   .copy .hd{text-align:center;font-weight:900;font-size:18px;border-bottom:2px solid #000}
   .copy .ttl{text-align:center;font-weight:bold;background:#d1d5db;color:#000;margin:3px 0;padding:2px;font-size:13px}
   .copy table{width:100%;border-collapse:collapse;margin-top:2px}
   .copy td{border:1px solid #999;padding:2px 4px;font-size:12px}
-  .copy td.r{text-align:left;font-weight:bold}
+  .copy td.r{text-align:${dirRtl ? 'right' : 'left'};font-weight:bold}
   .copy tr.tot td{background:#eee;font-weight:bold;font-size:14px}
   .copy .st{text-align:center;font-weight:bold;border:1px solid #000;margin:3px 0;padding:2px;font-size:12px}
   .copy .sig{display:flex;justify-content:flex-end;margin-top:6mm;font-size:11px}
   .copy .note{font-size:10px;border-top:1px dashed #666;margin-top:3px;padding-top:2px}
+  .adv{text-align:center;color:#065f46;font-weight:bold;font-size:11px}
+  .epBox{border:4px double #0f766e;border-radius:12px;padding:10px;text-align:center;margin:10px auto;max-width:150mm}
+  .epBox .stamp{font-size:26px;font-weight:900;color:#15803d;border:4px solid #15803d;display:inline-block;padding:3px 14px;border-radius:8px;margin:6px 0}
+  .school-top{text-align:center;font-weight:900;font-size:18px;letter-spacing:1px;border-bottom:3px double #1d4ed8;padding-bottom:4px;margin-bottom:6px;color:#1d4ed8}
   </style></head><body>${body}</body></html>`);
   w.document.close();
   setTimeout(() => { w.focus(); w.print(); }, 600);
 }
 function printBills(bills) {
-  if (!bills.length) return toast('کوئی بل موجود نہیں', true);
-  const p = paperInfo();
+  if (!bills.length) return toast('No bill available', true);
+  const p = paper();
   let html = '';
   for (let i = 0; i < bills.length; i += 2) {
     html += `<div class="page" style="height:${p.h}mm">${pairRow(bills[i])}${bills[i+1] ? pairRow(bills[i+1]) : '<div></div>'}</div>`;
   }
-  printDoc(html, p.size, p.orient);
+  printDoc(html, p.size, p.orient, state.bl !== 'en');
 }
-function paperInfo() {
-  const size = $('psize').value, orient = $('porient').value;
-  const H = { 'A4|portrait': 281, 'A4|landscape': 194, 'Legal|portrait': 340, 'Legal|landscape': 200 };
-  return { size: size === 'Legal' ? 'legal' : 'A4', orient, h: H[size + '|' + orient] };
+async function shareImage(b) {
+  if (!b) return toast(plain('noVoucher'), true);
+  if (typeof html2canvas === 'undefined') return toast('Image library not loaded', true);
+  const box = $('billRender');
+  box.innerHTML = `<div class="page" style="width:794px;height:560px">${pairRow(b)}</div>`;
+  try {
+    const cv = await html2canvas(box.firstElementChild, { scale: 2, backgroundColor: '#ffffff' });
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    const file = new File([blob], `fee_${b.s.admission_no}_${b.m}_${b.y}.png`, { type: 'image/png' });
+    const text = billText(b);
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text });
+      logMsg(b.s, 'wa');
+    } else {
+      downloadBlob(file.name, blob);
+      window.open(`https://wa.me/${normalizePK(b.s.mobile)}?text=${encodeURIComponent(text)}`, '_blank');
+      toast('Image downloaded. Attach it in WhatsApp.');
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') toast('Image failed: ' + e.message, true);
+  }
+  box.innerHTML = '';
+}
+
+function receiptHTML(r, s) {
+  const owed = owedOf(s.id), dt = new Date().toLocaleDateString('en-GB');
+  if (r.method && r.method !== 'cash') {
+    return `<div class="epBox">
+      <div style="font-size:20px;font-weight:900;color:#065f46">${methodText(r.method)}</div>
+      <div class="stamp">${lab('paidB') ? 'PAID' : ''} — ادا ہو گیا</div>
+      <div style="font-size:30px;font-weight:900">Rs. ${money(r.amount)}</div>
+      <div>${esc(s.name)} · ${lab('adm')}: ${esc(s.admission_no)}</div>
+      <div>${lab('date')}: ${dt} · ${lab('rcpt')}: ${esc(r.receipt)}</div>
+      <div>${lab('rem')}: ${money(owed)}</div>
+    </div>`;
+  }
+  return `<div class="copy" style="max-width:150mm;margin:8mm auto;font-size:13px;padding:6mm">
+    <div class="hd">${lab('schoolName')}</div>
+    <p style="text-align:center">${lab('receipt')} — ${esc(r.receipt)}</p>
+    <table>
+      <tr><td>${lab('name')}</td><td class="r">${esc(s.name)}</td></tr>
+      <tr><td>${lab('adm')}</td><td class="r">${esc(s.admission_no)}</td></tr>
+      <tr><td>${lab('cls')}</td><td class="r">${esc(cls(s.class_id))}</td></tr>
+      <tr><td>${lab('recv')}</td><td class="r">${money(r.amount)}</td></tr>
+      <tr><td>${lab('method')}</td><td class="r">${methodText(r.method)}</td></tr>
+      <tr><td>${lab('rem')}</td><td class="r">${money(owed)}</td></tr>
+      <tr><td>${lab('date')}</td><td class="r">${dt}</td></tr>
+    </table>
+    <div class="sig"><span>${lab('sigA')}</span></div>
+  </div>`;
 }
 
 /* ---------- ڈیٹا ---------- */
 async function loadAll() {
-  const [c1, c2, c3] = await Promise.all([
+  const [c1, c2, c3, c4] = await Promise.all([
     sb.from('classes').select('id,name,base_fee,sort_order').order('sort_order'),
-    sb.from('students').select('*').eq('is_active', true).eq('status', 'active'),
-    sb.from('fee_settings').select('*').eq('id', 1).maybeSingle()
+    sb.from('students').select('*').eq('is_active', true),
+    sb.from('fee_settings').select('*').eq('id', 1).maybeSingle(),
+    sb.from('students').select('*').eq('status', 'exited').order('admission_no')
   ]);
-  if (c1.error || c2.error) return toast('لوڈ نہیں ہوا: ' + ((c1.error || c2.error).message), true);
+  if (c1.error || c2.error) return toast('Load failed: ' + ((c1.error || c2.error).message), true);
   state.classes = c1.data || [];
-  state.students = (c2.data || []).sort(byAdm);
+  const all = c2.data || [];
+  state.students = all.filter(s => s.status !== 'exited').sort(byAdm);
+  state.exitedAll = c4.data || [];
   state.settings = (c3 && c3.data) || {};
   const ids = state.students.map(s => s.id);
   state.vouchers = ids.length ? await fetchAllBy(() => sb.from('fee_voucher_status').select('*').in('student_id', ids)) : [];
   state.setSel = state.students.find(x => x.id === state.setSel?.id) || null;
   state.qSel = state.students.find(x => x.id === state.qSel?.id) || null;
   fillCls();
+  if (state.pendingAdm) {
+    const adm = state.pendingAdm;
+    state.pendingAdm = null;
+    const s = findByAdm(adm) || state.exitedAll.find(x => String(x.admission_no) === String(adm));
+    if (s) { showTab('pay', false); if (isExited(s)) toast('This student has exited. Payment is blocked.', true); else state.qSel = s; }
+  }
   renderAll();
 }
 function fillCls() {
   const cur = $('pC').value || 'all';
-  $('pC').innerHTML = `<option value="all">تمام کلاسیں</option>` + state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('pC').innerHTML = `<option value="all">All classes</option>` + state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   $('pC').value = cur;
 }
 function initPeriod() {
@@ -535,24 +662,46 @@ function initPeriod() {
   let yh = '';
   for (let y = now.getFullYear() - 2; y <= now.getFullYear() + 1; y++) yh += `<option ${y === now.getFullYear() ? 'selected' : ''}>${y}</option>`;
   $('pY').innerHTML = yh;
-  $('pM').innerHTML = MU.map((n, i) => `<option value="${i+1}" ${i+1 === now.getMonth()+1 ? 'selected' : ''}>${n} / ${ME[i]}</option>`).join('');
-  $('pFrom').value = todayStr(); $('pTo').value = todayStr();
+  $('pM').innerHTML = MU.map((n, i) => `<option value="${i+1}" ${i+1 === now.getMonth()+1 ? 'selected' : ''}>${ME[i]}</option>`).join('');
+  $('pFrom').value = todayStr();
+  $('pTo').value = todayStr();
   $('catList').innerHTML = EXP_CATS.map(c => `<option value="${esc(c)}"></option>`).join('');
   $('eDate').value = todayStr();
 }
 
-function showTab(n) {
+function applyUi() {
+  $('mlang').value = state.ml;
+  $('blang').value = state.bl;
+  $('uilang').value = state.uiLang;
+  $('t-gen').textContent = 'Summary & New Month Bill';
+  $('t-pay').textContent = 'Payment';
+  $('t-bills').textContent = 'Bills';
+  $('t-def').textContent = 'Defaulters';
+  $('t-exp').textContent = 'Income & Expenses';
+  $('t-set').textContent = 'Settings';
+  $('who').textContent = $('who').textContent;
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === state.curTab));
+  document.querySelectorAll('[data-dst]').forEach(b => b.classList.toggle('sel', b.dataset.dst === state.defFilter));
+  document.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('sel', b.dataset.k === state.payMode));
+  const rng = state.payMode === 'range';
+  $('pFrom').parentElement.style.display = rng ? '' : 'none';
+  $('pTo').parentElement.style.display = rng ? '' : 'none';
+  if ($('colorOn')) $('colorOn').checked = state.colorOn;
+  applyDirection();
+}
+
+function showTab(n, push = true) {
   state.curTab = n;
   document.querySelectorAll('.tab').forEach(x => x.hidden = true);
   $('tab-' + n).hidden = false;
-  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === n));
   if (n === 'pay') { renderPayPanel(); refreshPayList(); }
   if (n === 'exp') loadExp();
   if (n === 'set') renderSet();
+  applyUi();
   window.scrollTo(0, 0);
 }
 
-function renderAll() { renderGen(); renderBills(); renderDef(); renderSet(); renderPayPanel(); renderRcptArea(); renderPayList(); }
+function renderAll() { applyUi(); renderGen(); renderBills(); renderDef(); renderSet(); renderPayPanel(); renderRcptArea(); renderPayList(); }
 
 function renderGen() {
   const p = period();
@@ -562,82 +711,80 @@ function renderGen() {
   const owedAll = state.vouchers.reduce((a, v) => a + Number(v.outstanding || 0), 0);
   const defs = new Set(state.vouchers.filter(v => Number(v.outstanding) > 0).map(v => v.student_id)).size;
   const kp = (l, v) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
-  $('kpis').innerHTML = kp(`وائوچر — ${MU[p.m-1]} ${p.y}`, vs.length) + kp('واجب', money(billed)) + kp('وصول شدہ', money(coll)) + kp('باقی (اس ماہ)', money(billed - coll)) + kp('کل بقایا', money(owedAll)) + kp('ڈیفالٹرز', defs);
+  setT('kpis', kp(`Vouchers — ${ME[p.m-1]} ${p.y}`, vs.length) + kp('Billed', money(billed)) + kp('Collected', money(coll)) + kp('Pending', money(billed - coll)) + kp('Total due', money(owedAll)) + kp('Defaulters', defs));
   const rows = filt().map((s, i) => {
     const b = billFor(s);
     return `<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td>
       <td>${b ? money(b.v.amount_due) : '—'}</td><td>${money(vsOf(s.id).reduce((a, v) => a + Number(v.paid || 0), 0))}</td>
-      <td><b>${money(owedOf(s.id))}</b></td></tr>`;
+      <td><b>${money(owedOf(s.id))}</b></td>
+      <td><button class="btn sm b-blue" data-act="pd" data-id="${s.id}">📑</button></td></tr>`;
   }).join('');
-  $('sumT').innerHTML = `<div class="tw"><table><tr><th>#</th><th>نام</th><th>ایڈمیشن</th><th>کلاس</th><th>واجب (اس ماہ)</th><th>ادا</th><th>کل بقایا</th></tr>${rows}</table></div>`;
+  setT('sumT', `<table><tr><th>#</th><th>Name</th><th>Adm</th><th>Class</th><th>Billed</th><th>Paid</th><th>Total due</th><th>Action</th></tr>${rows}</table>`);
 }
 
 $('genBtn').onclick = async () => {
   const p = period();
-  if (!confirm(`${MU[p.m-1]} ${p.y} کے وائوچر بنائیں؟ پہلے سے بنے وائوچر نہیں بدلیں گے۔`)) return;
+  if (!confirm(`Create vouchers for ${ME[p.m-1]} ${p.y}? Existing vouchers will not change.`)) return;
   $('genBtn').disabled = true;
   const { data, error } = await sb.rpc('fee_generate_month', { p_year: p.y, p_month: p.m });
   $('genBtn').disabled = false;
-  if (error) return toast('ناکام: ' + error.message, true);
-  toast(`✅ ${data} نئے وائوچر بنے`);
+  if (error) return toast('Failed: ' + error.message, true);
+  toast(`✅ ${data} new vouchers created`);
   loadAll();
 };
 
-/* ---------- فیس وصولی ---------- */
+/* ---------- ادائیگی ---------- */
 function renderPayPanel() {
   const s = state.qSel;
-  if (!s) { $('payPanel').innerHTML = '<p class="hint">ایڈمیشن نمبر لکھیں اور Enter دبائیں۔</p>'; return; }
+  if (!s) { setT('payPanel', '<p class="hint">Type admission no and press Enter.</p>'); return; }
+  if (isExited(s)) { setT('payPanel', `<div class="warnBox">🚪 ${esc(s.name)} (${esc(s.admission_no)}) — This student has exited. Payment is blocked. Records can be viewed.</div>`); return; }
   const owed = owedOf(s.id), b = billFor(s);
-  $('payPanel').innerHTML = `<div class="card">
+  setT('payPanel', `<div class="card">
     <h3>${esc(s.name)} <small>(${esc(s.admission_no)})</small> — ${esc(cls(s.class_id))}</h3>
-    <div class="payBig"><div>کل بقایا</div><div class="big">${money(owed)}</div>
-      <div class="hint">${b ? `اس ماہ کا بل: ${money(b.v.amount_due)}` : ''}${Number(s.credit) > 0 ? ` · ایڈوانس: ${money(s.credit)}` : ''}</div>
-      <div class="hint"><b>Enter خالی چھوڑ کر = مکمل بقایا جمع</b> · رقم لکھ کر Enter = جزوی / ایڈوانس</div>
+    <div class="payBig"><div>Total due</div><div class="big">${money(owed)}</div>
+      <div class="hint">${b ? `This month bill: ${money(b.v.amount_due)}` : ''}${Number(s.credit) > 0 ? ` · Advance: ${money(s.credit)}` : ''}</div>
+      <div class="hint"><b>Empty amount + Enter = full dues</b> · Type amount + Enter = partial / advance</div>
     </div>
     <div class="row2">
-      <input id="pAmt" type="number" min="1" placeholder="رقم (خالی = مکمل بقایا)" style="flex:1">
-      <select id="pMeth">${METHODS.map(([v,k]) => `<option value="${v}">${k}</option>`).join('')}</select>
-      <input id="pNote" placeholder="نوٹ" style="flex:1">
-      <button class="btn b-green" id="payBtn">💰 وصول کریں</button>
-    </div></div>`;
+      <input id="pAmt" type="number" min="1" placeholder="Amount (empty = full dues)" style="flex:1">
+      <select id="pMeth">${METHODS.map(([v, k]) => `<option value="${v}">${k}</option>`).join('')}</select>
+      <input id="pNote" placeholder="Note" style="flex:1">
+      <button class="btn b-green" id="payBtn">💰 Receive</button>
+    </div></div>`);
   setTimeout(() => { const el = $('pAmt'); if (el) el.focus(); }, 50);
 }
 async function payNow() {
   const s = state.qSel;
-  if (!s) return toast('پہلے طالب علم منتخب کریں', true);
+  if (!s) return toast('No student selected', true);
+  if (isExited(s)) return toast('Student exited — payment blocked', true);
   const raw = ($('pAmt')?.value || '').trim();
   const amt = raw === '' ? owedOf(s.id) : Number(raw);
-  if (!(amt > 0)) return toast('کوئی بقایا نہیں', true);
-  const { data: rc, error } = await sb.rpc('fee_record_payment', { p_student: s.id, p_amount: amt, p_method: $('pMeth').value, p_note: ($('pNote').value || '').trim() || null });
-  if (error) return toast('محفوظ نہیں ہوا: ' + error.message, true);
+  if (!(amt > 0)) return toast('No dues to pay', true);
+  const { data: rc, error } = await sb.rpc('fee_record_payment', { p_student: s.id, p_amount: amt, p_method: $('pMeth').value, p_note: ($('pNote')?.value || '').trim() || null });
+  if (error) return toast('Not saved: ' + error.message, true);
   state.rcpt = { receipt: rc, amount: amt, sid: s.id, method: $('pMeth').value };
-  state.qSel = null; $('qAdm').value = '';
-  toast('✅ ادائیگی محفوظ ہو گئی');
+  state.qSel = null;
+  $('qAdm').value = '';
+  toast('✅ Payment saved');
   await loadAll();
   refreshPayList();
   $('qAdm').focus();
 }
 function renderRcptArea() {
   const r = state.rcpt, s = r && state.students.find(x => x.id === r.sid);
-  if (!s) { $('rcptArea').innerHTML = ''; return; }
+  if (!s) { setT('rcptArea', ''); return; }
   const owed = owedOf(s.id);
-  $('rcptArea').innerHTML = `<div class="card"><div class="copy" style="max-width:150mm;margin:0 auto;font-size:13px;padding:6mm">
-    <div class="hd">الصفہ پبلک ہائی اسکول</div>
-    <p style="text-align:center">فیس رسید — ${esc(r.receipt)}</p>
-    <table><tr><td>نام</td><td class="r">${esc(s.name)}</td></tr>
-    <tr><td>ایڈمیشن</td><td class="r">${esc(s.admission_no)}</td></tr>
-    <tr><td>وصول شدہ</td><td class="r">${money(r.amount)}</td></tr>
-    <tr><td>طریقہ</td><td class="r">${methodText(r.method)}</td></tr>
-    <tr><td>باقی بقایا</td><td class="r">${money(owed)}</td></tr></table></div>
+  setT('rcptArea', `<div class="card">${receiptHTML(r, s)}
     <div class="row2">
-      <button class="btn b-dark" id="rPrint">🖨 رسید پرنٹ</button>
-      <button class="btn b-wa" id="rWa">✉ واٹس ایپ</button>
+      <button class="btn b-dark" id="rPrint">🖨 Print receipt</button>
+      <button class="btn b-wa" id="rWa">✉ WhatsApp</button>
       <button class="btn b-sms" id="rSms">✉ SMS</button>
-    </div></div>`;
-  $('rPrint').onclick = () => printDoc(`<div class="copy" style="max-width:150mm;margin:8mm auto;font-size:13px">${$('rcptArea').querySelector('.copy').innerHTML}</div>`, 'A4', 'portrait');
+    </div></div>`);
+  $('rPrint').onclick = () => printDoc(`<div class="copy" style="max-width:150mm;margin:8mm auto;font-size:13px">${receiptHTML(r, s)}</div>`, 'A4', 'portrait', state.bl !== 'en');
   $('rWa').onclick = () => sendWa(s, rcptText(s, r.amount, r.receipt, owed));
   $('rSms').onclick = () => sendSms(s, rcptText(s, r.amount, r.receipt, owed));
 }
+
 async function refreshPayList() {
   let from, to;
   const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -645,44 +792,198 @@ async function refreshPayList() {
     const f = $('pFrom').value, t = $('pTo').value;
     if (!f || !t) return;
     const [a, b, c] = f.split('-').map(Number), [d, e, g] = t.split('-').map(Number);
-    from = new Date(a, b-1, c); to = new Date(d, e-1, g+1);
+    from = new Date(a, b - 1, c); to = new Date(d, e - 1, g + 1);
   } else if (state.payMode === 'yesterday') { from = new Date(d0.getTime() - 864e5); to = d0; }
-  else if (state.payMode === 'week') { from = new Date(d0.getTime() - 6*864e5); to = new Date(d0.getTime() + 864e5); }
+  else if (state.payMode === 'week') { from = new Date(d0.getTime() - 6 * 864e5); to = new Date(d0.getTime() + 864e5); }
   else { from = d0; to = new Date(d0.getTime() + 864e5); }
-  const { data, error } = await sb.from('fee_payments').select('*').gte('paid_at', from.toISOString()).lt('paid_at', to.toISOString()).order('paid_at', { ascending: true });
+  const { data, error } = await sb.from('fee_payments').select('*')
+    .gte('paid_at', from.toISOString()).lt('paid_at', to.toISOString()).order('paid_at', { ascending: true });
   if (error) return toast(error.message, true);
   state.payList = data || [];
+  applyUi();
   renderPayList();
 }
-function renderPayList() {
-  const sBy = new Map(state.students.map(s => [s.id, s]));
+// ادائیگی کی ٹیبل (پری ویو اور پرنٹ کے لیے بھی یہی استعمال ہوتی ہے)
+function payTableHTML(withAct) {
+  const sBy = new Map([...state.students, ...state.exitedAll].map(s => [s.id, s]));
   const rows = state.payList.map((p, i) => {
     const s = sBy.get(p.student_id) || { name: '—', admission_no: '—', class_id: null };
-    return `<tr><td>${i+1}</td><td>${new Date(p.paid_at).toLocaleString('en-GB')}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td><td><b>${money(p.amount)}</b></td><td>${methodText(p.method)}</td><td>${esc(p.receipt_no)}</td></tr>`;
+    return `<tr><td>${i+1}</td><td>${new Date(p.paid_at).toLocaleString('en-GB')}</td><td>${esc(s.name)}</td>
+      <td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td><td><b>${money(p.amount)}</b></td>
+      <td>${methodText(p.method)}</td><td>${esc(p.receipt_no)}</td><td>${money(owedOf(s.id))}</td>
+      ${withAct ? `<td class="nw">
+        ${p.method !== 'cash' ? `<button class="btn sm b-teal" data-act="pImg" data-id="${p.id}">📷</button>` : ''}
+        <button class="btn sm b-dark" data-act="rePrint" data-id="${p.id}">🖨</button>
+        <button class="btn sm b-wa" data-act="pWa" data-id="${p.id}">WA</button>
+        <button class="btn sm b-sms" data-act="pSms" data-id="${p.id}">SMS</button></td>` : ''}</tr>`;
   }).join('');
+  if (!rows) return '<p class="hint">No payments in this period.</p>';
   const total = state.payList.reduce((a, p) => a + Number(p.amount), 0);
-  $('payListT').innerHTML = rows ? `<div class="tw"><table><tr><th>#</th><th>وقت</th><th>نام</th><th>ایڈمیشن</th><th>کلاس</th><th>رقم</th><th>طریقہ</th><th>رسید</th></tr>${rows}<tr class="tot"><td colspan="5">کل</td><td>${money(total)}</td><td colspan="2"></td></tr></table></div>` : '<p class="hint">اس عرصے میں کوئی ادائیگی نہیں۔</p>';
+  return `<table class="${withAct ? '' : 'list'}">
+    <tr><th>#</th><th>${lab('time') || 'Time'}</th><th>Name</th><th>Adm</th><th>Class</th><th>Amount</th><th>Method</th><th>Receipt</th><th>Balance now</th>${withAct ? '<th>Action</th>' : ''}</tr>
+    ${rows}
+    <tr class="tot"><td colspan="5">Total</td><td>${money(total)}</td><td colspan="${withAct ? 4 : 3}"></td></tr>
+  </table>`;
+}
+function renderPayList() { setT('payListT', `<div class="tw">${payTableHTML(true)}</div>`); }
+function paymentsPrintBody() {
+  const p = period();
+  return `<div class="school-top">AL SUFFAH PUBLIC HIGH SCHOOL</div>
+    <h3 style="text-align:center">Payments table — ${$('pFrom').value} ${$('pTo').value ? '' : ''}</h3>
+    ${payTableHTML(false)}`;
+}
+$('plPreview').onclick = () => {
+  const w = window.open('', '_blank');
+  if (!w) return toast('Please allow pop-ups', true);
+  const p = paper();
+  w.document.write(`<!DOCTYPE html><html dir="ltr"><head><meta charset="UTF-8"><title>Preview</title><style>
+    body{font-family:Tahoma,Arial;margin:12px;background:#f5f5f5}
+    .box{background:#fff;padding:12px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+    table.list{width:100%;border-collapse:collapse;font-size:12px}
+    table.list td,table.list th{border:1px solid #444;padding:4px;text-align:center}
+    table.list tr.tot td{background:#e5e7eb;font-weight:bold}
+    .bar{margin-bottom:10px;display:flex;gap:8px}
+    button{padding:9px 14px;border:none;border-radius:8px;color:#fff;font-weight:bold;cursor:pointer}
+    @media print{.bar{display:none}}
+    @page{size:${p.size} ${p.orient};margin:6mm}
+  </style></head><body>
+    <div class="bar"><button style="background:#1d4ed8" onclick="window.print()">🖨 Print</button><button style="background:#6b7280" onclick="window.close()">Close</button></div>
+    <div class="box">${paymentsPrintBody()}</div>
+  </body></html>`);
+  w.document.close();
+};
+$('plPrint').onclick = () => { const p = paper(); printDoc(paymentsPrintBody(), p.size, p.orient, false); };
+$('plSendAll').onclick = () => {
+  const sum = new Map(), rc = new Map();
+  state.payList.forEach(p => { sum.set(p.student_id, (sum.get(p.student_id) || 0) + Number(p.amount)); rc.set(p.student_id, p.receipt_no); });
+  const list = [...sum.keys()].map(id => {
+    const s = state.students.find(x => x.id === id);
+    return s ? { s, text: rcptText(s, sum.get(id), rc.get(id), owedOf(id)) } : null;
+  }).filter(Boolean);
+  if (!list.length) return toast('No payments in this period', true);
+  qList = list; qIdx = 0; qLast = 0;
+  drawQueue();
+};
+function drawQueue() {
+  clearTimeout(qTimer);
+  const left = qLast + COOL - Date.now();
+  const cur = qList[qIdx];
+  const label = !cur ? '✅ Done' : left > 0 ? `⏳ ${Math.ceil(left / 1000)}` : `▶ ${cur.s.name}`;
+  openM('Send to all (one by one)', `<p class="hint">Each click opens WhatsApp with the message ready. Press Send there. 10 seconds between messages.</p>
+    <div class="row2"><button class="btn b-wa" data-act="qNext" ${(!cur || left > 0) ? 'disabled' : ''}>${label}</button>
+    <span class="hint">${qIdx} / ${qList.length}</span></div>`);
+  if (cur && left > 0) qTimer = setTimeout(drawQueue, left + 50);
+}
+function qNext() {
+  const cur = qList[qIdx];
+  if (!cur) return;
+  sendWa(cur.s, cur.text);
+  qLast = Date.now(); qIdx++; drawQueue();
+}
+
+async function paymentById(id) {
+  const p = state.payList.find(x => x.id === id) || (await sb.from('fee_payments').select('*').eq('id', id).maybeSingle()).data;
+  if (!p) return null;
+  const s = [...state.students, ...state.exitedAll].find(x => x.id === p.student_id);
+  return p && s ? { p, s, r: { receipt: p.receipt_no, amount: p.amount, method: p.method, sid: s.id } } : null;
+}
+
+async function paymentDetail(s) {
+  const vs = vsOf(s.id).sort((a, b) => pKey(a.fee_year, a.fee_month) - pKey(b.fee_year, b.fee_month));
+  const { data: pays } = await sb.from('fee_payments').select('*').eq('student_id', s.id).order('paid_at', { ascending: true });
+  const ids = (pays || []).map(p => p.id);
+  const { data: alloc } = ids.length ? await sb.from('fee_payment_allocations').select('payment_id,voucher_id,amount').in('payment_id', ids) : { data: [] };
+  const pmap = new Map((pays || []).map(p => [p.id, p]));
+  const rowsM = vs.map(v => {
+    const dts = (alloc || []).filter(a => a.voucher_id === v.id).map(a => {
+      const p = pmap.get(a.payment_id);
+      return p ? `${new Date(p.paid_at).toLocaleDateString('en-GB')}: ${money(a.amount)}` : '';
+    }).filter(Boolean).join('<br>');
+    return `<tr><td>${MU[v.fee_month-1]} / ${ME[v.fee_month-1]} ${v.fee_year}</td><td>${money(v.base_fee)}</td>
+      <td>${money(Number(v.sibling_discount) + Number(v.concession))}</td><td>${money(v.fine)}</td>
+      <td>${money(v.credit_applied)}</td><td>${money(v.amount_due)}</td><td>${dts || '—'}</td>
+      <td>${money(v.paid)}</td><td><b>${money(v.outstanding)}</b></td></tr>`;
+  }).join('');
+  const rowsP = (pays || []).map(p => `<tr><td>${esc(p.receipt_no)}</td><td>${new Date(p.paid_at).toLocaleString('en-GB')}</td>
+    <td>${money(p.amount)}</td><td>${methodText(p.method)}</td><td>${money(p.unallocated)}</td>
+    <td><button class="btn sm b-orange" data-act="editPay" data-id="${p.id}" data-amt="${p.amount}">✏️ Edit</button></td></tr>`).join('');
+  openM(`📑 ${s.name} — Fee details${isExited(s) ? ' (exited)' : ''}`, `
+    <div class="tw"><table>
+      <tr><th>Month</th><th>Fee</th><th>Discount</th><th>Fine</th><th>Advance</th><th>Billed</th><th>Dates & paid</th><th>Paid</th><th>Due</th></tr>
+      ${rowsM || '<tr><td colspan="9">—</td></tr>'}
+    </table></div>
+    <h4>Payments</h4>
+    <div class="tw"><table>
+      <tr><th>Receipt</th><th>Time</th><th>Amount</th><th>Method</th><th>Advance</th><th>Edit</th></tr>
+      ${rowsP || '<tr><td colspan="6">—</td></tr>'}
+    </table></div>
+    <div class="row2"><button class="btn b-purple" data-act="pdPrint" data-id="${s.id}">🖨 Print</button></div>`);
+}
+function printPaymentDetail(s) {
+  const vs = vsOf(s.id).sort((a, b) => pKey(a.fee_year, a.fee_month) - pKey(b.fee_year, b.fee_month));
+  const rows = vs.map(v => `<tr><td>${MU[v.fee_month-1]} ${v.fee_year}</td><td>${money(v.amount_due)}</td><td>${money(v.paid)}</td><td>${money(v.outstanding)}</td></tr>`).join('');
+  const p = paper();
+  printDoc(`<h3 style="text-align:center">${esc(s.name)} (${esc(s.admission_no)}) — Fee details</h3>
+    <table class="list"><tr><th>Month</th><th>Billed</th><th>Paid</th><th>Due</th></tr>${rows}
+    <tr class="tot"><td colspan="3">Total due</td><td>${money(owedOf(s.id))}</td></tr></table>`, p.size, p.orient, false);
+}
+
+function openPayEdit(id, amt) {
+  openM('✏️ Edit payment', `<label>Amount<input id="pNew" type="number" min="1" value="${amt}"></label>
+    <div class="ma"><button class="btn b-green" data-act="savePay" data-id="${id}">💾 Save</button></div>`);
+}
+async function savePay(id) {
+  const v = Number($('pNew').value || 0);
+  const { error } = await sb.rpc('fee_edit_payment', { p_payment: id, p_new: v });
+  if (error) return toast('Failed: ' + error.message, true);
+  toast('✅ Saved');
+  $('modal').hidden = true;
+  loadAll(); refreshPayList();
+}
+
+function openBillEdit(s) {
+  const b = billFor(s);
+  if (!b) return toast('No voucher for this month', true);
+  openM(`✏️ ${s.name}`, `<div style="display:grid;gap:8px">
+    <label>Monthly fee<input id="eFee" type="number" min="0" value="${b.v.base_fee}"></label>
+    <label>Sibling discount<input id="eSib" type="number" min="0" value="${b.v.sibling_discount}"></label>
+    <label>Concession<input id="eCon" type="number" min="0" value="${b.v.concession}"></label>
+    <label>Fine<input id="eFine" type="number" min="0" value="${b.v.fine}"></label>
+    </div>
+    <div class="ma"><button class="btn b-green" data-act="saveBill" data-vid="${b.v.id}">💾 Save</button></div>`);
+}
+async function saveBill(vid) {
+  const row = {
+    base_fee: Number($('eFee').value || 0), sibling_discount: Number($('eSib').value || 0),
+    concession: Number($('eCon').value || 0), fine: Number($('eFine').value || 0)
+  };
+  const { error } = await sb.from('fee_vouchers').update(row).eq('id', vid);
+  if (error) return toast('Failed: ' + error.message, true);
+  toast('✅ Saved');
+  $('modal').hidden = true;
+  loadAll();
 }
 
 /* ---------- بل ---------- */
 function renderBills() {
   const q = $('bQ').value.trim().toLowerCase();
-  const list = filt().filter(s => !q || s.name.toLowerCase().includes(q) || String(s.admission_no).toLowerCase().includes(q) || String(s.mobile || '').includes(q));
-  $('bTb').innerHTML = list.map((s, i) => {
+  const list = filt().filter(s => !q || s.name.toLowerCase().includes(q) || String(s.admission_no).toLowerCase().includes(q) || String(s.mobile || '').includes(q))
+    .filter(s => { const b = billFor(s); return b && (b.rem > 0 || b.paid === 0); });
+  setT('bTb', list.map((s, i) => {
     const b = billFor(s);
-    if (!b) return `<tr><td></td><td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td><td colspan="4" class="hint">اس مہینے کا وائوچر نہیں بنا — پہلے 📥 نیا مہینہ بنائیں</td><td></td></tr>`;
     return `<tr>
       <td><input type="checkbox" data-chk="${s.id}" ${state.checked.has(s.id) ? 'checked' : ''}></td>
-      <td>${i+1}</td>
-      <td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td>
+      <td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td>
       <td>${money(b.v.amount_due)}</td><td>${money(b.prevAmt)}</td><td><b>${money(b.rem)}</b></td>
-      <td>${b.rem <= 0 ? '✅ ادا' : b.paid > 0 ? '🟠 جزوی' : '❌ غیر ادا'}</td>
+      <td>${b.rem <= 0 ? '✅ Paid' : b.paid > 0 ? '🟠 Partial' : '❌ Unpaid'}</td>
       <td class="nw">
-        <button class="btn sm b-dark" data-act="prB" data-id="${s.id}">🖨 بل پرنٹ</button>
+        <button class="btn sm b-dark" data-act="prB" data-id="${s.id}">🖨 Bill</button>
+        <button class="btn sm b-teal" data-act="imgB" data-id="${s.id}">📷</button>
         <button class="btn sm b-wa" data-act="waB" data-id="${s.id}">✉</button>
-        <button class="btn sm b-orange" data-act="editFee" data-id="${s.id}">✏️ فیس بدلیں</button>
+        <button class="btn sm b-indigo" data-act="pd" data-id="${s.id}">📑</button>
+        <button class="btn sm b-orange" data-act="editBill" data-id="${s.id}">✏️</button>
       </td></tr>`;
-  }).join('') || '<tr><td colspan="10">کوئی طالب علم نہیں</td></tr>';
+  }).join('') || '<tr><td colspan="10">No students</td></tr>');
 }
 
 /* ---------- ڈیفالٹرز ---------- */
@@ -695,66 +996,89 @@ function rowColor(o) {
 }
 function renderDef() {
   const list = defList();
-  $('defCount').innerHTML = `<div class="bigCount">ڈیفالٹرز: ${list.length}</div>`;
-  $('dTb').innerHTML = list.map((s, i) => {
+  setT('defCount', `<div class="bigCount">Defaulters: ${list.length}</div>`);
+  setT('dTb', list.map((s, i) => {
     const o = owedOf(s.id);
     return `<tr class="${rowColor(o)}">
       <td><input type="checkbox" data-dchk="${s.id}" ${state.dChk.has(s.id) ? 'checked' : ''}></td>
       <td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td>
       <td>${esc(s.mobile)}</td><td><b>${money(o)}</b></td>
-      <td>${statusOf(s.id) === 'partial' ? 'جزوی' : 'ادا نہیں'}</td>
+      <td>${statusOf(s.id) === 'partial' ? 'Partial' : 'Not paid'}</td>
       <td class="nw">
         <button class="btn sm b-wa" data-act="dWa" data-id="${s.id}">WA</button>
         <button class="btn sm b-sms" data-act="dSms" data-id="${s.id}">SMS</button>
         <button class="btn sm b-call" data-act="dCall" data-id="${s.id}">📞</button>
       </td></tr>`;
-  }).join('') || '<tr><td colspan="9">کوئی ڈیفالٹر نہیں</td></tr>';
+  }).join('') || '<tr><td colspan="9">No defaulters</td></tr>');
   document.querySelectorAll('[data-dst]').forEach(b => b.classList.toggle('sel', b.dataset.dst === state.defFilter));
 }
 
 /* ---------- ترتیب ---------- */
 function renderSet() {
-  $('clsFees').innerHTML = `<table><tr><th>کلاس</th><th>ماہانہ فیس (نئے طالب علم کی ڈیفالٹ)</th><th></th></tr>
+  const cur = $('bCls') ? $('bCls').value : '';
+  setT('clsFees', `<table><tr><th>Class</th><th>Monthly fee (default for new students)</th><th></th></tr>
     ${state.classes.map(c => `<tr><td>${esc(c.name)}</td>
       <td><input type="number" min="0" id="cf${c.id}" value="${Number(c.base_fee || 0)}" style="width:120px"></td>
-      <td><button class="btn sm b-green" data-act="saveCls" data-id="${c.id}">💾 محفوظ</button></td></tr>`).join('')}</table>`;
-  const cur = $('bCls').value;
-  $('bCls').innerHTML = state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
-  if (cur && [...$('bCls').options].some(o => o.value === cur)) $('bCls').value = cur;
+      <td><button class="btn sm b-green" data-act="saveCls" data-id="${c.id}">💾 Save</button></td></tr>`).join('')}</table>`);
+  const bc = $('bCls');
+  bc.innerHTML = state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  if (cur && [...bc.options].some(o => o.value === cur)) bc.value = cur;
   renderBulk();
-  $('sRes').innerHTML = findStudents($('sQ').value).map(s => `<button class="btn sm b-blue" data-act="sPick" data-id="${s.id}" style="margin:2px">${esc(s.name)} · ${esc(s.admission_no)}</button>`).join('');
+  setT('sRes', findStudents($('sQ').value).map(s => `<button class="btn sm b-blue" data-act="sPick" data-id="${s.id}" style="margin:2px">${esc(s.name)} · ${esc(s.admission_no)}</button>`).join(''));
   renderSetEd();
 }
 function renderBulk() {
   const cid = $('bCls').value;
   const base = clsBase(Number(cid));
   const list = state.students.filter(s => String(s.class_id) === cid).sort(byAdm);
-  $('bList').innerHTML = `<table><tr><th>✔</th><th>#</th><th>نام</th><th>ایڈمیشن</th><th>فیس</th><th>%</th></tr>
+  setT('bList', `<table><tr><th>✔</th><th>#</th><th>Name</th><th>Adm</th><th>Fee</th><th>%</th></tr>
     ${list.map((s, i) => {
       const fee = Number(s.monthly_fee || 0) > 0 ? Number(s.monthly_fee) : base;
       const pc = base ? Math.round(fee / base * 100) : 0;
       return `<tr><td><input type="checkbox" data-bchk="${s.id}" ${state.bChk.has(s.id) ? 'checked' : ''}></td>
         <td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${money(fee)}</td><td><b>${pc}%</b></td></tr>`;
-    }).join('') || '<tr><td colspan="6">اس کلاس میں کوئی طالب علم نہیں</td></tr>'}</table>`;
+    }).join('') || '<tr><td colspan="6">No students in this class</td></tr>'}</table>`);
 }
 function renderSetEd() {
   const s = state.setSel;
-  if (!s) { $('sEd').innerHTML = ''; return; }
+  if (!s) { setT('sEd', ''); return; }
   const base = clsBase(s.class_id);
-  $('sEd').innerHTML = `<div class="card" style="border:2px solid #f59e0b">
-    <h4>${esc(s.name)} — کلاس کی فیس: ${money(base)}</h4>
-    <div class="help">📌 مخصوص فیس بدلنے سے موجودہ مہینے کا وائوچر، بل، بقایا اور ڈیفالٹر سب اسی رقم پر آ جاتے ہیں۔ فیصد کے بٹن اسی کلاس فیس سے حساب کرتے ہیں۔</div>
+  setT('sEd', `<div class="card" style="border:2px solid #f59e0b">
+    <h4>${esc(s.name)} — class fee: ${money(base)}</h4>
+    <div class="help">📌 Changing the custom fee updates this month's voucher, bill, dues and defaulters. % buttons use the class fee.</div>
     <div class="row2">
-      <label>مخصوص فیس (رقم)<input id="sOv" type="number" min="0" value="${Number(s.monthly_fee) > 0 ? Number(s.monthly_fee) : base}"></label>
-      <button class="btn b-green" data-act="sSave" data-id="${s.id}">💾 مخصوص فیس محفوظ</button>
+      <label>Custom fee (amount)<input id="sOv" type="number" min="0" value="${Number(s.monthly_fee) > 0 ? Number(s.monthly_fee) : base}"></label>
+      <button class="btn b-green" data-act="sSave" data-id="${s.id}">💾 Save custom fee</button>
     </div>
     <div class="row2">
-      <button class="btn b-green" data-act="sPct" data-id="${s.id}" data-pct="100">100٪</button>
-      <button class="btn b-lime" data-act="sPct" data-id="${s.id}" data-pct="80">80٪</button>
-      <button class="btn b-sky" data-act="sPct" data-id="${s.id}" data-pct="50">50٪</button>
-      <button class="btn b-gold" data-act="sPct" data-id="${s.id}" data-pct="30">30٪</button>
-    </div>
-  </div>`;
+      <button class="btn b-green" data-act="sPct" data-id="${s.id}" data-pct="100">100%</button>
+      <button class="btn b-lime" data-act="sPct" data-id="${s.id}" data-pct="80">80%</button>
+      <button class="btn b-sky" data-act="sPct" data-id="${s.id}" data-pct="50">50%</button>
+      <button class="btn b-gold" data-act="sPct" data-id="${s.id}" data-pct="30">30%</button>
+    </div></div>`);
+}
+async function setFeeAndRefresh(sid, fee) {
+  const { error } = await sb.rpc('fee_set_student_fee', { p_student: sid, p_fee: fee });
+  if (error) return toast('Failed: ' + error.message, true);
+  toast('✅ Fee updated — bill, dues and defaulters updated');
+  loadAll();
+}
+async function setPctAndRefresh(sid, pct) {
+  const { error } = await sb.rpc('fee_set_student_percent', { p_student: sid, p_pct: pct });
+  if (error) return toast('Failed: ' + error.message, true);
+  toast(`✅ ${pct}% applied`);
+  loadAll();
+}
+async function applyBulkPct(pct) {
+  const ids = [...state.bChk];
+  if (!ids.length) return toast('Tick students first', true);
+  for (const id of ids) {
+    const { error } = await sb.rpc('fee_set_student_percent', { p_student: id, p_pct: pct });
+    if (error) return toast(error.message, true);
+  }
+  state.bChk.clear();
+  toast(`✅ ${ids.length} students: ${pct}%`);
+  loadAll();
 }
 
 /* ---------- آمدن اور اخراجات ---------- */
@@ -775,81 +1099,81 @@ function renderExp() {
   const manualIn = rows.filter(x => x.kind === 'income').reduce((a, x) => a + Number(x.amount), 0);
   const outs = rows.filter(x => x.kind !== 'income').reduce((a, x) => a + Number(x.amount), 0);
   const totalIn = state.feeIncome + manualIn;
-  $('expK').innerHTML = `<div class="kpi"><b>${money(state.feeIncome)}</b><span>فیس کی آمدن</span></div>
-    <div class="kpi"><b>${money(totalIn)}</b><span>کل آمدن</span></div>
-    <div class="kpi"><b>${money(outs)}</b><span>کل خرچ</span></div>
-    <div class="kpi"><b>${money(totalIn - outs)}</b><span>بیلنس</span></div>`;
-  $('eTb').innerHTML = `<tr><td>—</td><td>آمدن</td><td>فیس (خودکار)</td><td>${money(state.feeIncome)}</td><td>—</td><td>—</td></tr>` +
-    rows.map(x => `<tr><td>${x.expense_date}</td><td>${x.kind === 'income' ? 'آمدن' : 'خرچ'}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.note || '')}</td>
-      <td><button class="btn sm b-red" data-act="eDel" data-id="${x.id}">🗑️ حذف</button></td></tr>`).join('');
+  setT('expK', `<div class="kpi"><b>${money(state.feeIncome)}</b><span>Fee income</span></div>
+    <div class="kpi"><b>${money(totalIn)}</b><span>Total income</span></div>
+    <div class="kpi"><b>${money(outs)}</b><span>Total expense</span></div>
+    <div class="kpi"><b>${money(totalIn - outs)}</b><span>Balance</span></div>`);
+  setT('eTb', `<tr><td>—</td><td>Income</td><td>Fee (automatic)</td><td>${money(state.feeIncome)}</td><td>—</td><td>—</td></tr>` +
+    rows.map(x => `<tr><td>${x.expense_date}</td><td>${x.kind === 'income' ? 'Income' : 'Expense'}</td>
+      <td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.note || '')}</td>
+      <td><button class="btn sm b-red" data-act="eDel" data-id="${x.id}">🗑️ Delete</button></td></tr>`).join(''));
 }
 
 /* ---------- ایونٹس ---------- */
-async function setFeeAndRefresh(sid, fee) {
-  const { error } = await sb.rpc('fee_set_student_fee', { p_student: sid, p_fee: fee });
-  if (error) return toast('ناکام: ' + error.message, true);
-  toast('✅ فیس بدل گئی۔ بل، بقایا اور ڈیفالٹر میں نظر آئے گی');
-  await loadAll();
-}
-async function setPctAndRefresh(sid, pct) {
-  const { error } = await sb.rpc('fee_set_student_percent', { p_student: sid, p_pct: pct });
-  if (error) return toast('ناکام: ' + error.message, true);
-  toast(`✅ ${pct}٪ فیس لاگو ہو گئی`);
-  await loadAll();
-}
-async function applyBulkPct(pct) {
-  const ids = [...state.bChk];
-  if (!ids.length) return toast('پہلے طلباء ٹِک کریں', true);
-  for (const id of ids) {
-    const { error } = await sb.rpc('fee_set_student_percent', { p_student: id, p_pct: pct });
-    if (error) return toast(error.message, true);
-  }
-  state.bChk.clear();
-  toast(`✅ ${ids.length} طلباء: ${pct}٪`);
-  loadAll();
-}
-
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tab],[data-act],[data-dst],[data-k]');
+  const t = e.target.closest('[data-tab],[data-act],[data-dst],[data-k],[data-chk],[data-bchk],[data-dchk]');
   if (!t) return;
   if (t.dataset.tab) return showTab(t.dataset.tab);
   if (t.dataset.dst) { state.defFilter = t.dataset.dst; return renderDef(); }
   if (t.dataset.k) { state.payMode = t.dataset.k; return refreshPayList(); }
-  const a = t.dataset.act, id = Number(t.dataset.id);
-  const s = state.students.find(x => x.id === id);
+  const a = t.dataset.act;
+  if (!a) return;
+  const id = Number(t.dataset.id);
+  const s = state.students.find(x => x.id === id) || state.exitedAll.find(x => x.id === id);
   switch (a) {
+    case 'pay': await payNow(); break;
+    case 'pd': if (s) await paymentDetail(s); break;
+    case 'pdPrint': if (s) printPaymentDetail(s); break;
+    case 'editPay': openPayEdit(id, t.dataset.amt); break;
+    case 'savePay': savePay(id); break;
+    case 'editBill': if (s) openBillEdit(s); break;
+    case 'saveBill': saveBill(Number(t.dataset.vid)); break;
+    case 'rePrint': { const x = await paymentById(id); if (x) printDoc(receiptHTML(x.r, x.s), 'A4', 'portrait', state.bl !== 'en'); break; }
+    case 'pImg': { const x = await paymentById(id); if (x) shareImage(billFor(x.s)); break; }
+    case 'pWa': case 'pSms': {
+      const x = await paymentById(id);
+      if (!x) break;
+      const txt = rcptText(x.s, x.p.amount, x.p.receipt_no, owedOf(x.s.id));
+      a === 'pWa' ? sendWa(x.s, txt) : sendSms(x.s, txt);
+      break;
+    }
+    case 'qNext': qNext(); break;
     case 'prB': if (s) printBills([billFor(s)].filter(Boolean)); break;
-    case 'waB': { const b = s && billFor(s); if (!b) return toast('وائوچر نہیں بنا', true); sendWa(s, billText(b)); break; }
-    case 'editFee': if (s) { state.setSel = s; showTab('set'); renderSetEd(); window.scrollTo(0, document.body.scrollHeight); } break;
-    case 'sPick': state.setSel = s; renderSetEd(); break;
-    case 'sSave': { const v = Number($('sOv').value || 0); if (s) setFeeAndRefresh(s.id, v); break; }
-    case 'sPct': { if (s) setPctAndRefresh(s.id, Number(t.dataset.pct)); break; }
-    case 'pct': applyBulkPct(Number(t.dataset.pct)); break;
-    case 'pctCustom': applyBulkPct(Number($('bCustom').value)); break;
+    case 'imgB': if (s) shareImage(billFor(s)); break;
+    case 'waB': { const b = s && billFor(s); if (!b) return toast('No voucher', true); sendWa(s, billText(b)); break; }
+    case 'dWa': if (s) sendWa(s, defaultRemText(s)); break;
+    case 'dSms': if (s) sendSms(s, defaultRemText(s)); break;
+    case 'dCall': if (s) openM(`📞 ${s.name}`, `<div class="row2"><button class="btn b-wa" data-act="cWa" data-id="${s.id}">📱 WhatsApp call</button><button class="btn b-call" data-act="cSim" data-id="${s.id}">📞 SIM call</button></div>`); break;
+    case 'cWa': if (s) callWa(s); break;
+    case 'cSim': if (s) callSim(s); break;
+    case 'eDel': if (confirm('Delete this entry?')) { const { error } = await sb.from('expenses').delete().eq('id', id); if (error) toast(error.message, true); else loadExp(); } break;
     case 'saveCls': {
       const v = Number($('cf' + id).value || 0);
       const { error } = await sb.from('classes').update({ base_fee: v }).eq('id', id);
       if (error) return toast(error.message, true);
-      toast('✅ کلاس کی فیس محفوظ — نئے طلباء کی ڈیفالٹ فیس یہی ہوگی'); loadAll(); break;
+      toast('✅ Class fee saved — default for new students'); loadAll(); break;
     }
-    case 'dWa': if (s) sendWa(s, defaultRemText(s)); break;
-    case 'dSms': if (s) sendSms(s, defaultRemText(s)); break;
-    case 'dCall': if (s) openM(`📞 ${s.name}`, `<div class="row2"><button class="btn b-wa" onclick="callWa(state.students.find(x=>x.id==${s.id}))">📱 واٹس ایپ کال</button><button class="btn b-call" onclick="callSim(state.students.find(x=>x.id==${s.id}))">📞 سم کال</button></div>`); break;
-    case 'eDel': if (confirm('حذف کریں؟')) { const { error } = await sb.from('expenses').delete().eq('id', id); if (error) toast(error.message, true); else loadExp(); } break;
+    case 'pct': applyBulkPct(Number(t.dataset.pct)); break;
+    case 'pctCustom': applyBulkPct(Number($('bCustom').value)); break;
+    case 'sPick': state.setSel = s; renderSetEd(); break;
+    case 'sSave': { const v = Number($('sOv').value || 0); if (s) setFeeAndRefresh(s.id, v); break; }
+    case 'sPct': if (s) setPctAndRefresh(s.id, Number(t.dataset.pct)); break;
   }
 });
+document.addEventListener('click', e => { if (e.target.id === 'payBtn') payNow(); });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   if (e.target.id === 'qAdm') {
     e.preventDefault();
-    const f = findByAdm($('qAdm').value);
-    if (!f) return toast('طالب علم نہیں ملا', true);
+    const q = $('qAdm').value;
+    const f = findByAdm(q) || state.exitedAll.find(x => String(x.admission_no) === q.trim());
+    if (!f) return toast('No student found', true);
+    if (isExited(f)) { state.qSel = null; renderPayPanel(); return toast('This student has exited. Payment blocked.', true); }
     state.qSel = f; renderPayPanel();
   } else if (e.target.id === 'pAmt' || e.target.id === 'pNote') {
     e.preventDefault(); payNow();
   }
 });
-document.addEventListener('click', e => { if (e.target.id === 'payBtn') payNow(); });
 document.addEventListener('change', e => {
   const c = e.target;
   if (c.dataset.chk) { c.checked ? state.checked.add(Number(c.dataset.chk)) : state.checked.delete(Number(c.dataset.chk)); return; }
@@ -857,53 +1181,61 @@ document.addEventListener('change', e => {
   if (c.dataset.dchk) { c.checked ? state.dChk.add(Number(c.dataset.dchk)) : state.dChk.delete(Number(c.dataset.dchk)); return; }
   if (c.id === 'colorOn') { state.colorOn = c.checked; return renderDef(); }
   if (c.id === 'bCls') { state.bChk.clear(); return renderBulk(); }
-  if (c.id === 'pY' || c.id === 'pM' || c.id === 'pC') { renderAll(); if (state.curTab === 'exp') loadExp(); }
+  if (c.id === 'pY' || c.id === 'pM' || c.id === 'pC') { renderAll(); if (state.curTab === 'exp') loadExp(); return; }
+  if (c.id === 'mlang') { state.ml = c.value; try { localStorage.setItem('mlang', c.value); } catch (e) {} applyUi(); renderBills(); return; }
+  if (c.id === 'blang') { state.bl = c.value; try { localStorage.setItem('blang', c.value); } catch (e) {} renderBills(); return; }
+  if (c.id === 'uilang') { state.uiLang = c.value; try { localStorage.setItem('uilang', c.value); } catch (e) {} renderAll(); return; }
+  if (c.id === 'dueMode') return renderBills();
   if (c.id === 'pFrom' || c.id === 'pTo') { if (state.payMode === 'range') refreshPayList(); }
 });
-$('qAdm').addEventListener('input', () => {});
-$('findBtn').onclick = () => { const f = findByAdm($('qAdm').value); if (!f) return toast('طالب علم نہیں ملا', true); state.qSel = f; renderPayPanel(); };
-$('sQ').addEventListener('input', () => renderSet());
+
+$('findBtn').onclick = () => { const f = findByAdm($('qAdm').value); if (!f) return toast('No student found', true); state.qSel = f; renderPayPanel(); };
+$('sQ').addEventListener('input', () => setT('sRes', findStudents($('sQ').value).map(s => `<button class="btn sm b-blue" data-act="sPick" data-id="${s.id}" style="margin:2px">${esc(s.name)} · ${esc(s.admission_no)}</button>`).join('')));
 $('bQ').addEventListener('input', renderBills);
 $('rMin').addEventListener('input', e => state.defMin = e.target.value);
 $('rMax').addEventListener('input', e => state.defMax = e.target.value);
 $('rApply').onclick = renderDef;
-$('reportBtn').onclick = () => toast('رپورٹس کا ماڈیول بعد میں شامل ہوگا');
-$('plPrint').onclick = () => printDoc(`<h3 style="text-align:center">فیس ادائیگیوں کی فہرست</h3>${$('payListT').innerHTML}`, paperInfo().size, paperInfo().orient);
-$('plSendAll').onclick = () => toast('سب کو واٹس ایپ: ایک ایک کلک سے پیغام تیار ہوگا');
-$('bAllBtn').onclick = () => printBills(filt().map(billFor).filter(Boolean));
-$('bSelBtn').onclick = () => printBills([...state.checked].map(id => state.students.find(x => x.id === id)).filter(Boolean).map(billFor).filter(Boolean));
-$('noteBtn').onclick = () => openM('📝 بل کا نوٹ', `<textarea id="nUr" rows="3">${esc(state.settings.bill_note_ur || '')}</textarea><div class="ma"><button class="btn b-green" id="saveNoteBtn">💾 محفوظ</button></div>`);
+$('reportBtn').onclick = () => toast('Reports module will be added next');
+$('bAllBtn') && ($('bAllBtn').onclick = () => printBills(filt().map(billFor).filter(Boolean)));
+$('bSelBtn') && ($('bSelBtn').onclick = () => printBills([...state.checked].map(id => state.students.find(x => x.id === id)).filter(Boolean).map(billFor).filter(Boolean)));
+$('noteBtn').onclick = () => openM('📝 Bill note', `<label>Urdu note<textarea id="nUr" rows="3">${esc(state.settings.bill_note_ur || '')}</textarea></label>
+  <label>English note<textarea id="nEn" rows="3">${esc(state.settings.bill_note_en || '')}</textarea></label>
+  <div class="ma"><button class="btn b-green" id="saveNoteBtn">💾 Save</button></div>`);
 document.addEventListener('click', async e => {
   if (e.target.id !== 'saveNoteBtn') return;
-  const { error } = await sb.from('fee_settings').upsert({ id: 1, bill_note_ur: $('nUr').value });
+  const { error } = await sb.from('fee_settings').upsert({ id: 1, bill_note_ur: $('nUr').value, bill_note_en: $('nEn').value });
   if (error) return toast(error.message, true);
-  $('modal').hidden = true; toast('✅ نوٹ محفوظ'); loadAll();
+  $('modal').hidden = true; toast('✅ Note saved'); loadAll();
 });
-$('remBtn').onclick = () => openM('✉️ یاددہانی کا متن', `<textarea id="rTpl" rows="5">${esc(localStorage.getItem('remTplCustom') || DEFAULT_REMIND)}</textarea><p class="hint">{name} = نام، {amount} = بقایا</p><div class="ma"><button class="btn b-green" id="saveRemBtn">💾 محفوظ</button></div>`);
-document.addEventListener('click', e => { if (e.target.id === 'saveRemBtn') { localStorage.setItem('remTplCustom', $('rTpl').value); $('modal').hidden = true; toast('✅ محفوظ'); } });
+$('remBtn').onclick = () => openM('✉️ Reminder text', `<textarea id="rTpl" rows="5">${esc(localStorage.getItem('remTplCustom') || DEFAULT_REMIND)}</textarea><p class="hint">{name} = name, {amount} = due</p><div class="ma"><button class="btn b-green" id="saveRemBtn">💾 Save</button></div>`);
+document.addEventListener('click', e => { if (e.target.id === 'saveRemBtn') { localStorage.setItem('remTplCustom', $('rTpl').value); $('modal').hidden = true; toast('✅ Saved'); } });
 $('dSendBtn').onclick = () => {
   const list = defList().filter(s => state.dChk.has(s.id));
-  if (!list.length) return toast('پہلے ڈیفالٹر ٹِک کریں', true);
+  if (!list.length) return toast('Tick defaulters first', true);
   list.forEach(s => sendWa(s, manualRemText(s)));
 };
 $('dPrintBtn').onclick = () => {
   const list = defList();
-  printDoc(`<h3 style="text-align:center">ڈیفالٹر لسٹ — ${list.length}</h3><table class="list"><tr><th>#</th><th>نام</th><th>ایڈمیشن</th><th>کلاس</th><th>بقایا</th></tr>${list.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td><td>${money(owedOf(s.id))}</td></tr>`).join('')}</table>`, paperInfo().size, paperInfo().orient);
+  const p = paper();
+  printDoc(`<h3 style="text-align:center">Defaulter list — ${list.length}</h3><table class="list"><tr><th>#</th><th>Name</th><th>Adm</th><th>Class</th><th>Due</th></tr>${list.map((s, i) => `<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td><td>${money(owedOf(s.id))}</td></tr>`).join('')}</table>`, p.size, p.orient, false);
 };
 $('eSaveBtn').onclick = async () => {
   const cat = $('eCat').value.trim(), amt = Number($('eAmt').value || 0);
-  if (!cat || !(amt > 0)) return toast('قسم اور رقم لکھیں', true);
+  if (!cat || !(amt > 0)) return toast('Enter category and amount', true);
   const { error } = await sb.from('expenses').insert({ kind: $('eKind').value, category: cat, amount: amt, note: $('eNote').value.trim() || null, expense_date: $('eDate').value || todayStr() });
   if (error) return toast(error.message, true);
-  $('eCat').value = ''; $('eAmt').value = ''; $('eNote').value = ''; toast('✅ محفوظ'); loadExp();
+  $('eCat').value = ''; $('eAmt').value = ''; $('eNote').value = ''; toast('✅ Saved'); loadExp();
 };
+$('bSelAllBtn').onclick = () => { state.bChk = new Set(state.students.filter(x => String(x.class_id) === $('bCls').value).map(x => x.id)); renderBulk(); };
+$('bSelNoneBtn').onclick = () => { state.bChk.clear(); renderBulk(); };
+$('bCustomBtn') && null;
 $('logout').onclick = () => sb.auth.signOut();
 $('lBtn').onclick = async () => {
   $('lMsg').textContent = '';
   const phone = normalizePK($('lPhone').value.trim());
-  if (!isValidMobile(phone)) return $('lMsg').textContent = 'موبائل نمبر درست نہیں';
+  if (!isValidMobile(phone)) return $('lMsg').textContent = 'Invalid mobile number';
   const { error } = await sb.auth.signInWithPassword({ email: phone + DOMAIN, password: $('lPass').value });
-  if (error) $('lMsg').textContent = 'موبائل نمبر یا پاس ورڈ غلط ہے';
+  if (error) $('lMsg').textContent = 'Wrong mobile number or password';
 };
 
 function handleSession(session) {
@@ -914,6 +1246,7 @@ function handleSession(session) {
   if (!state.inited) { state.inited = true; initPeriod(); loadAll(); refreshPayList(); }
 }
 (async () => {
+  applyUi();
   const { data } = await sb.auth.getSession();
   handleSession(data.session);
   sb.auth.onAuthStateChange((_e, session) => handleSession(session));

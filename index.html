@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <style>
 :root{--blue:#0d6efd;--green:#198754;--teal:#0dcaf0;--purple:#6f42c1;--red:#dc3545;--pink:#d63384;--bg:#f0f4ff;--text:#111827;--muted:#374151}
 *{box-sizing:border-box}
@@ -41,8 +42,8 @@ input,select,textarea{padding:9px;border:2px solid #9ca3af;border-radius:8px;fon
 .b-yellow{background:linear-gradient(135deg,#facc15,#ca8a04);color:#000}
 .b-fee{background:linear-gradient(135deg,#f59e0b,#b45309)}
 .b-exit{background:linear-gradient(135deg,#be123c,#7f1d1d)}
-.b-remark{background:linear-gradient(135deg,#0ea5e9,#0c4a6e)}
 .b-hw{background:linear-gradient(135deg,#16a34a,#14532d)}
+.b-scan{background:linear-gradient(135deg,#0f172a,#334155)}
 .summary{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;align-items:center}
 .chip{padding:6px 12px;border-radius:20px;font-weight:bold;background:#e5e7eb;color:#111}
 .chip.total{background:#e0e7ff;color:#3730a3}
@@ -75,7 +76,7 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
 .kpi b{display:block;font-size:24px;color:#3730a3}
 .kpi span{font-size:12px;color:var(--muted)}
 .cam{background:#000;border-radius:12px;overflow:hidden;margin:10px 0}
-.cam video{width:100%;display:block;transform:scaleX(-1)}
+.cam video{width:100%;display:block}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-12px;background:linear-gradient(135deg,#6f42c1,#0d6efd,#0dcaf0)}
 .lc{width:min(360px,92vw);display:grid;gap:12px;background:#fff;border-radius:14px;padding:18px}
 .msg{color:#dc2626;font-size:13px;margin:0}
@@ -88,6 +89,7 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
 .sec{font-weight:bold;color:#4c1d95;border-bottom:2px solid #c4b5fd;padding-bottom:3px;margin-top:6px}
 .chk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .chk label{flex-direction:row;align-items:center;font-weight:normal;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px}
+.pill{display:inline-block;padding:4px 10px;border-radius:12px;background:#ede9fe;color:#5b21b6;font-weight:bold;font-size:12px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:11px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.3s;z-index:60;font-weight:bold;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 #toast.err{background:var(--red)}
@@ -150,6 +152,7 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
     <button class="btn b-indigo" id="recordsBtn">📚 Records / Exited students</button>
     <button class="btn b-green" id="markAllBtn">✅ Mark all present</button>
     <button class="btn b-purple" id="faceCheckBtn">📷 Face check-in</button>
+    <button class="btn b-scan" id="barcodeBtn">▦ Barcode attendance</button>
     <button class="btn b-hw" id="hwBtn">📚 ہوم ورک / Homework</button>
   </section>
 
@@ -216,15 +219,17 @@ const ALERT_DAYS = [3, 5, 7];
 const DASH_MIN_DAYS = 2;
 const COOLDOWN_MS = 10000;
 const EXIT_REASONS = ['Transfer to another school', 'Parents request', 'Continuous absence', 'Misconduct', 'Fee default', 'Other'];
+
+// ریمارکس: [کوڈ، انگلش لیبل، اردو لیبل، اردو پیغام کا جملہ، انگلش پیغام کا جملہ]
 const REMARK_TYPES = [
-  ['homework', 'ہوم ورک نہیں / Homework not done'],
-  ['copy', 'کاپی نامکمل / Copy incomplete'],
-  ['book', 'کتاب / کاپی نہیں لایا / Book or copy not brought'],
-  ['uniform', 'وردی نہیں / Uniform not worn'],
-  ['shoes', 'مقررہ جوتے نہیں / School shoes not worn'],
-  ['cleanliness', 'صفائی کر کے نہیں آیا / Not clean'],
-  ['property', 'اسکول کی املاک کو نقصان / Damage to school property'],
-  ['other', 'دیگر / Other']
+  { k: 'homework', en: 'Homework not done', ur: 'ہوم ورک نہیں', msgUr: 'کا ہوم ورک نہیں کیا', msgEn: 'has not completed homework' },
+  { k: 'copy', en: 'Copy incomplete', ur: 'کاپی نامکمل', msgUr: 'کی کاپی نامکمل ہے', msgEn: 'has an incomplete copy' },
+  { k: 'book', en: 'Book / copy not brought', ur: 'کتاب / کاپی نہیں لایا', msgUr: 'کتاب یا کاپی اسکول نہیں لایا', msgEn: 'did not bring the book or copy' },
+  { k: 'uniform', en: 'Uniform not worn', ur: 'وردی نہیں', msgUr: 'مقررہ وردی پہن کر نہیں آیا', msgEn: 'did not wear the school uniform' },
+  { k: 'shoes', en: 'School shoes not worn', ur: 'مقررہ جوتے نہیں', msgUr: 'مقررہ جوتے پہن کر نہیں آیا', msgEn: 'did not wear school shoes' },
+  { k: 'cleanliness', en: 'Not clean', ur: 'صفائی کر کے نہیں آیا', msgUr: 'صفائی کر کے اسکول نہیں آیا', msgEn: 'did not come to school clean' },
+  { k: 'property', en: 'Damage to school property', ur: 'املاک کو نقصان', msgUr: 'اسکول کی املاک کو نقصان پہنچایا', msgEn: 'damaged school property' },
+  { k: 'other', en: 'Other', ur: 'دیگر', msgUr: 'کے بارے میں توجہ درکار ہے', msgEn: 'needs attention' }
 ];
 
 const store = {
@@ -284,9 +289,10 @@ function toast(msg, err = false) {
 const state = {
   user: null, inited: false, classes: [], students: [], att: new Map(),
   classId: 'all', date: '', seq: 0, msgLang: store.get('msgLang') || 'ur',
-  alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueDone: new Set(), lastWa: 0, cooldown: null
+  alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueDone: new Set(), lastWa: 0, cooldown: null,
+  remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null
 };
-let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '';
+let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '', barStop = null;
 
 function openModal(title, html) {
   $('modalTitle').textContent = title;
@@ -295,6 +301,7 @@ function openModal(title, html) {
 }
 function closeModal() {
   if (faceStop) faceStop();
+  if (barStop) barStop();
   $('modal').hidden = true;
   $('modalBody').innerHTML = '';
   clearTimeout(state.cooldown);
@@ -346,7 +353,8 @@ async function insertChunks(table, rows) {
 
 function classNameOf(id) { return (state.classes.find(c => c.id === id) || {}).name || ''; }
 function classBase(id) { return Number((state.classes.find(c => c.id === id) || {}).base_fee || 0); }
-function remarkLabel(code) { const f = REMARK_TYPES.find(x => x[0] === code); return f ? f[1] : code; }
+const remarkOf = code => REMARK_TYPES.find(x => x.k === code) || { k: code, en: code, ur: code, msgUr: '', msgEn: '' };
+const remarkLabel = code => lang === 'ur' ? remarkOf(code).ur : remarkOf(code).en;
 
 function messageText(name, status, date) {
   if (state.msgLang === 'en') {
@@ -434,10 +442,11 @@ function handleSession(session) {
   if (!state.inited) { state.inited = true; init(); }
 }
 
-/* ---------- زبان ---------- */
+/* ---------- زبان: انگلش ڈیفالٹ، اردو پر RTL ---------- */
 function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+  document.body.style.direction = lang === 'ur' ? 'rtl' : 'ltr';
   $('langPick').value = lang;
   $('msgLangPick').value = state.msgLang;
   $('loginBtn').textContent = t('login');
@@ -567,20 +576,20 @@ async function loadDashboard() {
 }
 function renderDashboard() {
   if (!state.dash.length) { $('dashBox').innerHTML = ''; return; }
-  $('dashBox').innerHTML = `<div class="dash"><h3>🚨 مسلسل ${DASH_MIN_DAYS} یا زیادہ دن غیر حاضر / چھٹی / لیٹ (${state.dash.length})</h3>
+  $('dashBox').innerHTML = `<div class="dash"><h3>🚨 ${lang === 'ur' ? `مسلسل ${DASH_MIN_DAYS} یا زیادہ دن غیر حاضر / چھٹی / لیٹ` : `${DASH_MIN_DAYS}+ consecutive days absent / leave / late`} (${state.dash.length})</h3>
     <div class="tw"><table>
-      <tr><th>#</th><th>نام</th><th>کلاس</th><th>ایڈمیشن</th><th>مسلسل دن</th><th>غیر حاضر</th><th>چھٹی</th><th>لیٹ</th><th>ریمارکس</th><th>پیغام</th></tr>
+      <tr><th>#</th><th>${t('colName')}</th><th>Class</th><th>Adm</th><th>Days</th><th>A</th><th>L</th><th>T</th><th>Remarks</th><th>Send</th></tr>
       ${state.dash.map((d, i) => `<tr>
         <td>${i + 1}</td><td><b>${esc(d.s.name)}</b></td><td>${esc(classNameOf(d.s.class_id))}</td>
         <td>${esc(d.s.admission_no)}</td><td><b class="warn">${d.days}</b></td>
         <td>${d.kinds.A}</td><td>${d.kinds.L}</td><td>${d.kinds.T}</td>
         <td>${state.remarkCount.get(d.s.id) || 0}</td>
         <td class="nowrap">
-          <button class="btn sm b-wa" data-dwa="${d.s.id}">📲 واٹس ایپ</button>
+          <button class="btn sm b-wa" data-dwa="${d.s.id}">📲 WA</button>
           <button class="btn sm b-sms" data-dsms="${d.s.id}">📱 SMS</button>
         </td></tr>`).join('')}
     </table></div>
-    <div class="ma"><button class="btn b-dark" data-dashall="1">📨 سب کو واٹس ایپ (ایک ایک کلک)</button></div>
+    <div class="ma"><button class="btn b-dark" data-dashall="1">📨 All (one by one)</button></div>
   </div>`;
 }
 function renderAlerts() {
@@ -645,7 +654,7 @@ function render() {
         <button class="btn sm face" data-act="face" data-id="${s.id}">📸 Face</button>
         <button class="btn sm purple" data-act="profile" data-id="${s.id}">📋 Profile</button>
         <button class="btn sm form" data-act="form" data-id="${s.id}">📝 Form</button>
-        <button class="btn sm remark" data-act="remark" data-id="${s.id}">📝 ریمارکس (${state.remarkCount.get(s.id) || 0})</button>
+        <button class="btn sm remark" data-act="remark" data-id="${s.id}">📝 Remarks (${state.remarkCount.get(s.id) || 0})</button>
       </td>
       <td><button class="btn sm edit" data-act="edit" data-id="${s.id}">✏️ Edit</button></td>
       <td><button class="btn sm del" data-act="del" data-id="${s.id}">🗑️ Delete</button></td>
@@ -700,28 +709,45 @@ $('resetDayBtn').onclick = async () => {
   loadDay();
 };
 
-$('tbody').addEventListener('click', e => {
-  const b = e.target.closest('button[data-act]');
-  if (!b) return;
-  const id = Number(b.dataset.id);
-  const s = state.students.find(x => x.id === id);
-  if (!s) return;
-  switch (b.dataset.act) {
-    case 'status': setStatus(id, NEXT[state.att.get(id) || 'P']); break;
-    case 'call': openCallChoice(s); break;
-    case 'wa': sendMessage(s, 'wa'); break;
-    case 'sms': sendMessage(s, 'sms'); break;
-    case 'copy': copyText(messageText(s.name, state.att.get(s.id) || 'A', state.date)); break;
-    case 'file': pendingFile = s; $('fileInput').click(); break;
-    case 'face': openFaceRegister(s); break;
-    case 'profile': openProfile(s); break;
-    case 'form': openStudentForm(s, true); break;
-    case 'remark': openRemarks(s); break;
-    case 'edit': openStudentForm(s); break;
-    case 'del': deleteStudent(s); break;
-    case 'exit': openExitForm(s); break;
+/* ---------- بار کوڈ حاضری (ایڈمیشن نمبر کا بار کوڈ) ---------- */
+async function openBarcodeScan() {
+  if (!state.students.length) return toast('Add students to this class first', true);
+  if (typeof ZXing === 'undefined') return toast('Barcode library not loaded. Check internet.', true);
+  openModal('▦ Barcode attendance', `
+    <p class="hint" id="barMsg">Scan the student's admission barcode (or type the admission no. below).</p>
+    <div class="cam"><video id="barV" playsinline muted></video></div>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <input id="barManual" placeholder="Admission no (or scan)" style="flex:1">
+      <button class="btn b-green" id="barManualBtn">✅ Mark present</button>
+    </div>
+    <div id="barLog" class="actions" style="margin-top:8px"></div>`);
+  const reader = new ZXing.BrowserMultiFormatReader();
+  let controls = null;
+  barStop = () => { try { if (controls) controls.stop(); } catch (e) {} barStop = null; };
+  const markByCode = async code => {
+    const s = state.students.find(x => String(x.barcode || x.admission_no).trim() === String(code).trim());
+    if (!s) return toast('Student not found: ' + code, true);
+    await setStatus(s.id, 'P', true);
+    $('barLog').insertAdjacentHTML('beforeend', `<span class="chip P">✅ ${esc(s.name)}</span>`);
+    $('barMsg').textContent = `✅ ${s.name}`;
+  };
+  $('barManualBtn').onclick = () => { const v = $('barManual').value.trim(); if (v) { markByCode(v); $('barManual').value = ''; } };
+  $('barManual').addEventListener('keydown', e => { if (e.key === 'Enter') $('barManualBtn').click(); });
+  try {
+    let last = '', lastAt = 0;
+    controls = await reader.decodeFromVideoDevice(undefined, 'barV', (result) => {
+      if (!result) return;
+      const code = result.getText();
+      const now = Date.now();
+      if (code === last && now - lastAt < 3000) return;
+      last = code; lastAt = now;
+      markByCode(code);
+    });
+  } catch (e) {
+    $('barMsg').textContent = 'Camera error: ' + e.message + '. You can type the admission no below.';
   }
-});
+}
+$('barcodeBtn').onclick = openBarcodeScan;
 
 /* ---------- ریمارکس ---------- */
 async function openRemarks(s) {
@@ -730,64 +756,82 @@ async function openRemarks(s) {
   if (error) return toast(error.message, true);
   const hist = (list || []).map(r => `<tr><td>${prettyDate(r.remark_date)}</td><td>${esc(remarkLabel(r.category))}</td>
     <td>${esc(r.subject || '—')}</td><td>${esc(r.detail || '—')}</td></tr>`).join('');
-  openModal(`📝 ریمارکس: ${s.name}`, `
-    <div class="sec">نیا ریمارک / New remark</div>
-    <label>تاریخ / Date<input type="date" id="rmDate" value="${state.date}"></label>
+  openModal(`📝 Remarks: ${s.name}`, `
+    <div class="sec">New remark</div>
+    <label>Date<input type="date" id="rmDate" value="${state.date}"></label>
     <div class="chk">
-      ${REMARK_TYPES.map(([k, l]) => `<label><input type="checkbox" class="rmChk" value="${k}"> ${esc(l)}</label>`).join('')}
+      ${REMARK_TYPES.map(r => `<label><input type="checkbox" class="rmChk" value="${r.k}"> ${esc(lang === 'ur' ? r.ur : r.en)}</label>`).join('')}
     </div>
-    <label>مضمون (اگر کاپی یا کتاب کی کمی ہو) / Subject (optional)<input id="rmSubj" placeholder="مثلاً: ریاضی / Maths"></label>
-    <label>تفصیل / Detail (optional)<textarea id="rmDetail" rows="2" style="width:100%"></textarea></label>
-    <div class="ma"><button class="btn b-green" id="rmSave">💾 ریمارک محفوظ کریں</button></div>
-    <div class="sec">پچھلے ریمارکس / Previous remarks</div>
-    <div class="tw">${hist ? `<table><tr><th>تاریخ</th><th>قسم</th><th>مضمون</th><th>تفصیل</th></tr>${hist}</table>` : '<p class="hint">کوئی ریمارک نہیں</p>'}</div>
-    <div class="sec">والدین کو پیغام / Message to parents</div>
+    <label>Subject (optional)<input id="rmSubj" placeholder="e.g. Maths / ریاضی"></label>
+    <label>Detail (optional)<textarea id="rmDetail" rows="2" style="width:100%"></textarea></label>
+    <div class="ma"><button class="btn b-green" id="rmSave">💾 Save remark</button></div>
+    <div class="sec">Previous remarks</div>
+    <div class="tw">${hist ? `<table><tr><th>Date</th><th>Type</th><th>Subject</th><th>Detail</th></tr>${hist}</table>` : '<p class="hint">No remarks</p>'}</div>
+    <div class="sec">Message to parents</div>
+    <label>Message language
+      <select id="rmLang"><option value="ur" ${state.remarkMsgLang === 'ur' ? 'selected' : ''}>اردو</option><option value="en" ${state.remarkMsgLang === 'en' ? 'selected' : ''}>English</option></select>
+    </label>
     <div class="ma">
-      <button class="btn b-wa" id="rmWa">📲 واٹس ایپ (ٹیبل)</button>
-      <button class="btn b-sms" id="rmSms">📱 SMS (ٹیبل)</button>
+      <button class="btn b-wa" id="rmWa">📲 WhatsApp</button>
+      <button class="btn b-sms" id="rmSms">📱 SMS</button>
     </div>`);
+  $('rmLang').onchange = e => { state.remarkMsgLang = e.target.value; store.set('remarkMsgLang', e.target.value); };
   $('rmSave').onclick = async () => {
     const picks = [...document.querySelectorAll('.rmChk:checked')].map(x => x.value);
-    if (!picks.length) return toast('کم از کم ایک قسم منتخب کریں', true);
+    if (!picks.length) return toast('Select at least one remark', true);
     const rows = picks.map(c => ({
       student_id: s.id, remark_date: $('rmDate').value || state.date, category: c,
       subject: $('rmSubj').value.trim() || null, detail: $('rmDetail').value.trim() || null, created_by: state.user.id
     }));
     const { error: e } = await sb.from('student_remarks').insert(rows);
     if (e) return toast(e.message, true);
-    toast('✅ ریمارک محفوظ ہو گیا');
+    toast('✅ Remark saved');
     await loadRemarkCounts();
     openRemarks(s);
     render();
   };
-  $('rmWa').onclick = () => sendRaw(s, 'wa', remarkTableText(s, list || []));
-  $('rmSms').onclick = () => sendRaw(s, 'sms', remarkTableText(s, list || []));
+  const msg = () => remarkParentMessage(s, picksFromModal());
+  $('rmWa').onclick = () => sendRaw(s, 'wa', msg());
+  $('rmSms').onclick = () => sendRaw(s, 'sms', msg());
 }
-function remarkTableText(s, list) {
-  const top = list.slice(0, 10);
-  const lines = top.map(r => `${prettyDate(r.remark_date)} | ${remarkLabel(r.category)} | ${r.subject || '-'}`).join('\n');
-  if (state.msgLang === 'en') {
-    return `Assalam o Alaikum!\nStudent: ${s.name} (${s.admission_no})\nClass: ${classNameOf(s.class_id)}\nRemarks (Date | Type | Subject):\n${lines || 'No remarks'}\n\nAl Suffah High School`;
+function picksFromModal() {
+  return [...document.querySelectorAll('.rmChk:checked')].map(x => x.value);
+}
+// والدین کا اصلاحی پیغام: چنے گئے ریمارکس کے مطابق، اہم حصے بولڈ (واٹس ایپ میں *متن* سے بولڈ ہوتا ہے)
+function remarkParentMessage(s, picks) {
+  const cname = classNameOf(s.class_id);
+  const isUr = state.remarkMsgLang === 'ur';
+  if (!picks.length) picks = ['other'];
+  if (isUr) {
+    const lines = picks.map(k => {
+      const r = remarkOf(k);
+      return `• *${s.name}* ${r.msgUr}۔`;
+    }).join('\n');
+    return `محترم والدین گزارش ہے کہ:\n${lines}\nبرائے مہربانی ان کی اصلاح کے لیے گھر میں توجہ دیں اور انہیں اس کا عادی بنائیں۔\nکلاس: ${cname} | ایڈمیشن: ${s.admission_no}\n*جزاک اللہ*\n*الصفہ ہائی سکول*`;
   }
-  return `السلام علیکم!\nطالب علم: ${s.name} (${s.admission_no})\nکلاس: ${classNameOf(s.class_id)}\nریمارکس (تاریخ | قسم | مضمون):\n${lines || 'کوئی ریمارک نہیں'}\n\nالصفہ پبلک ہائی اسکول`;
+  const lines = picks.map(k => {
+    const r = remarkOf(k);
+    return `• *${s.name}* ${r.msgEn}.`;
+  }).join('\n');
+  return `Respected parents,\n${lines}\nKindly help them improve by guiding and encouraging them at home.\nClass: ${cname} | Admission: ${s.admission_no}\n*Jazak Allah*\n*Al Suffah High School*`;
 }
 
-/* ---------- ہوم ورک (کلاس وار، مضمون وار، ٹیبل) ---------- */
+/* ---------- ہوم ورک ---------- */
 async function openHomework() {
   const cid = state.classId !== 'all' ? state.classId : (state.classes[0] || {}).id;
   const clsOpts = state.classes.map(c => `<option value="${c.id}" ${String(c.id) === String(cid) ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
-  openModal('📚 ہوم ورک / Homework', `
-    <div class="sec">نیا ہوم ورک / New homework</div>
+  openModal('📚 Homework', `
+    <div class="sec">New homework</div>
     <div class="grid2">
-      <label>کلاس / Class<select id="hwCls">${clsOpts}</select></label>
-      <label>تاریخ / Date<input type="date" id="hwDate" value="${state.date}"></label>
-      <label>مضمون / Subject<input id="hwSubj" placeholder="مثلاً: ریاضی / Maths"></label>
-      <label>کام / Task<input id="hwTask" placeholder="مثلاً: Exercise 3.2 مکمل کریں"></label>
+      <label>Class<select id="hwCls">${clsOpts}</select></label>
+      <label>Date<input type="date" id="hwDate" value="${state.date}"></label>
+      <label>Subject<input id="hwSubj" placeholder="e.g. Maths"></label>
+      <label>Task<input id="hwTask" placeholder="e.g. Exercise 3.2"></label>
     </div>
-    <div class="ma"><button class="btn b-green" id="hwSave">💾 ہوم ورک محفوظ کریں</button></div>
-    <div class="sec">ہوم ورک کی فہرست / Homework list</div>
+    <div class="ma"><button class="btn b-green" id="hwSave">💾 Save homework</button></div>
+    <div class="sec">Homework list</div>
     <div id="hwList" class="tw"></div>
-    <div class="ma"><button class="btn b-wa" id="hwWa">📲 واٹس ایپ (ٹیبل)</button><button class="btn b-sms" id="hwSms">📱 SMS (ٹیبل)</button></div>`);
+    <div class="ma"><button class="btn b-wa" id="hwWa">📲 WhatsApp (table)</button><button class="btn b-sms" id="hwSms">📱 SMS (table)</button></div>`);
   $('hwCls').onchange = loadHwList;
   $('hwSave').onclick = saveHomework;
   $('hwWa').onclick = () => sendHwToParents('wa');
@@ -800,26 +844,26 @@ async function loadHwList() {
     .order('hw_date', { ascending: false }).order('subject').limit(100);
   if (error) return toast(error.message, true);
   $('hwList').innerHTML = (data || []).length ? `<table>
-    <tr><th>تاریخ</th><th>مضمون</th><th>کام</th><th>عمل</th></tr>
+    <tr><th>Date</th><th>Subject</th><th>Task</th><th>Action</th></tr>
     ${data.map(h => `<tr><td>${prettyDate(h.hw_date)}</td><td><b>${esc(h.subject)}</b></td><td>${esc(h.task)}</td>
-      <td><button class="btn sm del" data-hwdel="${h.id}">🗑️ حذف</button></td></tr>`).join('')}
-  </table>` : '<p class="hint">اس کلاس کا کوئی ہوم ورک درج نہیں</p>';
+      <td><button class="btn sm del" data-hwdel="${h.id}">🗑️ Delete</button></td></tr>`).join('')}
+  </table>` : '<p class="hint">No homework recorded for this class</p>';
 }
 async function saveHomework() {
   const cid = Number($('hwCls').value), subj = $('hwSubj').value.trim(), task = $('hwTask').value.trim();
-  if (!subj || !task) return toast('مضمون اور کام لکھیں', true);
+  if (!subj || !task) return toast('Enter subject and task', true);
   const { error } = await sb.from('homework').insert({
     class_id: cid, subject: subj, task, hw_date: $('hwDate').value || state.date, created_by: state.user.id
   });
   if (error) return toast(error.message, true);
   $('hwSubj').value = ''; $('hwTask').value = '';
-  toast('✅ ہوم ورک محفوظ ہو گیا');
+  toast('✅ Homework saved');
   loadHwList();
 }
 document.addEventListener('click', async e => {
   const d = e.target.closest('[data-hwdel]');
   if (!d) return;
-  if (!confirm('یہ ہوم ورک حذف کریں؟')) return;
+  if (!confirm('Delete this homework?')) return;
   const { error } = await sb.from('homework').delete().eq('id', Number(d.dataset.hwdel));
   if (error) return toast(error.message, true);
   loadHwList();
@@ -827,21 +871,21 @@ document.addEventListener('click', async e => {
 async function sendHwToParents(channel) {
   const cid = Number($('hwCls').value);
   const cname = classNameOf(cid);
-  const { data } = await sb.from('homework').select('*').eq('class_id', cid)
-    .eq('hw_date', $('hwDate').value || state.date).order('subject');
+  const hwDate = $('hwDate').value || state.date;
+  const { data } = await sb.from('homework').select('*').eq('class_id', cid).eq('hw_date', hwDate).order('subject');
   const rows = (data || []).map(h => `${h.subject} | ${h.task}`).join('\n');
   const students = state.students.filter(s => s.class_id === cid);
-  if (!students.length) return toast('اس کلاس میں طلباء نہیں', true);
-  if (!rows) return toast('اس تاریخ کا ہوم ورک نہیں ملا', true);
-  const text = state.msgLang === 'en'
-    ? `Assalam o Alaikum!\nClass: ${cname}\nHomework (${prettyDate($('hwDate').value || state.date)}):\nSubject | Task\n${rows}\n\nAl Suffah High School`
-    : `السلام علیکم!\nکلاس: ${cname}\nہوم ورک (${prettyDate($('hwDate').value || state.date)}):\nمضمون | کام\n${rows}\n\nالصفہ پبلک ہائی اسکول`;
+  if (!students.length) return toast('No students in this class', true);
+  if (!rows) return toast('No homework found for this date', true);
+  const text = lang === 'ur' || state.msgLang === 'ur'
+    ? `السلام علیکم!\nکلاس: ${cname}\nہوم ورک (${prettyDate(hwDate)}):\nمضمون | کام\n${rows}\n\nالصفہ پبلک ہائی اسکول`
+    : `Assalam o Alaikum!\nClass: ${cname}\nHomework (${prettyDate(hwDate)}):\nSubject | Task\n${rows}\n\nAl Suffah High School`;
   state.queue = students.map(s => s.id);
   state.queueDone = new Set();
   state.lastWa = 0;
   state.hwText = text;
   state.hwChannel = channel;
-  openModal(`📨 ہوم ورک پیغام (${students.length})`, '');
+  openModal(`📨 Homework message (${students.length})`, '');
   renderHwQueue();
 }
 function renderHwQueue() {
@@ -852,11 +896,11 @@ function renderHwQueue() {
   if (next && remaining > 0) state.cooldown = setTimeout(renderHwQueue, remaining + 50);
   const label = !next ? '✅ All messages sent' : remaining > 0 ? `Wait ${Math.ceil(remaining / 1000)} sec...` : `▶ Next: ${next.name}`;
   $('modalBody').innerHTML = `
-    <p class="hint">ہر کلک پر پیغام تیار کھلے گا، وہاں Send دبائیں۔ ہر پیغام کے درمیان 10 سیکنڈ کا وقفہ ہے۔</p>
+    <p class="hint">Each click opens the message ready. Press Send there. 10 seconds between messages.</p>
     <div class="actions" style="margin:10px 0">
       <button class="btn b-wa" id="queueNext" ${(!next || remaining > 0) ? 'disabled' : ''}>${label}</button>
     </div>
-    <table><tr><th>#</th><th>نام</th><th>موبائل</th><th>✔</th></tr>
+    <table><tr><th>#</th><th>Name</th><th>Mobile</th><th>✔</th></tr>
       ${list.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.mobile)}</td>
         <td>${state.queueDone.has(s.id) ? '✅' : ''}</td></tr>`).join('')}
     </table>`;
@@ -887,7 +931,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (e.target.closest('[data-dashall]')) {
-    if (!state.dash.length) return toast('کوئی ڈیش بورڈ ریکارڈ نہیں', true);
+    if (!state.dash.length) return toast('No dashboard records', true);
     state.queue = state.dash.map(d => d.s.id);
     state.queueDone = new Set();
     state.lastWa = 0;
@@ -907,7 +951,7 @@ function renderDashQueue() {
     <div class="actions" style="margin:10px 0">
       <button class="btn b-wa" id="queueNext" ${(!next || remaining > 0) ? 'disabled' : ''}>${label}</button>
     </div>
-    <table><tr><th>#</th><th>Name</th><th>Class</th><th>Consecutive days</th><th>✔</th></tr>
+    <table><tr><th>#</th><th>Name</th><th>Class</th><th>Days</th><th>✔</th></tr>
       ${list.map((d, i) => `<tr><td>${i + 1}</td><td>${esc(d.s.name)}</td><td>${esc(classNameOf(d.s.class_id))}</td>
         <td>${d.days}</td><td>${state.queueDone.has(d.s.id) ? '✅' : ''}</td></tr>`).join('')}
     </table>`;
@@ -969,7 +1013,7 @@ async function openRecords() {
       (q.replace(/\D/g, '') && String(s.mobile || '').includes(q.replace(/\D/g, ''))) ||
       (s.father_cnic || '').toLowerCase().includes(q)).sort(byAdm);
     $('recRes').innerHTML = list.length ? `<table>
-      <tr><th>Admission No</th><th>Name</th><th>Father</th><th>Mobile</th><th>Class</th><th>Status</th><th>Exit date</th><th>Reason</th><th>Action</th></tr>
+      <tr><th>Adm</th><th>Name</th><th>Father</th><th>Mobile</th><th>Class</th><th>Status</th><th>Exit date</th><th>Reason</th><th>Action</th></tr>
       ${list.map(s => `<tr>
         <td>${esc(s.admission_no)}</td><td>${esc(s.name)}</td><td>${esc(s.father_name || '—')}</td>
         <td>${esc(s.mobile)}</td><td>${esc(classNameOf(s.class_id))}</td>
@@ -1169,19 +1213,24 @@ async function openFaceCheckin() {
 }
 $('faceCheckBtn').onclick = openFaceCheckin;
 
-/* ---------- طالب علم کا فارم ---------- */
+/* ---------- طالب علم کا فارم (انگلش، ڈیفالٹس، تصویر) ---------- */
 function optList(list, sel, noneLabel) {
   return (noneLabel !== undefined ? `<option value="">${noneLabel}</option>` : '') +
     list.map(c => `<option value="${c.id}" ${String(c.id) === String(sel ?? '') ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
 }
+const DEFAULT_ADDRESS = 'Daraban Kalan, District D.I. Khan';
 function openStudentForm(s = null, printOnly = false) {
   const defClass = s ? s.class_id : (state.classId !== 'all' ? Number(state.classId) : (state.classes[0] || {}).id);
   const v = k => esc(s?.[k] ?? '');
+  const today = todayStr();
+  const isNew = !s;
+  const defFee = isNew ? classBase(Number(defClass)) : (s?.monthly_fee ?? '');
+  state.photoData = s?.photo_url || null;
   openModal(s ? '✏️ Edit student' : '➕ New student', `
-    <form id="sForm" class="form">
+    <form id="sForm" class="form" dir="ltr">
       <div class="sec">Class</div>
       <div class="grid2">
-        <label>Class<select name="class_id" required>${optList(state.classes, defClass)}</select></label>
+        <label>Class<select name="class_id" required id="fClass">${optList(state.classes, defClass)}</select></label>
         <label>Section<select name="section">
           <option value="">— none —</option>
           <option value="Green" ${s?.section === 'Green' ? 'selected' : ''}>Green</option>
@@ -1195,11 +1244,16 @@ function openStudentForm(s = null, printOnly = false) {
         <label>Roll number<input name="roll_number" value="${v('roll_number')}"></label>
         <label>Gender<select name="gender">
           <option value="">— none —</option>
-          <option value="Male" ${s?.gender === 'Male' ? 'selected' : ''}>Male</option>
+          <option value="Male" ${(s ? s.gender === 'Male' : true) ? 'selected' : ''}>Male</option>
           <option value="Female" ${s?.gender === 'Female' ? 'selected' : ''}>Female</option>
         </select></label>
-        <label>Date of birth<input name="date_of_birth" type="date" value="${v('date_of_birth')}"></label>
-        <label>Admission date<input name="admission_date" type="date" value="${v('admission_date')}"></label>
+        <label>Date of birth (DD / MM / YYYY)<input name="date_of_birth" type="date" value="${v('date_of_birth')}"></label>
+        <label>Admission date<input name="admission_date" type="date" value="${s?.admission_date || today}"></label>
+      </div>
+      <div class="sec">Photo (passport size)</div>
+      <div class="grid2">
+        <label>Choose photo from your device / file<input id="fPhoto" type="file" accept="image/*"></label>
+        <div><img id="photoPrev" src="${state.photoData || ''}" style="width:35mm;height:45mm;object-fit:cover;border:2px solid #333;${state.photoData ? '' : 'display:none'}"></div>
       </div>
       <div class="sec">Father / Guardian</div>
       <div class="grid2">
@@ -1208,25 +1262,47 @@ function openStudentForm(s = null, printOnly = false) {
         <label>Father WhatsApp mobile (required)<input name="mobile" type="tel" required value="${v('mobile')}"></label>
         <label>Father SIM number (optional)<input name="sim_number" type="tel" value="${v('sim_number')}"></label>
       </div>
-      <div class="sec">Fees (optional)</div>
+      <div class="sec">Fees</div>
       <div class="grid2">
-        <label>Monthly fee (empty = class fee)<input name="monthly_fee" type="number" min="0" value="${s?.monthly_fee ?? ''}"></label>
+        <label>Monthly fee (auto from class, editable)<input name="monthly_fee" id="fFee" type="number" min="0" value="${defFee}"></label>
         <label>Expected next class<select name="expected_class_id">${optList(state.classes, s?.expected_class_id, '— none —')}</select></label>
-        <label>Exam fee<input name="exam_fee" type="number" min="0" value="${s?.exam_fee ?? 0}"></label>
-        <label>Sports fee<input name="sports_fee" type="number" min="0" value="${s?.sports_fee ?? 0}"></label>
-        <label>Admission fee<input name="admission_fee" type="number" min="0" value="${s?.admission_fee ?? 0}"></label>
+        <label>Exam fee (optional)<input name="exam_fee" type="number" min="0" value="${s?.exam_fee ?? 0}"></label>
+        <label>Sports fee (optional)<input name="sports_fee" type="number" min="0" value="${s?.sports_fee ?? 0}"></label>
+        <label>Admission fee (optional)<input name="admission_fee" type="number" min="0" value="${s?.admission_fee ?? 0}"></label>
+      </div>
+      <div class="chk">
+        <button class="btn b-dark" type="button" data-fpct="100">100%</button>
+        <button class="btn b-dark" type="button" data-fpct="80">80%</button>
+        <button class="btn b-dark" type="button" data-fpct="50">50%</button>
+        <button class="btn b-dark" type="button" data-fpct="30">30%</button>
+        <span class="hint">% of class fee (you can still type a manual amount)</span>
       </div>
       <div class="sec">Other</div>
       <div class="grid2">
-        <label>Address<input name="address" value="${v('address')}"></label>
+        <label>Address<input name="address" value="${s?.address ?? DEFAULT_ADDRESS}"></label>
         <label>Previous school<input name="previous_school" value="${v('previous_school')}"></label>
       </div>
       <div class="ma">
-        <button class="btn b-indigo" type="button" id="prtA4">🖨 Print A4</button>
-        <button class="btn b-indigo" type="button" id="prtLegal">🖨 Print Legal</button>
+        <button class="btn b-indigo" type="button" id="prtA4">🖨 Print A4 (blank form)</button>
+        <button class="btn b-indigo" type="button" id="prtLegal">🖨 Print Legal (blank form)</button>
         ${printOnly ? '' : '<button class="btn b-green" type="submit">💾 Save</button>'}
       </div>
     </form>`);
+  $('fClass').onchange = () => {
+    if (isNew) $('fFee').value = classBase(Number($('fClass').value));
+  };
+  document.querySelectorAll('[data-fpct]').forEach(b => b.onclick = () => {
+    const pct = Number(b.dataset.fpct);
+    $('fFee').value = Math.round(classBase(Number($('fClass').value)) * pct / 100);
+  });
+  $('fPhoto').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const data = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+    state.photoData = data;
+    $('photoPrev').src = data;
+    $('photoPrev').style.display = 'block';
+  };
   $('prtA4').onclick = () => printAdmission(readStudentForm(), 'A4');
   $('prtLegal').onclick = () => printAdmission(readStudentForm(), 'Legal');
   $('sForm').onsubmit = async e => {
@@ -1265,13 +1341,13 @@ function readStudentForm() {
     sports_fee: Number(g('sports_fee') || 0),
     admission_fee: Number(g('admission_fee') || 0),
     address: g('address') || null,
-    previous_school: g('previous_school') || null
+    previous_school: g('previous_school') || null,
+    photo_url: state.photoData || null
   };
 }
+// پرنٹ فارم: بلینک (فیس اور کلاس نہیں لکھی جاتی)، رنگین، پاسپورٹ تصویر
 function admissionBody(d) {
-  const row = (a, b) => `<tr><td class="k">${a}</td><td>${esc(b || '—')}</td></tr>`;
-  const monthly = Number(d.monthly_fee) > 0 ? Number(d.monthly_fee) : classBase(d.class_id);
-  const sec = sectionName(d.section);
+  const row = (a, b) => `<tr><td class="k">${a}</td><td>${esc(b || '')}</td></tr>`;
   const ins = [
     "Photocopy of the B-Form and two passport-size photographs of the student.",
     "Photocopy of the father's CNIC.",
@@ -1286,6 +1362,7 @@ function admissionBody(d) {
     "Bringing a mobile phone to school is strictly prohibited. If brought for any reason, it must be deposited at the office.",
     "If a mobile phone is confiscated, it will be kept at the office for three days and returned only on the father's recommendation."
   ];
+  const photo = d.photo_url ? `<img src="${d.photo_url}" class="pimg">` : `<div class="pbox">Passport<br>photo</div>`;
   return `<div class="head">AL SUFFAH PUBLIC HIGH SCHOOL</div>
     <div class="sub">Daraban Kalan, District D.I. Khan</div>
     <div class="title">ADMISSION FORM</div>
@@ -1294,14 +1371,14 @@ function admissionBody(d) {
         ${row('Student name', d.name)}
         ${row('Admission No', d.admission_no)}
         ${row('Roll No', d.roll_number)}
-        ${row('Current class', classNameOf(d.class_id) + (sec ? ' · ' + sec : ''))}
-        ${row('Expected next class', d.expected_class_id ? classNameOf(d.expected_class_id) : '—')}
-        ${row('Gender', d.gender || '—')}
-        ${row('Date of birth', d.date_of_birth)}
-        ${row('Admission date', d.admission_date)}
+        ${row('Class', '')}
+        ${row('Section', '')}
+        ${row('Gender', d.gender)}
+        ${row('Date of birth', d.date_of_birth ? prettyDate(d.date_of_birth) : '')}
+        ${row('Admission date', d.admission_date ? prettyDate(d.admission_date) : '')}
         ${row('Previous school', d.previous_school)}
       </table>
-      <div class="photo">Student photo</div>
+      <div class="photoWrap">${photo}</div>
     </div>
     <table class="info">
       ${row("Father's name", d.father_name)}
@@ -1309,10 +1386,6 @@ function admissionBody(d) {
       ${row('Father WhatsApp', d.mobile)}
       ${row('Father SIM', d.sim_number)}
       ${row('Address', d.address)}
-      ${row('Monthly fee', money(monthly))}
-      ${row('Exam fee', money(d.exam_fee))}
-      ${row('Sports fee', money(d.sports_fee))}
-      ${row('Admission fee', money(d.admission_fee))}
     </table>
     <h4>Instructions</h4>
     <ol class="ins">${ins.map(x => `<li>${x}</li>`).join('')}</ol>
@@ -1330,19 +1403,21 @@ function printAdmission(d, size) {
   <style>
     @page{size:${size === 'Legal' ? 'legal' : 'A4'} portrait;margin:10mm}
     body{font-family:Tahoma,Arial,sans-serif;color:#111;margin:0}
-    .head{text-align:center;font-size:24px;font-weight:900;color:#1d4ed8;letter-spacing:1px}
-    .sub{text-align:center;font-size:12px;margin-bottom:4px}
-    .title{text-align:center;font-size:18px;font-weight:bold;background:#d1d5db;margin:8px 0;padding:4px}
+    .head{text-align:center;font-size:24px;font-weight:900;color:#fff;background:linear-gradient(90deg,#4c1d95,#1d4ed8,#0891b2);padding:8px;border-radius:6px;letter-spacing:1px}
+    .sub{text-align:center;font-size:12px;margin:4px 0;color:#1d4ed8;font-weight:bold}
+    .title{text-align:center;font-size:18px;font-weight:bold;background:#fde68a;border:2px solid #b45309;margin:8px 0;padding:4px;color:#7c2d12}
     .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
     .top table.info{flex:1}
     table.info{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
-    table.info td{border:1px solid #666;padding:5px}
-    td.k{width:32%;font-weight:bold;background:#f3f4f6}
-    .photo{width:35mm;height:45mm;border:2px solid #333;display:flex;align-items:center;justify-content:center;font-size:12px;color:#666;flex:none}
-    h4{margin:10px 0 4px}
+    table.info td{border:1px solid #1d4ed8;padding:6px}
+    td.k{width:34%;font-weight:bold;background:#dbeafe;color:#1e3a8a}
+    .photoWrap{flex:none}
+    .pimg{width:35mm;height:45mm;object-fit:cover;border:2px solid #1d4ed8}
+    .pbox{width:35mm;height:45mm;border:2px dashed #1d4ed8;display:flex;align-items:center;justify-content:center;font-size:12px;color:#1d4ed8;text-align:center}
+    h4{margin:10px 0 4px;color:#4c1d95}
     ol.ins{font-size:12px;line-height:1.6;padding-left:20px;margin:0}
     .sigs{display:flex;justify-content:space-between;margin-top:18mm;font-size:13px;text-align:center}
-    .sigs>div{width:30%}
+    .sigs>div{width:30%;border-top:1px solid #111;padding-top:4px}
   </style></head><body>${admissionBody(d)}</body></html>`);
   w.document.close();
   setTimeout(() => { w.focus(); w.print(); }, 500);
@@ -1539,7 +1614,7 @@ $('backupBtn').onclick = async () => {
       fetchAll('homework', '*')
     ]);
     const payload = {
-      version: 6, created_at: new Date().toISOString(),
+      version: 7, created_at: new Date().toISOString(),
       classes, students, attendance, message_logs, attendance_audit_logs: audit,
       fee_vouchers: fv, fee_payments: fp, fee_payment_allocations: fa, fee_settings: fs, expenses: ex,
       student_exits: exits, student_remarks: remarks, homework: hw
@@ -1580,6 +1655,7 @@ async function restoreData(p) {
       previous_school: s.previous_school ?? null, exam_fee: s.exam_fee ?? 0, sports_fee: s.sports_fee ?? 0,
       admission_fee: s.admission_fee ?? 0, fee_concession_pct: s.fee_concession_pct ?? 0, credit: s.credit ?? 0,
       status: s.status ?? 'active', exit_date: s.exit_date ?? null, exit_reason: s.exit_reason ?? null, exit_note: s.exit_note ?? null,
+      photo_url: s.photo_url ?? null, barcode: s.barcode ?? null,
       class_id: oldClassToNew.get(s.class_id) ?? null,
       expected_class_id: s.expected_class_id ? (oldClassToNew.get(s.expected_class_id) ?? null) : null,
       is_active: s.is_active !== false

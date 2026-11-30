@@ -44,6 +44,7 @@ input,select,textarea{padding:9px;border:2px solid #9ca3af;border-radius:8px;fon
 .b-exit{background:linear-gradient(135deg,#be123c,#7f1d1d)}
 .b-hw{background:linear-gradient(135deg,#16a34a,#14532d)}
 .b-scan{background:linear-gradient(135deg,#0f172a,#334155)}
+.b-import{background:linear-gradient(135deg,#0ea5e9,#0c4a6e)}
 .summary{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;align-items:center}
 .chip{padding:6px 12px;border-radius:20px;font-weight:bold;background:#e5e7eb;color:#111}
 .chip.total{background:#e0e7ff;color:#3730a3}
@@ -67,6 +68,7 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
 .empty{padding:20px;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted)}
 .warn{color:#dc2626;font-weight:bold}
+.ok{color:#15803d;font-weight:bold}
 .alert{background:#fef2f2;border:2px solid #f87171;border-radius:10px;padding:10px;margin-bottom:12px;font-size:14px}
 .dash{background:#fff1f2;border:2px solid #e11d48;border-radius:12px;padding:12px;margin-bottom:12px}
 .dash h3{margin:0 0 8px;color:#9f1239}
@@ -154,6 +156,7 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
     <button class="btn b-purple" id="faceCheckBtn">📷 Face check-in</button>
     <button class="btn b-scan" id="barcodeBtn">▦ Barcode attendance</button>
     <button class="btn b-hw" id="hwBtn">📚 ہوم ورک / Homework</button>
+    <button class="btn b-import" id="importBtn">📥 Import CSV</button>
   </section>
 
   <section class="card summary" id="summary"></section>
@@ -220,7 +223,6 @@ const DASH_MIN_DAYS = 2;
 const COOLDOWN_MS = 10000;
 const EXIT_REASONS = ['Transfer to another school', 'Parents request', 'Continuous absence', 'Misconduct', 'Fee default', 'Other'];
 
-// ریمارکس: [کوڈ، انگلش لیبل، اردو لیبل، اردو پیغام کا جملہ، انگلش پیغام کا جملہ]
 const REMARK_TYPES = [
   { k: 'homework', en: 'Homework not done', ur: 'ہوم ورک نہیں', msgUr: 'کا ہوم ورک نہیں کیا', msgEn: 'has not completed homework' },
   { k: 'copy', en: 'Copy incomplete', ur: 'کاپی نامکمل', msgUr: 'کی کاپی نامکمل ہے', msgEn: 'has an incomplete copy' },
@@ -241,7 +243,7 @@ const pad = n => String(n).padStart(2, '0');
 const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const todayStr = () => fmt(new Date());
 const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return fmt(new Date(y, m - 1, d + n)); };
-const prettyDate = s => { const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
+const prettyDate = s => { const [y, m, d] = String(s).split('-'); return `${d}/${m}/${y}`; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const admNum = s => { const n = parseInt(String(s.admission_no).replace(/\D/g, ''), 10); return isNaN(n) ? Infinity : n; };
@@ -290,7 +292,7 @@ const state = {
   user: null, inited: false, classes: [], students: [], att: new Map(),
   classId: 'all', date: '', seq: 0, msgLang: store.get('msgLang') || 'ur',
   alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueDone: new Set(), lastWa: 0, cooldown: null,
-  remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null
+  remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null, hwText: '', hwChannel: 'wa', importPlan: null
 };
 let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '', barStop = null;
 
@@ -578,7 +580,7 @@ function renderDashboard() {
   if (!state.dash.length) { $('dashBox').innerHTML = ''; return; }
   $('dashBox').innerHTML = `<div class="dash"><h3>🚨 ${lang === 'ur' ? `مسلسل ${DASH_MIN_DAYS} یا زیادہ دن غیر حاضر / چھٹی / لیٹ` : `${DASH_MIN_DAYS}+ consecutive days absent / leave / late`} (${state.dash.length})</h3>
     <div class="tw"><table>
-      <tr><th>#</th><th>${t('colName')}</th><th>Class</th><th>Adm</th><th>Days</th><th>A</th><th>L</th><th>T</th><th>Remarks</th><th>Send</th></tr>
+      <tr><th>#</th><th>Name</th><th>Class</th><th>Adm</th><th>Days</th><th>A</th><th>L</th><th>T</th><th>Remarks</th><th>Send</th></tr>
       ${state.dash.map((d, i) => `<tr>
         <td>${i + 1}</td><td><b>${esc(d.s.name)}</b></td><td>${esc(classNameOf(d.s.class_id))}</td>
         <td>${esc(d.s.admission_no)}</td><td><b class="warn">${d.days}</b></td>
@@ -709,7 +711,7 @@ $('resetDayBtn').onclick = async () => {
   loadDay();
 };
 
-/* ---------- بار کوڈ حاضری (ایڈمیشن نمبر کا بار کوڈ) ---------- */
+/* ---------- بار کوڈ حاضری ---------- */
 async function openBarcodeScan() {
   if (!state.students.length) return toast('Add students to this class first', true);
   if (typeof ZXing === 'undefined') return toast('Barcode library not loaded. Check internet.', true);
@@ -797,22 +799,15 @@ async function openRemarks(s) {
 function picksFromModal() {
   return [...document.querySelectorAll('.rmChk:checked')].map(x => x.value);
 }
-// والدین کا اصلاحی پیغام: چنے گئے ریمارکس کے مطابق، اہم حصے بولڈ (واٹس ایپ میں *متن* سے بولڈ ہوتا ہے)
 function remarkParentMessage(s, picks) {
   const cname = classNameOf(s.class_id);
   const isUr = state.remarkMsgLang === 'ur';
   if (!picks.length) picks = ['other'];
   if (isUr) {
-    const lines = picks.map(k => {
-      const r = remarkOf(k);
-      return `• *${s.name}* ${r.msgUr}۔`;
-    }).join('\n');
+    const lines = picks.map(k => `• *${s.name}* ${remarkOf(k).msgUr}۔`).join('\n');
     return `محترم والدین گزارش ہے کہ:\n${lines}\nبرائے مہربانی ان کی اصلاح کے لیے گھر میں توجہ دیں اور انہیں اس کا عادی بنائیں۔\nکلاس: ${cname} | ایڈمیشن: ${s.admission_no}\n*جزاک اللہ*\n*الصفہ ہائی سکول*`;
   }
-  const lines = picks.map(k => {
-    const r = remarkOf(k);
-    return `• *${s.name}* ${r.msgEn}.`;
-  }).join('\n');
+  const lines = picks.map(k => `• *${s.name}* ${remarkOf(k).msgEn}.`).join('\n');
   return `Respected parents,\n${lines}\nKindly help them improve by guiding and encouraging them at home.\nClass: ${cname} | Admission: ${s.admission_no}\n*Jazak Allah*\n*Al Suffah High School*`;
 }
 
@@ -877,7 +872,7 @@ async function sendHwToParents(channel) {
   const students = state.students.filter(s => s.class_id === cid);
   if (!students.length) return toast('No students in this class', true);
   if (!rows) return toast('No homework found for this date', true);
-  const text = lang === 'ur' || state.msgLang === 'ur'
+  const text = state.msgLang === 'ur'
     ? `السلام علیکم!\nکلاس: ${cname}\nہوم ورک (${prettyDate(hwDate)}):\nمضمون | کام\n${rows}\n\nالصفہ پبلک ہائی اسکول`
     : `Assalam o Alaikum!\nClass: ${cname}\nHomework (${prettyDate(hwDate)}):\nSubject | Task\n${rows}\n\nAl Suffah High School`;
   state.queue = students.map(s => s.id);
@@ -1213,7 +1208,7 @@ async function openFaceCheckin() {
 }
 $('faceCheckBtn').onclick = openFaceCheckin;
 
-/* ---------- طالب علم کا فارم (انگلش، ڈیفالٹس، تصویر) ---------- */
+/* ---------- طالب علم کا فارم ---------- */
 function optList(list, sel, noneLabel) {
   return (noneLabel !== undefined ? `<option value="">${noneLabel}</option>` : '') +
     list.map(c => `<option value="${c.id}" ${String(c.id) === String(sel ?? '') ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
@@ -1345,7 +1340,6 @@ function readStudentForm() {
     photo_url: state.photoData || null
   };
 }
-// پرنٹ فارم: بلینک (فیس اور کلاس نہیں لکھی جاتی)، رنگین، پاسپورٹ تصویر
 function admissionBody(d) {
   const row = (a, b) => `<tr><td class="k">${a}</td><td>${esc(b || '')}</td></tr>`;
   const ins = [
@@ -1432,6 +1426,240 @@ async function deleteStudent(s) {
   loadDay();
 }
 $('addBtn').onclick = () => openStudentForm();
+
+/* ---------- امپورٹ: CSV (کلاس فائلیں، کالم خود پہچانے) ---------- */
+const IMPORT_MAP = {
+  'admission_no': ['admission no', 'admission no.', 'admission_no', 'adm no', 'adm'],
+  'admission_date': ['date of admission', 'date of adm', 'admission date', 'admission_date', 'doa'],
+  'name': ['name of students', 'name of student', 'student name', 'name'],
+  'date_of_birth': ['date of birth', 'dob', 'date_of_birth'],
+  'father_name': ["father's name", 'father name', 'fathers name', 'father_name'],
+  'mobile': ['whatsapp no', 'whatsapp', 'whatsapp number', 'mobile', 'mobile no'],
+  'sim_number': ['sim no', 'sim', 'sim number', 'sim_number'],
+  'address': ['address'],
+  'gender': ['gender'],
+  'class': ['admitted class', 'class', 'admitted_class'],
+  'remarks': ['remarks'],
+  'sno': ['s.no', 'sno', 's no', 'serial']
+};
+function normHeader(h) { return String(h || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function mapHeaders(headers) {
+  const out = {};
+  headers.forEach((h, idx) => {
+    const n = normHeader(h);
+    for (const [key, alts] of Object.entries(IMPORT_MAP)) {
+      if (alts.includes(n) && out[key] === undefined) { out[key] = idx; break; }
+    }
+  });
+  return out;
+}
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else {
+      if (c === '"') q = true;
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cur); cur = '';
+        rows.push(row); row = [];
+      } else cur += c;
+    }
+  }
+  if (cur.length || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ''));
+}
+function parseDate(v) {
+  const s = String(v || '').trim();
+  if (!s) return null;
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if (m) {
+    let y = +m[3]; if (y < 100) y += 2000;
+    const d = +m[1], mo = +m[2];
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return 'INVALID';
+    return `${y}-${pad(mo)}-${pad(d)}`;
+  }
+  return 'INVALID';
+}
+function parseGender(v) {
+  const s = String(v || '').trim().toLowerCase();
+  if (!s) return 'Male';
+  if (s.startsWith('f')) return 'Female';
+  return 'Male';
+}
+function findClassByName(name) {
+  const n = String(name || '').trim().toLowerCase();
+  if (!n) return null;
+  return state.classes.find(c => c.name.trim().toLowerCase() === n) || null;
+}
+function buildRowsFromFile(text, fileName) {
+  const table = parseCSV(text);
+  if (table.length < 2) return [{ file: fileName, line: 0, ok: false, reason: 'File empty or no data rows' }];
+  const map = mapHeaders(table[0]);
+  const need = ['admission_no', 'name', 'class'];
+  const missing = need.filter(k => map[k] === undefined);
+  if (missing.length) return [{ file: fileName, line: 1, ok: false, reason: 'Missing columns: ' + missing.join(', ') }];
+  const out = [];
+  for (let i = 1; i < table.length; i++) {
+    const r = table[i];
+    const line = i + 1;
+    const get = k => (map[k] !== undefined ? String(r[map[k]] ?? '').trim() : '');
+    const adm = get('admission_no');
+    const name = get('name');
+    const cls = findClassByName(get('class'));
+    const mobRaw = get('mobile');
+    const sim = get('sim_number');
+    const dob = parseDate(get('date_of_birth'));
+    const adate = parseDate(get('admission_date'));
+    const base = { file: fileName, line, admission_no: adm, name };
+    if (!adm) { out.push({ ...base, ok: false, reason: 'Admission no empty' }); continue; }
+    if (!name) { out.push({ ...base, ok: false, reason: 'Name empty' }); continue; }
+    if (!cls) { out.push({ ...base, ok: false, reason: `Class not found: "${get('class')}"` }); continue; }
+    if (dob === 'INVALID') { out.push({ ...base, ok: false, reason: 'Bad date of birth' }); continue; }
+    if (adate === 'INVALID') { out.push({ ...base, ok: false, reason: 'Bad admission date' }); continue; }
+    if (mobRaw && !isValidMobile(mobRaw)) { out.push({ ...base, ok: false, reason: 'Invalid mobile: ' + mobRaw }); continue; }
+    if (sim && !isValidMobile(sim)) { out.push({ ...base, ok: false, reason: 'Invalid SIM: ' + sim }); continue; }
+    out.push({
+      ...base, ok: true,
+      row: {
+        admission_no: adm,
+        name,
+        class_id: cls.id,
+        mobile: mobRaw ? normalizePK(mobRaw) : '',
+        sim_number: sim ? normalizePK(sim) : null,
+        father_name: get('father_name') || null,
+        address: get('address') || DEFAULT_ADDRESS,
+        gender: parseGender(get('gender')),
+        date_of_birth: dob || null,
+        admission_date: adate || null,
+        is_active: true,
+        status: 'active'
+      }
+    });
+  }
+  return out;
+}
+let impPlan = null, impImported = 0, impFileNames = [];
+const impMode = () => (document.querySelector('input[name="impMode"]:checked') || {}).value || 'all';
+function impEl() {
+  return {
+    files: $('impFiles'), rep: $('impReport'), go: $('impGo'), done: $('impDone'), dry: $('impDry')
+  };
+}
+function impResetPlan() {
+  const e = impEl();
+  impPlan = null;
+  e.go.disabled = true;
+  e.rep.innerHTML = '';
+  e.dry.textContent = impMode() === 'one' ? '🔍 Dry run (یہ فائل)' : '🔍 Dry run (سب فائلیں)';
+  e.done.textContent = impImported
+    ? `✅ اب تک ${impImported} بچے امپورٹ ہوئے۔ فائلیں: ${impFileNames.join(', ')}`
+    : '';
+}
+function impModeChange() {
+  const e = impEl();
+  e.files.multiple = impMode() === 'all';
+  e.files.value = '';
+  impResetPlan();
+}
+function openImport() {
+  if (!state.classes.length) return toast('Classes not loaded yet', true);
+  impPlan = null; impImported = 0; impFileNames = [];
+  openModal('📥 Import CSV (کلاس فائلیں)', `
+    <div class="hint">📌 ہر کلاس کی الگ CSV فائل ہو۔ پہلے <b>Dry run</b> سے رپورٹ دیکھیں، پھر <b>Import</b>۔ ایڈمیشن نمبر پہلے سے ہو تو ریکارڈ اپڈیٹ ہوگا، ڈبل اندراج نہیں ہوگا۔ Backup پہلے لے لیں۔</div>
+    <div class="sec">طریقہ / Mode</div>
+    <div class="chk">
+      <label><input type="radio" name="impMode" value="all" checked> 📦 سب فائلیں اکٹھی / All files together</label>
+      <label><input type="radio" name="impMode" value="one"> 1️⃣ ایک ایک فائل / One file at a time</label>
+    </div>
+    <div style="margin:10px 0"><input type="file" id="impFiles" accept=".csv,text/csv" multiple></div>
+    <div class="ma">
+      <button class="btn b-indigo" id="impDry">🔍 Dry run</button>
+      <button class="btn b-green" id="impGo" disabled>💾 Import</button>
+    </div>
+    <div id="impDone" class="hint" style="margin-top:8px"></div>
+    <div id="impReport" style="margin-top:10px"></div>`);
+  document.querySelectorAll('input[name="impMode"]').forEach(r => r.onchange = impModeChange);
+  const e = impEl();
+  e.files.onchange = impResetPlan;
+  e.dry.onclick = impDryRun;
+  e.go.onclick = impImportNow;
+  impModeChange();
+}
+async function impDryRun() {
+  const e = impEl();
+  const files = [...e.files.files];
+  if (!files.length) return toast('پہلے CSV فائل چنیں', true);
+  const picked = impMode() === 'one' ? [files[0]] : files;
+  e.rep.innerHTML = '<p class="hint">⏳ Reading files...</p>';
+  const all = [];
+  for (const f of picked) all.push(...buildRowsFromFile(await f.text(), f.name));
+  const seen = new Map();
+  all.forEach(r => {
+    if (!r.ok) return;
+    const k = String(r.row.admission_no);
+    if (seen.has(k)) { r.ok = false; r.reason = `Duplicate (also line ${seen.get(k).line} of ${seen.get(k).file})`; }
+    else seen.set(k, r);
+  });
+  const { data: existing, error } = await sb.from('students').select('admission_no');
+  if (error) { e.rep.innerHTML = ''; return toast(error.message, true); }
+  const exist = new Set((existing || []).map(x => String(x.admission_no)));
+  let nNew = 0, nUpd = 0;
+  all.forEach(r => {
+    if (!r.ok) return;
+    r.action = exist.has(String(r.row.admission_no)) ? 'update' : 'new';
+    r.action === 'new' ? nNew++ : nUpd++;
+  });
+  const bad = all.filter(r => !r.ok);
+  impPlan = all.filter(r => r.ok);
+  e.go.disabled = !impPlan.length;
+  e.rep.innerHTML = `
+    <div class="actions">
+      <span class="chip total">Lines: ${all.length}</span>
+      <span class="chip P">New: ${nNew}</span>
+      <span class="chip L">Update: ${nUpd}</span>
+      <span class="chip A">Errors: ${bad.length}</span>
+    </div>
+    ${bad.length ? `<div class="tw" style="max-height:260px;overflow:auto;margin-top:8px"><table>
+      <tr><th>File</th><th>Line</th><th>Adm</th><th>Name</th><th>Reason</th></tr>
+      ${bad.map(r => `<tr><td>${esc(r.file)}</td><td>${r.line}</td><td>${esc(r.admission_no || '')}</td><td>${esc(r.name || '')}</td><td class="warn">${esc(r.reason)}</td></tr>`).join('')}
+    </table></div>` : '<p class="ok">✅ No errors found</p>'}`;
+}
+async function impImportNow() {
+  const e = impEl();
+  if (!impPlan || !impPlan.length) return toast('پہلے Dry run دبائیں', true);
+  if (!confirm(`${impPlan.length} درست لائنیں امپورٹ کریں؟ موجودہ ایڈمیشن نمبر اپڈیٹ ہوں گے۔`)) return;
+  e.go.disabled = true;
+  try {
+    const rows = impPlan.map(r => r.row);
+    for (let i = 0; i < rows.length; i += 500) {
+      const { error } = await sb.from('students').upsert(rows.slice(i, i + 500), { onConflict: 'admission_no' });
+      if (error) throw error;
+    }
+    impImported += rows.length;
+    impFileNames.push(...new Set(impPlan.map(r => r.file)));
+    toast(`✅ ${rows.length} students imported`);
+    impPlan = null;
+    loadDay();
+    if (impMode() === 'one') {
+      e.files.value = '';
+      impResetPlan();
+    } else {
+      closeModal();
+    }
+  } catch (err) {
+    toast('Import failed: ' + err.message, true);
+    e.go.disabled = false;
+  }
+}
+$('importBtn').onclick = openImport;
 
 /* ---------- غیر حاضر اور پیغامات ---------- */
 function absentList() { return state.students.filter(s => ['A', 'L', 'T'].includes(state.att.get(s.id))); }
@@ -1614,7 +1842,7 @@ $('backupBtn').onclick = async () => {
       fetchAll('homework', '*')
     ]);
     const payload = {
-      version: 7, created_at: new Date().toISOString(),
+      version: 8, created_at: new Date().toISOString(),
       classes, students, attendance, message_logs, attendance_audit_logs: audit,
       fee_vouchers: fv, fee_payments: fp, fee_payment_allocations: fa, fee_settings: fs, expenses: ex,
       student_exits: exits, student_remarks: remarks, homework: hw

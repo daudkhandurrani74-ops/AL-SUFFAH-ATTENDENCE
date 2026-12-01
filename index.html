@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 :root{--blue:#0d6efd;--green:#198754;--teal:#0dcaf0;--purple:#6f42c1;--red:#dc3545;--pink:#d63384;--bg:#f0f4ff;--text:#111827;--muted:#374151}
 *{box-sizing:border-box}
@@ -91,10 +92,12 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
 .sec{font-weight:bold;color:#4c1d95;border-bottom:2px solid #c4b5fd;padding-bottom:3px;margin-top:6px}
 .chk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .chk label{flex-direction:row;align-items:center;font-weight:normal;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .pill{display:inline-block;padding:4px 10px;border-radius:12px;background:#ede9fe;color:#5b21b6;font-weight:bold;font-size:12px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:11px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.3s;z-index:60;font-weight:bold;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 #toast.err{background:var(--red)}
+.ocrBox{width:100%;min-height:90px;font-family:monospace;font-size:13px;direction:ltr;text-align:left}
 @media print{
   .hint,.toolbar,.actions,header,#toast,.kpis,.alert,.dash{display:none!important}
   body{background:#fff}
@@ -156,7 +159,7 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
     <button class="btn b-purple" id="faceCheckBtn">📷 Face check-in</button>
     <button class="btn b-scan" id="barcodeBtn">▦ Barcode attendance</button>
     <button class="btn b-hw" id="hwBtn">📚 ہوم ورک / Homework</button>
-    <button class="btn b-import" id="importBtn">📥 Import CSV</button>
+    <button class="btn b-import" id="importBtn">📥 Import CSV / Photo</button>
   </section>
 
   <section class="card summary" id="summary"></section>
@@ -258,6 +261,7 @@ const normalizePK = num => {
 const isValidMobile = n => /^92\d{10}$/.test(normalizePK(n));
 const smsNum = s => isValidMobile(s.sim_number || '') ? s.sim_number : s.mobile;
 const sectionName = sec => (sec === 'Green' || sec === 'Yellow') ? sec : '';
+const DEFAULT_ADDRESS = 'Daraban Kalan, District D.I. Khan';
 
 const TX = {
   logout: ['Logout', 'لاگ آؤٹ'],
@@ -292,7 +296,7 @@ const state = {
   user: null, inited: false, classes: [], students: [], att: new Map(),
   classId: 'all', date: '', seq: 0, msgLang: store.get('msgLang') || 'ur',
   alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueDone: new Set(), lastWa: 0, cooldown: null,
-  remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null, hwText: '', hwChannel: 'wa', importPlan: null
+  remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null, hwText: '', hwChannel: 'wa'
 };
 let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '', barStop = null;
 
@@ -718,7 +722,7 @@ async function openBarcodeScan() {
   openModal('▦ Barcode attendance', `
     <p class="hint" id="barMsg">Scan the student's admission barcode (or type the admission no. below).</p>
     <div class="cam"><video id="barV" playsinline muted></video></div>
-    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+    <div class="row2">
       <input id="barManual" placeholder="Admission no (or scan)" style="flex:1">
       <button class="btn b-green" id="barManualBtn">✅ Mark present</button>
     </div>
@@ -985,7 +989,7 @@ function openExitForm(s) {
 }
 async function openRecords() {
   openModal('📚 Records / Exited students', `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <div class="row2">
       <input id="recQ" placeholder="Admission no, name, father, mobile or CNIC" style="flex:1;min-width:220px">
       <select id="recStatus">
         <option value="all">All</option><option value="exited">Exited only</option><option value="active">Active only</option>
@@ -1213,7 +1217,6 @@ function optList(list, sel, noneLabel) {
   return (noneLabel !== undefined ? `<option value="">${noneLabel}</option>` : '') +
     list.map(c => `<option value="${c.id}" ${String(c.id) === String(sel ?? '') ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
 }
-const DEFAULT_ADDRESS = 'Daraban Kalan, District D.I. Khan';
 function openStudentForm(s = null, printOnly = false) {
   const defClass = s ? s.class_id : (state.classId !== 'all' ? Number(state.classId) : (state.classes[0] || {}).id);
   const v = k => esc(s?.[k] ?? '');
@@ -1427,14 +1430,14 @@ async function deleteStudent(s) {
 }
 $('addBtn').onclick = () => openStudentForm();
 
-/* ---------- امپورٹ: CSV (کلاس فائلیں، کالم خود پہچانے) ---------- */
+/* ---------- امپورٹ (نیا): کلاس خودکار، سیکشن، قابلِ ترمیم پریویو ---------- */
 const IMPORT_MAP = {
-  'admission_no': ['admission no', 'admission no.', 'admission_no', 'adm no', 'adm'],
+  'admission_no': ['admission no', 'admission no.', 'admission_no', 'adm no', 'adm', 'adm. no', 'adm. no.'],
   'admission_date': ['date of admission', 'date of adm', 'admission date', 'admission_date', 'doa'],
-  'name': ['name of students', 'name of student', 'student name', 'name'],
+  'name': ['name of students', 'name of student', 'student name', "student's name", 'name'],
   'date_of_birth': ['date of birth', 'dob', 'date_of_birth'],
   'father_name': ["father's name", 'father name', 'fathers name', 'father_name'],
-  'mobile': ['whatsapp no', 'whatsapp', 'whatsapp number', 'mobile', 'mobile no'],
+  'mobile': ['whatsapp no', 'whatsapp number', 'whatsapp', 'mobile', 'mobile no', 'mobile no.'],
   'sim_number': ['sim no', 'sim', 'sim number', 'sim_number'],
   'address': ['address'],
   'gender': ['gender'],
@@ -1482,9 +1485,7 @@ function parseDate(v) {
     if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && y >= 1900 && y <= 2100)) return 'INVALID';
     return `${y}-${pad(mo)}-${pad(d)}`;
   };
-  if (/^\d{5}$/.test(s)) {
-    return new Date(Date.UTC(1899, 11, 30) + (+s) * 864e5).toISOString().slice(0, 10);
-  }
+  if (/^\d{5}$/.test(s)) return new Date(Date.UTC(1899, 11, 30) + (+s) * 864e5).toISOString().slice(0, 10);
   let m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
   if (m) return ymd(+m[1], +m[2], +m[3]);
   m = s.match(/^(\d{1,2})[\s\-\/.]+([A-Za-z]{3,})\.?[\s\-\/.,]+(\d{2,4})$/);
@@ -1505,172 +1506,431 @@ function parseGender(v) {
   if (s.startsWith('f')) return 'Female';
   return 'Male';
 }
-function findClassByName(name) {
-  const n = String(name || '').trim().toLowerCase();
-  if (!n) return null;
-  return state.classes.find(c => c.name.trim().toLowerCase() === n) || null;
+function normSec(v) {
+  const s = String(v || '').trim();
+  return /^green$/i.test(s) ? 'Green' : /^yellow$/i.test(s) ? 'Yellow' : '';
 }
-function buildRowsFromFile(text, fileName) {
+function normClassKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+// "6th" / "Class 6" / "6" → سافٹ ویئر کی کلاس (مثلاً Class 6)
+function matchClass(raw) {
+  const r = String(raw || '').trim();
+  if (!r) return null;
+  const k = normClassKey(r);
+  const exact = state.classes.find(c => normClassKey(c.name) === k);
+  if (exact) return exact;
+  const d = (r.match(/\d+/) || [])[0];
+  if (d) {
+    const hits = state.classes.filter(c => ((c.name.match(/\d+/) || [])[0]) === d);
+    if (hits.length === 1) return hits[0];
+  }
+  return null;
+}
+
+/* CSV متن → قطاریں (ہر قطار قابلِ ترمیم) */
+function rowsFromCSVText(text, fileName) {
   const table = parseCSV(text);
-  if (table.length < 2) return [{ file: fileName, line: 0, ok: false, reason: 'File empty or no data rows' }];
+  if (table.length < 2) return { err: `${fileName}: فائل خالی ہے / File empty` };
   const map = mapHeaders(table[0]);
-  const need = ['admission_no', 'name', 'class'];
-  const missing = need.filter(k => map[k] === undefined);
-  if (missing.length) return [{ file: fileName, line: 1, ok: false, reason: 'Missing columns: ' + missing.join(', ') }];
+  const missing = ['admission_no', 'name', 'class'].filter(k => map[k] === undefined);
+  if (missing.length) return { err: `${fileName}: کالم نہیں ملے / Missing columns: ${missing.join(', ')}` };
   const out = [];
   for (let i = 1; i < table.length; i++) {
     const r = table[i];
-    const line = i + 1;
     const get = k => (map[k] !== undefined ? String(r[map[k]] ?? '').trim() : '');
-    const adm = get('admission_no');
-    const name = get('name');
-    const cls = findClassByName(get('class'));
-    const mobRaw = get('mobile');
-    const sim = get('sim_number');
-    const dob = parseDate(get('date_of_birth'));
-    const adate = parseDate(get('admission_date'));
-    const base = { file: fileName, line, admission_no: adm, name };
-    if (!adm) { out.push({ ...base, ok: false, reason: 'Admission no empty' }); continue; }
-    if (!name) { out.push({ ...base, ok: false, reason: 'Name empty' }); continue; }
-    if (!cls) { out.push({ ...base, ok: false, reason: `Class not found: "${get('class')}"` }); continue; }
-    if (dob === 'INVALID') { out.push({ ...base, ok: false, reason: 'Bad date of birth' }); continue; }
-    if (adate === 'INVALID') { out.push({ ...base, ok: false, reason: 'Bad admission date' }); continue; }
-    if (mobRaw && !isValidMobile(mobRaw)) { out.push({ ...base, ok: false, reason: 'Invalid mobile: ' + mobRaw }); continue; }
-    if (sim && !isValidMobile(sim)) { out.push({ ...base, ok: false, reason: 'Invalid SIM: ' + sim }); continue; }
+    const clsRaw = get('class');
+    const cls = matchClass(clsRaw);
     out.push({
-      ...base, ok: true,
-      row: {
-        admission_no: adm,
-        name,
-        class_id: cls.id,
-        mobile: mobRaw ? normalizePK(mobRaw) : '',
-        sim_number: sim ? normalizePK(sim) : null,
-        father_name: get('father_name') || null,
-        address: get('address') || DEFAULT_ADDRESS,
-        gender: parseGender(get('gender')),
-        section: /^green$/i.test(get('section')) ? 'Green' : /^yellow$/i.test(get('section')) ? 'Yellow' : null,
-        date_of_birth: dob || null,
-        admission_date: adate || null,
-        is_active: true,
-        status: 'active'
-      }
+      file: fileName, line: i + 1,
+      adm: get('admission_no'), name: get('name'),
+      clsId: cls ? String(cls.id) : '', clsRaw,
+      sec: normSec(get('section')),
+      father: get('father_name'), mobile: get('mobile'), sim: get('sim_number'),
+      dob: get('date_of_birth'), adate: get('admission_date'),
+      gender: get('gender'), address: get('address')
     });
   }
-  return out;
+  return { rows: out };
 }
-let impPlan = null, impImported = 0, impFileNames = [];
-const impMode = () => (document.querySelector('input[name="impMode"]:checked') || {}).value || 'all';
-function impEl() {
+
+/* قطار کی جانچ: ترمیم شدہ قیمتوں پر */
+function checkRow(r) {
+  const base = { file: r.file, line: r.line, admission_no: r.adm, name: r.name };
+  if (!r.adm) return { ...base, ok: false, reason: 'ایڈمیشن نمبر خالی / Adm empty' };
+  if (!r.name) return { ...base, ok: false, reason: 'نام خالی / Name empty' };
+  if (!r.clsId) return { ...base, ok: false, reason: `کلاس منتخب کریں / Select class (فائل میں: "${r.clsRaw || ''}")` };
+  const dob = parseDate(r.dob);
+  if (dob === 'INVALID') return { ...base, ok: false, reason: 'تاریخ پیدائش غلط / Bad DOB' };
+  const adate = parseDate(r.adate);
+  if (adate === 'INVALID') return { ...base, ok: false, reason: 'داخلے کی تاریخ غلط / Bad admission date' };
+  if (r.mobile && !isValidMobile(r.mobile)) return { ...base, ok: false, reason: 'موبائل غلط / Invalid mobile: ' + r.mobile };
+  if (r.sim && !isValidMobile(r.sim)) return { ...base, ok: false, reason: 'SIM غلط / Invalid SIM: ' + r.sim };
   return {
-    files: $('impFiles'), rep: $('impReport'), go: $('impGo'), done: $('impDone'), dry: $('impDry')
+    ...base, ok: true,
+    row: {
+      admission_no: r.adm,
+      name: r.name,
+      class_id: Number(r.clsId),
+      mobile: r.mobile ? normalizePK(r.mobile) : '',
+      sim_number: r.sim ? normalizePK(r.sim) : null,
+      father_name: r.father || null,
+      address: r.address || DEFAULT_ADDRESS,
+      gender: parseGender(r.gender),
+      section: normSec(r.sec) || null,
+      date_of_birth: dob || null,
+      admission_date: adate || null,
+      is_active: true,
+      status: 'active'
+    }
   };
 }
-function impResetPlan() {
-  const e = impEl();
-  impPlan = null;
-  e.go.disabled = true;
-  e.rep.innerHTML = '';
-  e.dry.textContent = impMode() === 'one' ? '🔍 Dry run (یہ فائل)' : '🔍 Dry run (سب فائلیں)';
-  e.done.textContent = impImported
-    ? `✅ اب تک ${impImported} بچے امپورٹ ہوئے۔ فائلیں: ${impFileNames.join(', ')}`
-    : '';
+
+/* ---------- تصویر سے کالم کی پہچان (صرف سیٹ شدہ کالم) ---------- */
+const PHOTO_OUT = {
+  admission_date: 'Date of admission', admission_no: 'Admission No.', name: 'Name of students',
+  date_of_birth: 'Date of birth', father_name: "Father's name", mobile: 'WhatsApp number',
+  sim_number: 'Sim No', address: 'Address', gender: 'Gender', class: 'Admitted class', section: 'Section'
+};
+const PHOTO_HDR = /^(adm|admiss|admission|date|name|students|student|birth|dob|father|fathers|whatsap|whatsapp|phone|mobile|sim|address|religion|gender|class|admitted|section|remarks|remark|sno|serial|reg|number|of|no|sr|age)/;
+function photoWords(data) {
+  const src = (data && data.words) ? data.words : [];
+  return src.filter(w => w.text && w.text.trim() && w.bbox).map(w => {
+    const t = w.text.trim();
+    return {
+      t, low: t.toLowerCase().replace(/[^a-z]/g, ''),
+      xc: (w.bbox.x0 + w.bbox.x1) / 2,
+      yc: (w.bbox.y0 + w.bbox.y1) / 2,
+      h: Math.max(8, w.bbox.y1 - w.bbox.y0)
+    };
+  }).sort((a, b) => a.yc - b.yc);
 }
-function impModeChange() {
-  const e = impEl();
-  e.files.multiple = impMode() === 'all';
-  e.files.value = '';
-  impResetPlan();
+function photoLines(ws) {
+  const lines = [];
+  ws.forEach(w => {
+    const L = lines[lines.length - 1];
+    if (L && Math.abs(w.yc - L.yc) < L.h * 0.6) {
+      L.words.push(w);
+      L.yc = L.words.reduce((s, x) => s + x.yc, 0) / L.words.length;
+      L.h = L.words.reduce((s, x) => s + x.h, 0) / L.words.length;
+    } else lines.push({ words: [w], yc: w.yc, h: w.h });
+  });
+  lines.forEach(L => L.words.sort((a, b) => a.xc - b.xc));
+  return lines;
 }
-function openImport() {
-  if (!state.classes.length) return toast('Classes not loaded yet', true);
-  impPlan = null; impImported = 0; impFileNames = [];
-  openModal('📥 Import CSV (کلاس فائلیں)', `
-    <div class="hint">📌 ہر کلاس کی الگ CSV فائل ہو۔ پہلے <b>Dry run</b> سے رپورٹ دیکھیں، پھر <b>Import</b>۔ ایڈمیشن نمبر پہلے سے ہو تو ریکارڈ اپڈیٹ ہوگا، ڈبل اندراج نہیں ہوگا۔ Backup پہلے لے لیں۔</div>
-    <div class="sec">طریقہ / Mode</div>
-    <div class="chk">
-      <label><input type="radio" name="impMode" value="all" checked> 📦 سب فائلیں اکٹھی / All files together</label>
-      <label><input type="radio" name="impMode" value="one"> 1️⃣ ایک ایک فائل / One file at a time</label>
-    </div>
-    <div style="margin:10px 0"><input type="file" id="impFiles" accept=".csv,text/csv" multiple></div>
-    <div class="ma">
-      <button class="btn b-indigo" id="impDry">🔍 Dry run</button>
-      <button class="btn b-green" id="impGo" disabled>💾 Import</button>
-    </div>
-    <div id="impDone" class="hint" style="margin-top:8px"></div>
-    <div id="impReport" style="margin-top:10px"></div>`);
-  document.querySelectorAll('input[name="impMode"]').forEach(r => r.onchange = impModeChange);
-  const e = impEl();
-  e.files.onchange = impResetPlan;
-  e.dry.onclick = impDryRun;
-  e.go.onclick = impImportNow;
-  impModeChange();
+function photoHeaderLine(lines) {
+  let best = null, bestScore = 0;
+  lines.forEach(L => {
+    const sc = L.words.filter(w => PHOTO_HDR.test(w.low)).length;
+    if (sc > bestScore) { bestScore = sc; best = L; }
+  });
+  return bestScore >= 3 ? best : null;
 }
-async function impDryRun() {
-  const e = impEl();
-  const files = [...e.files.files];
+function photoColumns(hl) {
+  const W = hl.words, used = new Set();
+  const take = pred => { const w = W.find(x => !used.has(x) && pred(x)); if (w) used.add(w); return w || null; };
+  const adms = W.filter(x => x.low.startsWith('adm') && !x.low.startsWith('admit'));
+  const dates = W.filter(x => x.low === 'date');
+  const anchors = [];
+  let dateW = null, admDate = null;
+  if (dates.length && adms.length) {
+    let best = Infinity;
+    dates.forEach(d => adms.forEach(a => {
+      const k = Math.abs(d.xc - a.xc);
+      if (k < best) { best = k; dateW = d; admDate = a; }
+    }));
+    used.add(dateW); used.add(admDate);
+    anchors.push({ key: 'admission_date', xc: (dateW.xc + admDate.xc) / 2 });
+  }
+  const admNo = adms.find(a => !used.has(a));
+  if (admNo) { used.add(admNo); anchors.push({ key: 'admission_no', xc: admNo.xc }); }
+  const rules = [
+    ['name', x => x.low === 'name' || x.low === 'students' || x.low === 'student'],
+    ['date_of_birth', x => x.low === 'birth' || x.low === 'dob'],
+    ['father_name', x => x.low.startsWith('father')],
+    ['mobile', x => /^(whatsap|whatsapp|phone|mobile)/.test(x.low)],
+    ['sim_number', x => x.low.startsWith('sim')],
+    ['address', x => x.low.startsWith('addr')],
+    ['gender', x => x.low.startsWith('gend')],
+    ['class', x => x.low.startsWith('admitted')],
+    ['class', x => x.low === 'class'],
+    ['section', x => x.low.startsWith('sect')]
+  ];
+  rules.forEach(([key, pred]) => {
+    if (anchors.some(a => a.key === key)) return;
+    const w = take(pred);
+    if (w) anchors.push({ key, xc: w.xc });
+  });
+  W.forEach(w => { if (!used.has(w)) anchors.push({ key: null, xc: w.xc }); });
+  anchors.sort((a, b) => a.xc - b.xc);
+  const cols = [];
+  anchors.forEach((a, i) => {
+    if (!a.key) return;
+    const left = i > 0 ? (anchors[i - 1].xc + a.xc) / 2 : -Infinity;
+    const right = i < anchors.length - 1 ? (a.xc + anchors[i + 1].xc) / 2 : Infinity;
+    cols.push({ key: a.key, x0: left, x1: right });
+  });
+  return cols;
+}
+function csvCell(s) {
+  s = String(s ?? '');
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+function photoToCSV(data) {
+  const ws = photoWords(data);
+  if (!ws.length) return { ok: false, msg: 'تصویر میں کوئی متن نہیں ملا۔ تصویر واضح اور سیدھی لیں۔' };
+  const lines = photoLines(ws);
+  const hl = photoHeaderLine(lines);
+  if (!hl) return { ok: false, msg: 'کالم کے نام (ہیڈنگ) نہیں ملے۔ تصویر واضح ہونی چاہیے، یا متن دستی لکھیں۔' };
+  const cols = photoColumns(hl);
+  const keys = Object.keys(PHOTO_OUT).filter(k => cols.some(c => c.key === k));
+  if (!keys.includes('admission_no') || !keys.includes('name') || !keys.includes('class')) {
+    return { ok: false, msg: 'ایڈمیشن نمبر، نام، یا کلاس کا کالم نہیں ملا۔ متن دستی درست کریں۔' };
+  }
+  const body = lines.filter(L => L.yc > hl.yc + hl.h * 0.5);
+  const recs = [];
+  for (const L of body) {
+    const txt = L.words.map(w => w.t).join(' ');
+    if (/total|principal|signature/i.test(txt)) break;
+    const row = {};
+    L.words.forEach(w => {
+      const c = cols.find(c => w.xc >= c.x0 && w.xc < c.x1);
+      if (c) row[c.key] = ((row[c.key] || '') + ' ' + w.t).trim();
+    });
+    if (row.admission_no) recs.push(row);
+    else if (row.name && recs.length) recs[recs.length - 1].name = (recs[recs.length - 1].name + ' ' + row.name).trim();
+  }
+  if (!recs.length) return { ok: false, msg: 'کوئی بچے کی قطار نہیں ملی۔' };
+  const header = keys.map(k => PHOTO_OUT[k]).join(',');
+  const lines2 = recs.map(r => keys.map(k => csvCell(r[k] || '')).join(','));
+  return { ok: true, csv: [header, ...lines2].join('\n'), count: recs.length, ignored: 'باقی کالم نظرانداز کر دیے گئے' };
+}
+
+/* ---------- امپورٹ UI ---------- */
+let IMP = { rows: [], issues: [], plan: null, imported: 0 };
+const impMode = () => (document.querySelector('input[name="impMode"]:checked') || {}).value || 'all';
+const impSrc = () => (document.querySelector('input[name="impSrc"]:checked') || {}).value || 'csv';
+
+// ترمیم شدہ خانے واپس IMP.rows میں لینا
+function impSync() {
+  document.querySelectorAll('#impPreview [data-i][data-f]').forEach(el => {
+    const r = IMP.rows[Number(el.dataset.i)];
+    if (r) r[el.dataset.f] = el.value;
+  });
+}
+// سیکشن کا بٹن: چنا ہوا سیکشن سب قطاروں پر (فائل کے مطابق کے علاوہ)
+function impApplySection() {
+  const v = ($('impSec') || {}).value || 'file';
+  if (v === 'file') return;
+  IMP.rows.forEach(r => { r.sec = v; });
+}
+function impRenderPreview() {
+  const box = $('impPreview');
+  if (!box) return;
+  if (!IMP.rows.length) { box.innerHTML = '<p class="hint">ابھی کوئی قطار نہیں۔ فائل، تصویر یا متن لوڈ کریں۔</p>'; return; }
+  const opt = (list, val) => list.map(([v, l]) => `<option value="${v}" ${String(v) === String(val) ? 'selected' : ''}>${l}</option>`).join('');
+  const secOpts = [['', '—'], ['Green', 'Green'], ['Yellow', 'Yellow']];
+  const genOpts = [['Male', 'Male'], ['Female', 'Female']];
+  box.innerHTML = `<p class="hint">✏️ ہر خانہ قابلِ ترمیم ہے (کلاس، سیکشن، موبائل، SIM، کام وغیرہ)۔ تبدیلی کے بعد <b>🔍 Dry run</b> دبائیں۔ لال قطار میں مسئلہ لکھا ہے۔</p>
+  <div class="tw" style="max-height:420px;overflow:auto"><table>
+  <tr><th>#</th><th>Adm</th><th>Name</th><th>Class</th><th>Section</th><th>Father</th><th>WhatsApp</th><th>SIM</th><th>DOB</th><th>Adm date</th><th>Gender</th><th>Address</th><th>✖</th></tr>
+  ${IMP.rows.map((r, i) => {
+    const bad = IMP.issues[i];
+    const inp = (f, w) => `<input data-i="${i}" data-f="${f}" value="${esc(r[f] ?? '')}" style="width:${w}px">`;
+    return `<tr style="${bad ? 'background:#fee2e2' : ''}" title="${esc(bad || '')}">
+      <td>${i + 1}</td>
+      <td>${inp('adm', 80)}</td>
+      <td>${inp('name', 150)}</td>
+      <td><select data-i="${i}" data-f="clsId" style="width:130px"><option value="">— منتخب کریں —</option>${state.classes.map(c => `<option value="${c.id}" ${String(c.id) === String(r.clsId) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>${r.clsRaw ? `<div class="hint">فائل: ${esc(r.clsRaw)}</div>` : ''}</td>
+      <td><select data-i="${i}" data-f="sec">${opt(secOpts, r.sec || '')}</select></td>
+      <td>${inp('father', 130)}</td>
+      <td>${inp('mobile', 120)}</td>
+      <td>${inp('sim', 120)}</td>
+      <td>${inp('dob', 100)}</td>
+      <td>${inp('adate', 100)}</td>
+      <td><select data-i="${i}" data-f="gender">${opt(genOpts, r.gender || 'Male')}</select></td>
+      <td>${inp('address', 160)}</td>
+      <td><button class="btn sm" style="background:#dc2626" data-del="${i}">✖</button></td>
+    </tr>`;
+  }).join('')}
+  </table></div>`;
+}
+function impSetRows(rows, msgs) {
+  IMP.rows = rows;
+  IMP.issues = [];
+  IMP.plan = null;
+  impApplySection();
+  if ($('impGo')) $('impGo').disabled = true;
+  $('impReport').innerHTML = msgs.map(m => `<p class="hint">${esc(m)}</p>`).join('');
+  impRenderPreview();
+}
+function impToggleSrc() {
+  const s = impSrc();
+  $('impCsvWrap').hidden = s !== 'csv';
+  $('impPicWrap').hidden = s !== 'photo';
+}
+async function impLoadFiles() {
+  const files = [...$('impFiles').files];
   if (!files.length) return toast('پہلے CSV فائل چنیں', true);
   const picked = impMode() === 'one' ? [files[0]] : files;
-  e.rep.innerHTML = '<p class="hint">⏳ Reading files...</p>';
-  const all = [];
-  for (const f of picked) all.push(...buildRowsFromFile(await f.text(), f.name));
+  const rows = [], msgs = [];
+  for (const f of picked) {
+    const res = rowsFromCSVText(await f.text(), f.name);
+    if (res.err) msgs.push(res.err); else rows.push(...res.rows);
+  }
+  impSetRows(rows, msgs.length ? msgs : [`✅ ${rows.length} قطاریں لوڈ ہوئیں۔ نیچے دیکھ کر درست کریں۔`]);
+}
+function impLoadText() {
+  const txt = $('impText').value.trim();
+  if (!txt) return toast('پہلے متن چسپاں کریں', true);
+  const res = rowsFromCSVText(txt, 'text');
+  if (res.err) return impSetRows([], [res.err]);
+  impSetRows(res.rows, [`✅ ${res.rows.length} قطاریں لوڈ ہوئیں۔`]);
+}
+async function impLoadPhoto() {
+  const f = $('impPhoto').files[0];
+  if (!f) return toast('پہلے تصویر چنیں', true);
+  if (typeof Tesseract === 'undefined') return toast('OCR library not loaded. Check internet.', true);
+  $('impReport').innerHTML = '<p class="hint">⏳ تصویر پڑھی جا رہی ہے، کچھ وقت لگے گا...</p>';
+  try {
+    const { data } = await Tesseract.recognize(f, 'eng');
+    const res = photoToCSV(data);
+    if (!res.ok) { $('impReport').innerHTML = `<p class="warn">${esc(res.msg)}</p>`; return; }
+    $('impText').value = res.csv;
+    const r2 = rowsFromCSVText(res.csv, 'photo');
+    if (r2.err) return impSetRows([], [r2.err]);
+    impSetRows(r2.rows, [`✅ ${res.count} قطاریں پڑھی گئیں۔ ${res.ignored}۔ نیچے دیکھ کر درست کریں۔`]);
+  } catch (err) {
+    $('impReport').innerHTML = `<p class="warn">تصویر نہیں پڑھی جا سکی: ${esc(err.message)}</p>`;
+  }
+}
+async function impDryRun() {
+  impSync();
+  if (!IMP.rows.length) return toast('پہلے فائل، تصویر یا متن لوڈ کریں', true);
+  const res = IMP.rows.map(checkRow);
   const seen = new Map();
-  all.forEach(r => {
-    if (!r.ok) return;
-    const k = String(r.row.admission_no);
-    if (seen.has(k)) { r.ok = false; r.reason = `Duplicate (also line ${seen.get(k).line} of ${seen.get(k).file})`; }
-    else seen.set(k, r);
+  res.forEach(x => {
+    if (!x.ok) return;
+    const k = String(x.row.admission_no);
+    if (seen.has(k)) { x.ok = false; x.reason = `Duplicate (line ${seen.get(k).line} of ${seen.get(k).file})`; }
+    else seen.set(k, x);
   });
   const { data: existing, error } = await sb.from('students').select('admission_no');
-  if (error) { e.rep.innerHTML = ''; return toast(error.message, true); }
+  if (error) return toast(error.message, true);
   const exist = new Set((existing || []).map(x => String(x.admission_no)));
   let nNew = 0, nUpd = 0;
-  all.forEach(r => {
-    if (!r.ok) return;
-    r.action = exist.has(String(r.row.admission_no)) ? 'update' : 'new';
-    r.action === 'new' ? nNew++ : nUpd++;
-  });
-  const bad = all.filter(r => !r.ok);
-  impPlan = all.filter(r => r.ok);
-  e.go.disabled = !impPlan.length;
-  e.rep.innerHTML = `
+  res.forEach(x => { if (x.ok) (exist.has(String(x.row.admission_no)) ? nUpd++ : nNew++); });
+  const bad = res.filter(x => !x.ok);
+  IMP.issues = res.map(x => x.ok ? '' : x.reason);
+  IMP.plan = res.filter(x => x.ok).map(x => x.row);
+  $('impGo').disabled = !IMP.plan.length;
+  $('impReport').innerHTML = `
     <div class="actions">
-      <span class="chip total">Lines: ${all.length}</span>
+      <span class="chip total">Lines: ${IMP.rows.length}</span>
       <span class="chip P">New: ${nNew}</span>
       <span class="chip L">Update: ${nUpd}</span>
       <span class="chip A">Errors: ${bad.length}</span>
     </div>
-    ${bad.length ? `<div class="tw" style="max-height:260px;overflow:auto;margin-top:8px"><table>
+    ${bad.length ? `<div class="tw" style="max-height:220px;overflow:auto;margin-top:8px"><table>
       <tr><th>File</th><th>Line</th><th>Adm</th><th>Name</th><th>Reason</th></tr>
       ${bad.map(r => `<tr><td>${esc(r.file)}</td><td>${r.line}</td><td>${esc(r.admission_no || '')}</td><td>${esc(r.name || '')}</td><td class="warn">${esc(r.reason)}</td></tr>`).join('')}
-    </table></div>` : '<p class="ok">✅ No errors found</p>'}`;
+    </table></div>` : '<p class="ok">✅ کوئی غلطی نہیں / No errors</p>'}`;
+  impRenderPreview();
 }
 async function impImportNow() {
-  const e = impEl();
-  if (!impPlan || !impPlan.length) return toast('پہلے Dry run دبائیں', true);
-  if (!confirm(`${impPlan.length} درست لائنیں امپورٹ کریں؟ موجودہ ایڈمیشن نمبر اپڈیٹ ہوں گے۔`)) return;
-  e.go.disabled = true;
+  if (!IMP.plan || !IMP.plan.length) return toast('پہلے Dry run دبائیں', true);
+  if (!confirm(`${IMP.plan.length} درست لائنیں امپورٹ کریں؟ موجودہ ایڈمیشن نمبر اپڈیٹ ہوں گے۔`)) return;
+  $('impGo').disabled = true;
   try {
-    const rows = impPlan.map(r => r.row);
+    const rows = IMP.plan;
     for (let i = 0; i < rows.length; i += 500) {
       const { error } = await sb.from('students').upsert(rows.slice(i, i + 500), { onConflict: 'admission_no' });
       if (error) throw error;
     }
-    impImported += rows.length;
-    impFileNames.push(...new Set(impPlan.map(r => r.file)));
-    toast(`✅ ${rows.length} students imported`);
-    impPlan = null;
+    const n = rows.length;
+    IMP.imported += n;
+    IMP.plan = null;
+    toast(`✅ ${n} students imported`);
     loadDay();
-    if (impMode() === 'one') {
-      e.files.value = '';
-      impResetPlan();
+    if (impMode() === 'one' && impSrc() === 'csv') {
+      IMP.rows = []; IMP.issues = [];
+      $('impFiles').value = '';
+      impRenderPreview();
+      $('impReport').innerHTML = `<p class="ok">✅ اب تک ${IMP.imported} بچے امپورٹ ہوئے۔ اگلی فائل چنیں۔</p>`;
     } else {
       closeModal();
     }
   } catch (err) {
     toast('Import failed: ' + err.message, true);
-    e.go.disabled = false;
+    $('impGo').disabled = false;
   }
 }
+function openImport() {
+  if (!state.classes.length) return toast('Classes not loaded yet', true);
+  IMP = { rows: [], issues: [], plan: null, imported: 0 };
+  openModal('📥 Import (CSV / تصویر / متن)', `
+    <div class="hint">📌 فائل یا تصویر لوڈ کریں، کلاس اور سیکشن خودکار یا خود منتخب ہوں گے، ہر خانہ بدل سکتے ہیں۔ پھر <b>Dry run</b> اور <b>Import</b>۔ ایڈمیشن نمبر پہلے سے ہو تو ریکارڈ اپڈیٹ ہوگا۔ Backup پہلے لے لیں۔</div>
+    <div class="sec">ذریعہ / Source</div>
+    <div class="chk">
+      <label><input type="radio" name="impSrc" value="csv" checked> 📄 CSV فائلیں</label>
+      <label><input type="radio" name="impSrc" value="photo"> 🖼️ تصویر (JPG/PNG)</label>
+    </div>
+    <div class="row2">
+      <label>سیکشن / Section
+        <select id="impSec">
+          <option value="file">فائل کے مطابق / From file</option>
+          <option value="Green">Green</option>
+          <option value="Yellow">Yellow</option>
+        </select>
+      </label>
+    </div>
+    <div id="impCsvWrap">
+      <div class="chk">
+        <label><input type="radio" name="impMode" value="all" checked> 📦 سب فائلیں اکٹھی / All together</label>
+        <label><input type="radio" name="impMode" value="one"> 1️⃣ ایک ایک فائل / One at a time</label>
+      </div>
+      <div class="row2">
+        <input type="file" id="impFiles" accept=".csv,text/csv" multiple>
+        <button class="btn b-teal" id="impLoad">📂 فائل لوڈ کریں</button>
+      </div>
+    </div>
+    <div id="impPicWrap" hidden>
+      <div class="row2">
+        <input type="file" id="impPhoto" accept="image/*">
+        <button class="btn b-teal" id="impLoadPic">📖 تصویر پڑھیں</button>
+      </div>
+    </div>
+    <div class="sec">یا متن چسپاں کریں (CSV) / Or paste CSV text</div>
+    <textarea id="impText" class="ocrBox" placeholder="پہلی لائن کالم کے نام، باقی لائنیں بچوں کا ڈیٹا"></textarea>
+    <div class="row2"><button class="btn b-indigo" id="impLoadText">📝 متن سے لوڈ کریں</button></div>
+    <div id="impPreview" style="margin-top:10px"></div>
+    <div class="ma">
+      <button class="btn b-indigo" id="impDry">🔍 Dry run</button>
+      <button class="btn b-green" id="impGo" disabled>💾 Import</button>
+    </div>
+    <div id="impReport" style="margin-top:10px"></div>`);
+  document.querySelectorAll('input[name="impSrc"]').forEach(r => r.addEventListener('change', impToggleSrc));
+  document.querySelectorAll('input[name="impMode"]').forEach(r => r.addEventListener('change', () => {
+    $('impFiles').multiple = impMode() === 'all';
+    $('impFiles').value = '';
+  }));
+  $('impFiles').multiple = impMode() === 'all';
+  $('impSec').addEventListener('change', () => { impSync(); impApplySection(); impRenderPreview(); });
+  $('impLoad').onclick = impLoadFiles;
+  $('impLoadPic').onclick = impLoadPhoto;
+  $('impLoadText').onclick = impLoadText;
+  $('impDry').onclick = impDryRun;
+  $('impGo').onclick = impImportNow;
+  impRenderPreview();
+}
+// قطار حذف کرنا
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (!d) return;
+  impSync();
+  IMP.rows.splice(Number(d.dataset.del), 1);
+  IMP.issues = []; IMP.plan = null;
+  if ($('impGo')) $('impGo').disabled = true;
+  impRenderPreview();
+});
 $('importBtn').onclick = openImport;
 
 /* ---------- غیر حاضر اور پیغامات ---------- */

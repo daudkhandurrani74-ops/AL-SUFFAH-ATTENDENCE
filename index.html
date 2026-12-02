@@ -151,6 +151,7 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
   <section class="card toolbar">
     <label>📅 Date <input type="date" id="datePick"></label>
     <label>🎓 Class <select id="classPick"></select></label>
+    <label>🔰 Section <select id="secPick"><option value="all">دونوں / Both</option><option value="Green">Green</option><option value="Yellow">Yellow</option></select></label>
     <label>🔍 Search <input id="search" placeholder="Name or admission no."></label>
     <button class="btn b-blue" id="addBtn">➕ Add student</button>
     <button class="btn b-indigo" id="recordsBtn">📚 Records / Exited students</button>
@@ -502,10 +503,13 @@ async function init() {
   await loadClasses();
   const saved = store.get('lastClassId');
   if (saved && [...$('classPick').options].some(o => o.value === saved)) $('classPick').value = saved;
+  const savedSec = store.get('lastSec');
+  if (savedSec) $('secPick').value = savedSec;
   await loadDay();
 }
 $('classPick').onchange = () => loadDay();
 $('datePick').onchange = () => loadDay();
+$('secPick').onchange = () => { store.set('lastSec', $('secPick').value); loadDay(); };
 
 function fillClassPick() {
   const cur = $('classPick').value || 'all';
@@ -537,13 +541,15 @@ async function loadDay() {
   state.classId = $('classPick').value || 'all';
   state.date = $('datePick').value || todayStr();
   store.set('lastClassId', state.classId);
+  const secSel = $('secPick') ? $('secPick').value : 'all';
 
   let q = sb.from('students').select('*').eq('is_active', true).eq('status', 'active');
   q = state.classId === 'all' ? q.in('class_id', state.classes.map(c => c.id)) : q.eq('class_id', Number(state.classId));
   const { data, error } = await q;
   if (seq !== state.seq) return;
   if (error) return toast(error.message, true);
-  state.students = (data || []).sort(byAdm);
+  // سیکشن کا فلٹر: "دونوں" پر سب، Green یا Yellow پر صرف متعلقہ بچے
+  state.students = (data || []).filter(s => secSel === 'all' || sectionName(s.section) === secSel).sort(byAdm);
   state.att = new Map();
   const ids = state.students.map(s => s.id);
 
@@ -804,60 +810,117 @@ async function openBarcodeScan() {
 }
 $('barcodeBtn').onclick = openBarcodeScan;
 
-/* ---------- ریمارکس (ہوم ورک، کاپی، وردی وغیرہ) ---------- */
-async function openRemarks(s) {
-  const { data: list, error } = await sb.from('student_remarks').select('*')
-    .eq('student_id', s.id).order('remark_date', { ascending: false }).limit(100);
-  if (error) return toast(error.message, true);
-  const hist = (list || []).map(r => `<tr><td>${prettyDate(r.remark_date)}</td><td>${esc(remarkLabel(r.category))}</td>
-    <td>${esc(r.subject || '—')}</td><td>${esc(r.detail || '—')}</td></tr>`).join('');
-  openModal(`📝 Remarks: ${s.name}`, `
-    <div class="sec">New remark</div>
-    <label>Date<input type="date" id="rmDate" value="${state.date}"></label>
-    <div class="chk">
-      ${REMARK_TYPES.map(r => `<label><input type="checkbox" class="rmChk" value="${r.k}"> ${esc(lang === 'ur' ? r.ur : r.en)}</label>`).join('')}
+/* ---------- ریمارکس (نیا): کلاس، سیکشن، طالب علم، مضمون، پیغام، پریویو ---------- */
+const REMARK_SUBJECTS = ['اردو', 'انگلش', 'ریاضی', 'سائنس', 'اسلامیات', 'مطالعہ پاکستان', 'کمپیوٹر', 'جنرل سائنس', 'قرآن پاک', 'دیگر / Other'];
+const REMARK_MSG = {
+  homework: 'محترم والدین!\nآپ کو مطلع کیا جاتا ہے کہ آپ کے بچے {name} نے آج {subject} کا ہوم ورک مکمل نہیں کیا۔ گزارش ہے کہ گھر پر اس کی تعلیمی سرگرمیوں پر توجہ دیں اور اسے روزانہ ہوم ورک مکمل کرنے کا پابند بنائیں۔ شکریہ!\nالصفہ ہائی سکول',
+  copy: 'محترم والدین!\nآپ کے بچے {name} کی {subject} کی کاپی کا کام نامکمل پایا گیا ہے۔ براہِ کرم گھر پر اس کی کاپی باقاعدگی سے چیک کریں اور اسے اپنا روزانہ کا کام مکمل کرنے کی ترغیب دیں۔\nالصفہ ہائی سکول',
+  book: 'محترم والدین!\nآپ کے بچے {name} آج اسکول میں {subject} کی کتاب/کاپی ساتھ نہیں لائے، جس کی وجہ سے ان کی تدریسی سرگرمی متاثر ہوئی۔ براہِ کرم روزانہ اسکول بیگ چیک کریں تاکہ بچہ تمام ضروری کتابیں اور کاپیاں ساتھ لائے۔\nالصفہ ہائی سکول',
+  uniform: 'محترم والدین!\nآپ کے بچے {name} آج مکمل اسکول یونیفارم میں تشریف نہیں لائے۔ گزارش ہے کہ اسکول کے مقررہ یونیفارم کی پابندی یقینی بنائیں تاکہ بچوں میں نظم و ضبط اور یکساں تعلیمی ماحول برقرار رہے۔\nالصفہ ہائی سکول',
+  shoes: 'محترم والدین!\nآپ کے بچے {name} آج مقررہ اسکول شوز کے بغیر اسکول تشریف لائے۔ براہِ کرم آئندہ روزانہ اسکول کے مقررہ جوتے پہن کر بھیجنے کا اہتمام کریں۔ آپ کے تعاون کا شکریہ!\nالصفہ ہائی سکول',
+  cleanliness: 'محترم والدین!\nآج آپ کے بچے {name} کی ذاتی صفائی اور ظاہری حالت تسلی بخش نہیں پائی گئی۔ گزارش ہے کہ بچے کی صفائی، لباس، ناخنوں اور ذاتی حفظانِ صحت کا خصوصی خیال رکھیں۔ صاف ستھرا رہنا اچھی تربیت کا اہم حصہ ہے۔\nالصفہ ہائی سکول',
+  property: 'محترم والدین!\nآپ کے بچے {name} کی جانب سے اسکول کی املاک کو نقصان پہنچانے کا واقعہ سامنے آیا ہے۔ گزارش ہے کہ گھر پر بچے کی رہنمائی فرمائیں اور اسے اسکول کی اشیاء، فرنیچر اور دیگر سامان کی حفاظت کی اہمیت سمجھائیں۔\nالصفہ ہائی سکول',
+  other: 'محترم والدین!\nآپ کو مطلع کیا جاتا ہے کہ آپ کے بچے {name} کے متعلق درج ذیل بات قابلِ توجہ ہے: {detail}۔ گزارش ہے کہ اس معاملے پر گھر میں بچے کی مناسب رہنمائی فرمائیں تاکہ اس کی تعلیمی اور اخلاقی بہتری یقینی بنائی جا سکے۔\nآپ کے تعاون کا شکریہ!\nالصفہ ہائی سکول'
+};
+function remarkBuild(type, name, subject, detail) {
+  const tpl = REMARK_MSG[type] || REMARK_MSG.other;
+  return tpl.replace(/\{name\}/g, name || '').replace(/\{subject\}/g, subject || '').replace(/\{detail\}/g, detail || '');
+}
+
+async function openRemarks(preS = null) {
+  const clsOpts = state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  openModal('📝 Remarks / ریمارکس', `
+    <div class="grid2">
+      <label>🎓 کلاس / Class<select id="rmCls">${clsOpts}</select></label>
+      <label>🔰 سیکشن / Section<select id="rmSec"><option value="all">دونوں / Both</option><option value="Green">Green</option><option value="Yellow">Yellow</option></select></label>
+      <label>👦 طالب علم / Student<select id="rmStu"></select></label>
+      <label>📅 Date<input type="date" id="rmDate" value="${state.date}"></label>
     </div>
-    <label>Subject (optional)<input id="rmSubj" placeholder="e.g. Maths / ریاضی"></label>
-    <label>Detail (optional)<textarea id="rmDetail" rows="2" style="width:100%"></textarea></label>
-    <div class="ma"><button class="btn b-green" id="rmSave">💾 Save remark</button></div>
-    <div class="sec">Previous remarks</div>
-    <div class="tw">${hist ? `<table><tr><th>Date</th><th>Type</th><th>Subject</th><th>Detail</th></tr>${hist}</table>` : '<p class="hint">No remarks</p>'}</div>
-    <div class="sec">Message to parents</div>
-    <label>Message language
-      <select id="rmLang"><option value="ur" ${state.remarkMsgLang === 'ur' ? 'selected' : ''}>اردو</option><option value="en" ${state.remarkMsgLang === 'en' ? 'selected' : ''}>English</option></select>
-    </label>
-    <div class="ma">
+    <div id="rmInfo" class="hint" style="margin-top:6px"></div>
+    <div class="sec">ریمارک کی قسم / Remark type</div>
+    <div class="chk">${REMARK_TYPES.map(r => `<label><input type="radio" name="rmType" value="${r.k}"> ${esc(r.ur)}</label>`).join('')}</div>
+    <div class="grid2">
+      <label>📚 مضمون / Subject<select id="rmSubj">${REMARK_SUBJECTS.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
+      <label>تفصیل (صرف "دیگر" کے لیے) / Detail<input id="rmDetail"></label>
+    </div>
+    <div class="sec">پیغام کا پریویو (نوٹ / تبدیلی یہاں لکھیں) / Message preview</div>
+    <textarea id="rmPreview" rows="8" style="width:100%;direction:rtl;font-size:15px"></textarea>
+    <div class="actions" style="margin-top:8px">
+      <button class="btn b-indigo" id="rmMake">👁 پیغام بنائیں / Preview</button>
+      <button class="btn b-green" id="rmSave">💾 ریمارک محفوظ کریں</button>
       <button class="btn b-wa" id="rmWa">📲 WhatsApp</button>
       <button class="btn b-sms" id="rmSms">📱 SMS</button>
-    </div>`);
-  $('rmLang').onchange = e => { state.remarkMsgLang = e.target.value; store.set('remarkMsgLang', e.target.value); };
+      <button class="btn b-orange" id="rmCopy">📋 Copy</button>
+    </div>
+    <div class="sec">پچھلے ریمارکس / Previous remarks</div>
+    <div id="rmHist" class="tw"></div>`);
+
+  const cls = $('rmCls'), sec = $('rmSec'), stu = $('rmStu');
+  let rmList = [], firstLoad = true;
+  if (preS) { cls.value = String(preS.class_id); sec.value = sectionName(preS.section) || 'all'; }
+  const current = () => rmList.find(s => String(s.id) === stu.value) || null;
+  const getType = () => (document.querySelector('input[name="rmType"]:checked') || {}).value || '';
+  const updInfo = () => {
+    const s = current();
+    $('rmInfo').textContent = s ? `${s.name} · ${s.admission_no} · ${classNameOf(s.class_id)}${sectionName(s.section) ? ' · ' + sectionName(s.section) : ''} · موبائل: ${s.mobile}` : '';
+  };
+  const loadHist = async () => {
+    const s = current();
+    if (!s) { $('rmHist').innerHTML = ''; return; }
+    const { data } = await sb.from('student_remarks').select('*').eq('student_id', s.id).order('remark_date', { ascending: false }).limit(50);
+    $('rmHist').innerHTML = (data || []).length ? `<table><tr><th>Date</th><th>Type</th><th>Subject</th><th>Detail</th></tr>${data.map(r => `<tr><td>${prettyDate(r.remark_date)}</td><td>${esc(remarkLabel(r.category))}</td><td>${esc(r.subject || '—')}</td><td>${esc(r.detail || '—')}</td></tr>`).join('')}</table>` : '<p class="hint">کوئی ریمارک نہیں</p>';
+  };
+  const buildMsg = () => {
+    const s = current(), type = getType();
+    if (!s) { toast('طالب علم منتخب کریں', true); return null; }
+    if (!type) { toast('ریمارک کی قسم منتخب کریں', true); return null; }
+    const detail = $('rmDetail').value.trim();
+    if (type === 'other' && !detail) { toast('تفصیل لکھیں', true); return null; }
+    return remarkBuild(type, s.name, $('rmSubj').value, detail);
+  };
+  const loadStudents = async () => {
+    const { data, error } = await sb.from('students').select('*')
+      .eq('class_id', Number(cls.value)).eq('status', 'active').eq('is_active', true);
+    if (error) return toast(error.message, true);
+    rmList = (data || []).filter(s => sec.value === 'all' || sectionName(s.section) === sec.value).sort(byAdm);
+    stu.innerHTML = rmList.length
+      ? rmList.map(s => `<option value="${s.id}">${esc(s.admission_no)} — ${esc(s.name)}</option>`).join('')
+      : '<option value="">— کوئی طالب علم نہیں —</option>';
+    if (firstLoad && preS) stu.value = String(preS.id);
+    firstLoad = false;
+    updInfo();
+    loadHist();
+  };
+
+  cls.onchange = loadStudents;
+  sec.onchange = loadStudents;
+  stu.onchange = () => { updInfo(); loadHist(); };
+  document.querySelectorAll('input[name="rmType"]').forEach(r => r.onchange = () => { const m = buildMsg(); if (m) $('rmPreview').value = m; });
+  $('rmSubj').onchange = () => { const m = buildMsg(); if (m) $('rmPreview').value = m; };
+  $('rmMake').onclick = () => { const m = buildMsg(); if (m) $('rmPreview').value = m; };
+
   $('rmSave').onclick = async () => {
-    const picks = [...document.querySelectorAll('.rmChk:checked')].map(x => x.value);
-    if (!picks.length) return toast('Select at least one remark', true);
-    const rows = picks.map(c => ({
-      student_id: s.id, remark_date: $('rmDate').value || state.date, category: c,
-      subject: $('rmSubj').value.trim() || null, detail: $('rmDetail').value.trim() || null, created_by: state.user.id
-    }));
-    const { error: e } = await sb.from('student_remarks').insert(rows);
-    if (e) return toast(e.message, true);
+    const s = current(), type = getType();
+    if (!s) return toast('طالب علم منتخب کریں', true);
+    if (!type) return toast('ریمارک کی قسم منتخب کریں', true);
+    const detail = $('rmDetail').value.trim();
+    if (type === 'other' && !detail) return toast('تفصیل لکھیں', true);
+    const { error } = await sb.from('student_remarks').insert({
+      student_id: s.id, remark_date: $('rmDate').value || state.date, category: type,
+      subject: type === 'other' ? null : $('rmSubj').value, detail: detail || null, created_by: state.user.id
+    });
+    if (error) return toast(error.message, true);
     toast('✅ Remark saved');
     await loadRemarkCounts();
-    openRemarks(s);
+    loadHist();
     render();
   };
-  const msg = () => remarkParentMessage(s, [...document.querySelectorAll('.rmChk:checked')].map(x => x.value));
-  $('rmWa').onclick = () => sendRaw(s, 'wa', msg());
-  $('rmSms').onclick = () => sendRaw(s, 'sms', msg());
-}
-function remarkParentMessage(s, picks) {
-  const cname = classNameOf(s.class_id);
-  if (!picks.length) picks = ['other'];
-  if (state.remarkMsgLang === 'ur') {
-    const lines = picks.map(k => `• *${s.name}* ${remarkOf(k).msgUr}۔`).join('\n');
-    return `محترم والدین گزارش ہے کہ:\n${lines}\nبرائے مہربانی ان کی اصلاح کے لیے گھر میں توجہ دیں اور انہیں اس کا عادی بنائیں۔\nکلاس: ${cname} | ایڈمیشن: ${s.admission_no}\n*جزاک اللہ*\n*الصفہ ہائی سکول*`;
-  }
-  const lines = picks.map(k => `• *${s.name}* ${remarkOf(k).msgEn}.`).join('\n');
-  return `Respected parents,\n${lines}\nKindly help them improve by guiding and encouraging them at home.\nClass: ${cname} | Admission: ${s.admission_no}\n*Jazak Allah*\n*Al Suffah High School*`;
+  const msgText = () => $('rmPreview').value.trim() || buildMsg() || '';
+  $('rmWa').onclick = () => { const s = current(); const m = msgText(); if (s && m) sendRaw(s, 'wa', m); };
+  $('rmSms').onclick = () => { const s = current(); const m = msgText(); if (s && m) sendRaw(s, 'sms', m); };
+  $('rmCopy').onclick = () => { const m = msgText(); if (m) copyText(m); };
+
+  await loadStudents();
 }
 
 /* ---------- ہوم ورک ---------- */
@@ -1717,7 +1780,6 @@ function ocrTable(data) {
 }
 const isPdfFile = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 const isImgFile = f => (f.type || '').startsWith('image/') || /\.(png|jpe?g|webp|bmp)$/i.test(f.name);
-const isCsvFile = f => /\.csv$/i.test(f.name) || f.type === 'text/csv';
 // تصویر یا PDF کے تمام صفحات OCR کر کے ایک جدول
 async function ocrFile(f, onProg) {
   if (typeof Tesseract === 'undefined') throw new Error('OCR library not loaded. Check internet.');

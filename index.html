@@ -11,17 +11,17 @@
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <style>
-:root{--blue:#0d6efd;--green:#198754;--teal:#0dcaf0;--purple:#6f42c1;--red:#dc3545;--pink:#d63384;--bg:#f0f4ff;--text:#111827;--muted:#374151}
+:root{--green:#198754;--red:#dc3545;--bg:#f0f4ff;--text:#111827;--muted:#374151}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;padding:12px;color:var(--text)}
-.ur{font-family:'Noto Nastaliq Urdu',serif;line-height:1.9}
 .school{font-size:20px;font-weight:900;letter-spacing:1px;text-align:center;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.35);margin-bottom:6px}
 .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 header{background:linear-gradient(90deg,#4c1d95,#1d4ed8,#0891b2);border-radius:12px;padding:14px;margin-bottom:12px}
 .user{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:13px;color:#fff}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:bold;color:#111}
 input,select,textarea{padding:9px;border:2px solid #9ca3af;border-radius:8px;font-size:15px;background:#fff;color:#111;max-width:100%}
+input[type=color]{padding:2px;height:38px;width:50px}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .btn{border:none;color:#fff;background:#6c757d;padding:9px 13px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:bold;box-shadow:0 4px 0 rgba(0,0,0,.25);text-decoration:none;display:inline-block}
@@ -32,7 +32,6 @@ input,select,textarea{padding:9px;border:2px solid #9ca3af;border-radius:8px;fon
 .b-green{background:linear-gradient(135deg,#22c55e,#15803d)}
 .b-wa{background:linear-gradient(135deg,#25d366,#128c7e)}
 .b-sms{background:linear-gradient(135deg,#06b6d4,#0e7490)}
-.b-call{background:linear-gradient(135deg,#6366f1,#4338ca)}
 .b-purple{background:linear-gradient(135deg,#a855f7,#6d28d9)}
 .b-pink{background:linear-gradient(135deg,#ec4899,#be185d)}
 .b-orange{background:linear-gradient(135deg,#f97316,#c2410c)}
@@ -40,7 +39,6 @@ input,select,textarea{padding:9px;border:2px solid #9ca3af;border-radius:8px;fon
 .b-dark{background:linear-gradient(135deg,#475569,#1e293b)}
 .b-teal{background:linear-gradient(135deg,#14b8a6,#0f766e)}
 .b-indigo{background:linear-gradient(135deg,#818cf8,#4338ca)}
-.b-gold{background:linear-gradient(135deg,#f59e0b,#b45309)}
 .b-yellow{background:linear-gradient(135deg,#facc15,#ca8a04);color:#000}
 .b-fee{background:linear-gradient(135deg,#f59e0b,#b45309)}
 .b-exit{background:linear-gradient(135deg,#be123c,#7f1d1d)}
@@ -94,13 +92,12 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
 .chk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .chk label{flex-direction:row;align-items:center;font-weight:normal;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px}
 .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.pill{display:inline-block;padding:4px 10px;border-radius:12px;background:#ede9fe;color:#5b21b6;font-weight:bold;font-size:12px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:11px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.3s;z-index:60;font-weight:bold;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 #toast.err{background:var(--red)}
 .ocrBox{width:100%;min-height:90px;font-family:monospace;font-size:13px;direction:ltr;text-align:left}
 @media print{
-  .hint,.toolbar,.actions,header,#toast,.kpis,.alert,.dash{display:none!important}
+  .hint,.toolbar,.actions,header,#toast,.kpis,.alert,.dash,.fmt{display:none!important}
   body{background:#fff}
   body.print-modal #app{display:none!important}
   body.print-modal #modal{position:static;background:none}
@@ -120,6 +117,7 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
 #tbody .btn.fee{background:linear-gradient(135deg,#10b981,#065f46)}
 #tbody .btn.remark{background:linear-gradient(135deg,#0ea5e9,#0c4a6e)}
 </style>
+<style id="fmtStyle"></style>
 </head>
 <body>
 
@@ -161,6 +159,23 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
     <button class="btn b-scan" id="barcodeBtn">▦ Barcode attendance</button>
     <button class="btn b-hw" id="hwBtn">📚 ہوم ورک / Homework</button>
     <button class="btn b-import" id="importBtn">📥 Import CSV / Photo / PDF</button>
+  </section>
+
+  <section class="card fmt">
+    <div class="row2">
+      <b>🔠 فارمیٹ / Format:</b>
+      <select id="fmtT">
+        <option value="tbl">ڈیٹا (جدول) / Table data</option>
+        <option value="head">ہیڈنگز / Headings</option>
+        <option value="all">تمام متن / All text</option>
+      </select>
+      <button class="btn b-blue" id="fmtUp">A+ بڑا</button>
+      <button class="btn b-blue" id="fmtDown">A− چھوٹا</button>
+      <button class="btn b-dark" id="fmtBold">B بولڈ</button>
+      <input type="color" id="fmtC" title="رنگ / Color">
+      <button class="btn b-red" id="fmtNoColor">رنگ ختم</button>
+      <button class="btn b-teal" id="fmtReset">↺ ریسیٹ</button>
+    </div>
   </section>
 
   <section class="card summary" id="summary"></section>
@@ -226,6 +241,7 @@ const FACE_THRESHOLD = 0.5;
 const ALERT_DAYS = [3, 5, 7];
 const DASH_MIN_DAYS = 2;
 const COOLDOWN_MS = 10000;
+const NEXT = { P: 'A', A: 'L', L: 'T', T: 'P' };
 const EXIT_REASONS = ['Transfer to another school', 'Parents request', 'Continuous absence', 'Misconduct', 'Fee default', 'Other'];
 const DEFAULT_ADDRESS = 'Daraban Kalan, District D.I. Khan';
 
@@ -266,7 +282,6 @@ const smsNum = s => isValidMobile(s.sim_number || '') ? s.sim_number : s.mobile;
 const sectionName = sec => (sec === 'Green' || sec === 'Yellow') ? sec : '';
 
 const TX = {
-  logout: ['Logout', 'لاگ آؤٹ'],
   allClasses: ['All classes', 'تمام کلاسیں'],
   noStudents: ['No students here. Click "Add student".', 'یہاں کوئی طالب علم نہیں۔'],
   statusP: ['Present', 'حاضر'], statusA: ['Absent', 'غیر حاضر'], statusL: ['Leave', 'چھٹی'], statusT: ['Late', 'لیٹ'],
@@ -300,7 +315,19 @@ const state = {
   alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueDone: new Set(), lastWa: 0, cooldown: null,
   remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null, hwText: '', hwChannel: 'wa'
 };
-let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '', barStop = null;
+let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '', barStop = null, recList = [];
+
+/* ---------- فارمیٹ (فانٹ، بولڈ، رنگ) ---------- */
+const FMT_DEF = { tbl: { size: 13, bold: false, color: '' }, head: { size: 14, bold: false, color: '' }, all: { size: 15, bold: false, color: '' } };
+let FMT = JSON.parse(JSON.stringify(FMT_DEF));
+(() => { const s = JSON.parse(store.get('fmt') || '{}'); Object.keys(FMT).forEach(k => Object.assign(FMT[k], s[k] || {})); })();
+function fmtSave() { store.set('fmt', JSON.stringify(FMT)); applyFmt(); }
+function applyFmt() {
+  const rule = (sel, v) => `${sel}{font-size:${v.size}px;font-weight:${v.bold ? 900 : 400};${v.color ? 'color:' + v.color + ' !important;' : ''}}`;
+  $('fmtStyle').textContent = rule('td', FMT.tbl) + rule('th,h3,h4,.sec,.school', FMT.head) + rule('body,p,label,li,.chip,.kpi span', FMT.all);
+  $('fmtC').value = FMT[$('fmtT').value].color || '#000000';
+}
+function fmtAdj(d) { const k = $('fmtT').value; FMT[k].size = Math.min(40, Math.max(9, FMT[k].size + d)); fmtSave(); }
 
 function openModal(title, html) {
   $('modalTitle').textContent = title;
@@ -396,7 +423,6 @@ function copyText(text) {
     ta.remove();
   }
 }
-
 async function logMessage(s, channel) {
   const { error } = await sb.from('message_logs').insert({ student_id: s.id, date: state.date, channel, sent_by: state.user.id });
   if (error) toast('Message log could not be saved', true);
@@ -414,7 +440,6 @@ async function sendRaw(s, channel, text) {
   }
 }
 const sendMessage = (s, ch) => sendRaw(s, ch, messageText(s.name, state.att.get(s.id) || 'P', state.date));
-
 function callStudent(s, mode) {
   if (mode === 'wa') {
     if (!isValidMobile(s.mobile)) return toast(t('noNumber'), true);
@@ -450,19 +475,25 @@ function handleSession(session) {
   if (!state.inited) { state.inited = true; init(); }
 }
 
-/* ---------- زبان: انگلش ڈیفالٹ، اردو پر RTL ---------- */
+/* ---------- زبان ---------- */
 function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
   document.body.style.direction = lang === 'ur' ? 'rtl' : 'ltr';
   $('langPick').value = lang;
   $('msgLangPick').value = state.msgLang;
-  $('logoutBtn').textContent = t('logout');
   fillClassPick();
   renderAll();
 }
 $('langPick').onchange = e => { lang = e.target.value; store.set('lang', lang); applyLang(); };
 $('msgLangPick').onchange = e => { state.msgLang = e.target.value; store.set('msgLang', state.msgLang); };
+$('fmtT').onchange = applyFmt;
+$('fmtUp').onclick = () => fmtAdj(2);
+$('fmtDown').onclick = () => fmtAdj(-2);
+$('fmtBold').onclick = () => { const k = $('fmtT').value; FMT[k].bold = !FMT[k].bold; fmtSave(); };
+$('fmtC').oninput = e => { FMT[$('fmtT').value].color = e.target.value; fmtSave(); };
+$('fmtNoColor').onclick = () => { FMT[$('fmtT').value].color = ''; fmtSave(); };
+$('fmtReset').onclick = () => { FMT = JSON.parse(JSON.stringify(FMT_DEF)); fmtSave(); };
 
 /* ---------- شروع اور لوڈ ---------- */
 async function init() {
@@ -537,47 +568,42 @@ async function loadDay() {
 }
 
 /* ---------- الرٹ اور ڈیش بورڈ ---------- */
-async function loadAlerts() {
-  state.alerts = [];
+async function loadRecentAtt() {
   const ids = state.students.map(s => s.id);
-  if (!ids.length) return;
+  if (!ids.length) return null;
   const { data, error } = await sb.from('attendance').select('student_id,date,status')
     .in('student_id', ids).gte('date', addDays(state.date, -14)).lte('date', state.date)
     .order('date', { ascending: false });
-  if (error) return;
+  if (error) return null;
   const by = new Map();
   (data || []).forEach(r => { if (!by.has(r.student_id)) by.set(r.student_id, []); by.get(r.student_id).push(r); });
+  return by;
+}
+async function loadAlerts() {
+  state.alerts = [];
+  const by = await loadRecentAtt();
+  if (!by) return;
   by.forEach((rows, sid) => {
     let run = 0;
     for (const r of rows) { if (r.status === 'A' || r.status === 'L') run++; else break; }
     const hit = ALERT_DAYS.filter(d => run >= d).pop();
-    if (hit) {
-      const s = state.students.find(x => x.id === sid);
-      if (s) state.alerts.push({ s, days: run });
-    }
+    const s = state.students.find(x => x.id === sid);
+    if (hit && s) state.alerts.push({ s, days: run });
   });
   state.alerts.sort((a, b) => b.days - a.days);
 }
 async function loadDashboard() {
   state.dash = [];
-  const ids = state.students.map(s => s.id);
-  if (!ids.length) return;
-  const { data, error } = await sb.from('attendance').select('student_id,date,status')
-    .in('student_id', ids).gte('date', addDays(state.date, -14)).lte('date', state.date)
-    .order('date', { ascending: false });
-  if (error) return;
-  const by = new Map();
-  (data || []).forEach(r => { if (!by.has(r.student_id)) by.set(r.student_id, []); by.get(r.student_id).push(r); });
+  const by = await loadRecentAtt();
+  if (!by) return;
   by.forEach((rows, sid) => {
     let run = 0, kinds = { A: 0, L: 0, T: 0 };
     for (const r of rows) {
       if (['A', 'L', 'T'].includes(r.status)) { run++; kinds[r.status]++; }
       else break;
     }
-    if (run >= DASH_MIN_DAYS) {
-      const s = state.students.find(x => x.id === sid);
-      if (s) state.dash.push({ s, days: run, kinds, last: rows[0] && rows[0].date });
-    }
+    const s = state.students.find(x => x.id === sid);
+    if (run >= DASH_MIN_DAYS && s) state.dash.push({ s, days: run, kinds });
   });
   state.dash.sort((a, b) => b.days - a.days);
 }
@@ -678,6 +704,29 @@ function render() {
 function renderAll() { render(); }
 $('search').addEventListener('input', render);
 
+/* ---------- جدول کے بٹن (مرکزی ہینڈلر) ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const s = state.students.find(x => x.id === Number(b.dataset.id));
+  if (!s) return;
+  switch (b.dataset.act) {
+    case 'status': setStatus(s.id, NEXT[state.att.get(s.id) || 'P']); break;
+    case 'call': openCallChoice(s); break;
+    case 'wa': sendMessage(s, 'wa'); break;
+    case 'sms': sendMessage(s, 'sms'); break;
+    case 'copy': copyText(messageText(s.name, state.att.get(s.id) || 'P', state.date)); break;
+    case 'file': pendingFile = s; $('fileInput').click(); break;
+    case 'face': openFaceRegister(s); break;
+    case 'profile': openProfile(s); break;
+    case 'form': printAdmission(s, 'A4'); break;
+    case 'remark': openRemarks(s); break;
+    case 'edit': openStudentForm(s); break;
+    case 'del': deleteStudent(s); break;
+    case 'exit': openExitForm(s); break;
+  }
+});
+
 /* ---------- حاضری ---------- */
 async function saveAtt(items) {
   return sb.from('attendance').upsert(
@@ -755,7 +804,7 @@ async function openBarcodeScan() {
 }
 $('barcodeBtn').onclick = openBarcodeScan;
 
-/* ---------- ریمارکس ---------- */
+/* ---------- ریمارکس (ہوم ورک، کاپی، وردی وغیرہ) ---------- */
 async function openRemarks(s) {
   const { data: list, error } = await sb.from('student_remarks').select('*')
     .eq('student_id', s.id).order('remark_date', { ascending: false }).limit(100);
@@ -796,18 +845,14 @@ async function openRemarks(s) {
     openRemarks(s);
     render();
   };
-  const msg = () => remarkParentMessage(s, picksFromModal());
+  const msg = () => remarkParentMessage(s, [...document.querySelectorAll('.rmChk:checked')].map(x => x.value));
   $('rmWa').onclick = () => sendRaw(s, 'wa', msg());
   $('rmSms').onclick = () => sendRaw(s, 'sms', msg());
 }
-function picksFromModal() {
-  return [...document.querySelectorAll('.rmChk:checked')].map(x => x.value);
-}
 function remarkParentMessage(s, picks) {
   const cname = classNameOf(s.class_id);
-  const isUr = state.remarkMsgLang === 'ur';
   if (!picks.length) picks = ['other'];
-  if (isUr) {
+  if (state.remarkMsgLang === 'ur') {
     const lines = picks.map(k => `• *${s.name}* ${remarkOf(k).msgUr}۔`).join('\n');
     return `محترم والدین گزارش ہے کہ:\n${lines}\nبرائے مہربانی ان کی اصلاح کے لیے گھر میں توجہ دیں اور انہیں اس کا عادی بنائیں۔\nکلاس: ${cname} | ایڈمیشن: ${s.admission_no}\n*جزاک اللہ*\n*الصفہ ہائی سکول*`;
   }
@@ -1005,7 +1050,8 @@ async function openRecords() {
     else if (st === 'active') query = query.eq('status', 'active');
     const { data, error } = await query;
     if (error) return toast(error.message, true);
-    const list = (data || []).filter(s => !q ||
+    recList = data || [];
+    const list = recList.filter(s => !q ||
       String(s.admission_no).toLowerCase().includes(q) ||
       s.name.toLowerCase().includes(q) ||
       (s.father_name || '').toLowerCase().includes(q) ||
@@ -1044,7 +1090,7 @@ document.addEventListener('click', async e => {
   }
   const p = e.target.closest('[data-profile]');
   if (p) {
-    const s = state.students.find(x => x.id === Number(p.dataset.profile));
+    const s = recList.find(x => x.id === Number(p.dataset.profile));
     if (s) openProfile(s);
   }
 });
@@ -1217,10 +1263,9 @@ function optList(list, sel, noneLabel) {
   return (noneLabel !== undefined ? `<option value="">${noneLabel}</option>` : '') +
     list.map(c => `<option value="${c.id}" ${String(c.id) === String(sel ?? '') ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
 }
-function openStudentForm(s = null, printOnly = false) {
+function openStudentForm(s = null) {
   const defClass = s ? s.class_id : (state.classId !== 'all' ? Number(state.classId) : (state.classes[0] || {}).id);
   const v = k => esc(s?.[k] ?? '');
-  const today = todayStr();
   const isNew = !s;
   const defFee = isNew ? classBase(Number(defClass)) : (s?.monthly_fee ?? '');
   state.photoData = s?.photo_url || null;
@@ -1245,12 +1290,12 @@ function openStudentForm(s = null, printOnly = false) {
           <option value="Male" ${(s ? s.gender === 'Male' : true) ? 'selected' : ''}>Male</option>
           <option value="Female" ${s?.gender === 'Female' ? 'selected' : ''}>Female</option>
         </select></label>
-        <label>Date of birth (DD / MM / YYYY)<input name="date_of_birth" type="date" value="${v('date_of_birth')}"></label>
-        <label>Admission date<input name="admission_date" type="date" value="${s?.admission_date || today}"></label>
+        <label>Date of birth<input name="date_of_birth" type="date" value="${v('date_of_birth')}"></label>
+        <label>Admission date<input name="admission_date" type="date" value="${s?.admission_date || todayStr()}"></label>
       </div>
       <div class="sec">Photo (passport size)</div>
       <div class="grid2">
-        <label>Choose photo from your device / file<input id="fPhoto" type="file" accept="image/*"></label>
+        <label>Choose photo<input id="fPhoto" type="file" accept="image/*"></label>
         <div><img id="photoPrev" src="${state.photoData || ''}" style="width:35mm;height:45mm;object-fit:cover;border:2px solid #333;${state.photoData ? '' : 'display:none'}"></div>
       </div>
       <div class="sec">Father / Guardian</div>
@@ -1264,16 +1309,15 @@ function openStudentForm(s = null, printOnly = false) {
       <div class="grid2">
         <label>Monthly fee (auto from class, editable)<input name="monthly_fee" id="fFee" type="number" min="0" value="${defFee}"></label>
         <label>Expected next class<select name="expected_class_id">${optList(state.classes, s?.expected_class_id, '— none —')}</select></label>
-        <label>Exam fee (optional)<input name="exam_fee" type="number" min="0" value="${s?.exam_fee ?? 0}"></label>
-        <label>Sports fee (optional)<input name="sports_fee" type="number" min="0" value="${s?.sports_fee ?? 0}"></label>
-        <label>Admission fee (optional)<input name="admission_fee" type="number" min="0" value="${s?.admission_fee ?? 0}"></label>
+        <label>Exam fee<input name="exam_fee" type="number" min="0" value="${s?.exam_fee ?? 0}"></label>
+        <label>Sports fee<input name="sports_fee" type="number" min="0" value="${s?.sports_fee ?? 0}"></label>
+        <label>Admission fee<input name="admission_fee" type="number" min="0" value="${s?.admission_fee ?? 0}"></label>
       </div>
       <div class="chk">
         <button class="btn b-dark" type="button" data-fpct="100">100%</button>
         <button class="btn b-dark" type="button" data-fpct="80">80%</button>
         <button class="btn b-dark" type="button" data-fpct="50">50%</button>
         <button class="btn b-dark" type="button" data-fpct="30">30%</button>
-        <span class="hint">% of class fee (you can still type a manual amount)</span>
       </div>
       <div class="sec">Other</div>
       <div class="grid2">
@@ -1283,15 +1327,12 @@ function openStudentForm(s = null, printOnly = false) {
       <div class="ma">
         <button class="btn b-indigo" type="button" id="prtA4">🖨 Print A4 (blank form)</button>
         <button class="btn b-indigo" type="button" id="prtLegal">🖨 Print Legal (blank form)</button>
-        ${printOnly ? '' : '<button class="btn b-green" type="submit">💾 Save</button>'}
+        <button class="btn b-green" type="submit">💾 Save</button>
       </div>
     </form>`);
-  $('fClass').onchange = () => {
-    if (isNew) $('fFee').value = classBase(Number($('fClass').value));
-  };
+  $('fClass').onchange = () => { if (isNew) $('fFee').value = classBase(Number($('fClass').value)); };
   document.querySelectorAll('[data-fpct]').forEach(b => b.onclick = () => {
-    const pct = Number(b.dataset.fpct);
-    $('fFee').value = Math.round(classBase(Number($('fClass').value)) * pct / 100);
+    $('fFee').value = Math.round(classBase(Number($('fClass').value)) * Number(b.dataset.fpct) / 100);
   });
   $('fPhoto').onchange = async e => {
     const f = e.target.files[0];
@@ -1430,32 +1471,81 @@ async function deleteStudent(s) {
 }
 $('addBtn').onclick = () => openStudentForm();
 
-/* ---------- امپورٹ: CSV، تصویر، PDF، یا متن (لچکدار، قابلِ ترمیم) ---------- */
-const IMPORT_MAP = {
-  'sno': ['sr#', 'sr', 's.no', 'sno', 's no', 'serial'],
-  'admission_no': ['adm. no.', 'adm. no', 'adm no.', 'adm no', 'admission no', 'admission no.', 'admission_no', 'adm', 'adm.'],
-  'name': ["student's name", 'student name', 'name of students', 'name of student', 'name'],
-  'father_name': ["father's name", 'father name', 'fathers name', 'father_name'],
-  'class': ['class', 'admitted class', 'admitted_class'],
-  'date_of_birth': ['date of birth', 'dob', 'date_of_birth'],
-  'age': ['age'],
-  'mobile': ['mobile no.', 'mobile no', 'mobile', 'whatsapp no', 'whatsapp no.', 'whatsapp number', 'whatsapp'],
-  'sim_number': ['sim no', 'sim no.', 'sim', 'sim number', 'sim_number'],
-  'address': ['address'],
-  'gender': ['gender'],
-  'section': ['section'],
-  'admission_date': ['date of admission', 'date of adm', 'admission date', 'admission_date', 'doa']
-};
-function normHeader(h) { return String(h || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+/* ================= امپورٹ: CSV، تصویر اور PDF — سب کے لیے ایک ہی طریقہ ================= */
+const HEAD_KEYS = [
+  ['sno', n => /^(sr|s no|sno|serial)( no)?$/.test(n)],
+  ['admission_date', n => /adm/.test(n) && /date/.test(n)],
+  ['admission_no', n => /^adm/.test(n) && !/class|date|admitted/.test(n)],
+  ['sim_number', n => /\bsim\b/.test(n)],
+  ['father_name', n => /father|fathers|guardian|parent/.test(n)],
+  ['mobile', n => /whatsapp|mobile|phone|cell|contact/.test(n)],
+  ['date_of_birth', n => /birth|dob/.test(n)],
+  ['age', n => /^age$/.test(n)],
+  ['name', n => /name|student/.test(n)],
+  ['class', n => /class/.test(n)],
+  ['section', n => /section|^sec$/.test(n)],
+  ['address', n => /addr/.test(n)],
+  ['gender', n => /gender|sex/.test(n)]
+];
+function headKey(h) {
+  const n = String(h || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!n) return null;
+  const hit = HEAD_KEYS.find(([, f]) => f(n));
+  return hit ? hit[0] : null;
+}
 function mapHeaders(headers) {
   const out = {};
   headers.forEach((h, idx) => {
-    const n = normHeader(h);
-    for (const [key, alts] of Object.entries(IMPORT_MAP)) {
-      if (alts.includes(n) && out[key] === undefined) { out[key] = idx; break; }
-    }
+    const k = headKey(h);
+    if (k && out[k] === undefined) out[k] = idx;
   });
   return out;
+}
+// ہیڈنگ میچ نہ ہو تو کالم کے ڈیٹا سے اندازہ
+const GUESS = {
+  admission_no: v => /^\d{2,6}$/.test(v),
+  name: v => /^[A-Za-z][A-Za-z .'-]{2,}$/.test(v),
+  father_name: v => /^[A-Za-z][A-Za-z .'-]{2,}$/.test(v),
+  class: v => /^(class\s*)?\d{1,2}\s*(st|nd|rd|th)?$/i.test(v) || /^class/i.test(v),
+  mobile: v => /^(\+?92|0)?3\d{9}$/.test(v.replace(/[\s\-]/g, '')),
+  sim_number: v => /^(\+?92|0)?3\d{9}$/.test(v.replace(/[\s\-]/g, '')),
+  date_of_birth: v => /\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{2,4}/.test(v) || /\d{1,2}\s*[A-Za-z]{3,}\.?\s*\d{2,4}/.test(v),
+  admission_date: v => /\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{2,4}/.test(v) || /\d{1,2}\s*[A-Za-z]{3,}\.?\s*\d{2,4}/.test(v),
+  gender: v => /^(m|f|male|female)$/i.test(v),
+  section: v => /^(green|yellow)$/i.test(v)
+};
+const GUESS_ORDER = ['admission_no', 'name', 'class', 'date_of_birth', 'mobile', 'father_name', 'admission_date', 'gender', 'section', 'sim_number'];
+function guessMissing(map, body) {
+  const used = new Set(Object.values(map));
+  const ncol = Math.max(0, ...body.map(r => r.length));
+  for (const key of GUESS_ORDER) {
+    if (map[key] !== undefined) continue;
+    let best = -1, bs = 0.5;
+    for (let c = 0; c < ncol; c++) {
+      if (used.has(c)) continue;
+      const vals = body.map(r => String(r[c] ?? '').trim()).filter(v => v !== '');
+      if (!vals.length) continue;
+      const frac = vals.filter(v => GUESS[key](v)).length / vals.length;
+      const avgLen = vals.reduce((a, v) => a + v.length, 0) / vals.length;
+      const sc = frac + avgLen / 1000;
+      if (frac >= 0.5 && sc > bs) { bs = sc; best = c; }
+    }
+    if (best >= 0) { map[key] = best; used.add(best); }
+  }
+}
+function normClassKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+// "6th" / "Class 6" / "6" → سافٹ ویئر کی کلاس (مثلاً Class 6)
+function matchClass(raw) {
+  const r = String(raw || '').trim();
+  if (!r) return null;
+  const exact = state.classes.find(c => normClassKey(c.name) === normClassKey(r));
+  if (exact) return exact;
+  const d = (r.match(/\d+/) || [])[0];
+  if (d) {
+    const hits = state.classes.filter(c => ((c.name.match(/\d+/) || [])[0]) === d);
+    if (hits.length === 1) return hits[0];
+  }
+  return null;
 }
 function parseCSV(text) {
   const rows = [];
@@ -1478,7 +1568,7 @@ function parseCSV(text) {
   if (cur.length || row.length) { row.push(cur); rows.push(row); }
   return rows.filter(r => r.some(x => String(x).trim() !== ''));
 }
-// تاریخ: جو بھی شکل ہو، کوشش کرتا ہے۔ نہ پڑھی جا سکے تو null (رکاوٹ نہیں)
+// تاریخ: جو بھی شکل ہو کوشش کرتا ہے؛ نہ پڑھی جا سکے تو خالی (رکاوٹ نہیں)
 function parseDate(v) {
   const s = String(v || '').trim();
   if (!s) return null;
@@ -1502,7 +1592,6 @@ function parseDate(v) {
 }
 function parseGender(v) {
   const s = String(v || '').trim().toLowerCase();
-  if (!s) return null;
   if (s.startsWith('f')) return 'Female';
   if (s.startsWith('m')) return 'Male';
   return null;
@@ -1511,90 +1600,47 @@ function normSec(v) {
   const s = String(v || '').trim();
   return /^green$/i.test(s) ? 'Green' : /^yellow$/i.test(s) ? 'Yellow' : '';
 }
-function normClassKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
-// "6th" / "Class 6" / "6" → سافٹ ویئر کی کلاس (مثلاً Class 6)
-function matchClass(raw) {
-  const r = String(raw || '').trim();
-  if (!r) return null;
-  const k = normClassKey(r);
-  const exact = state.classes.find(c => normClassKey(c.name) === k);
-  if (exact) return exact;
-  const d = (r.match(/\d+/) || [])[0];
-  if (d) {
-    const hits = state.classes.filter(c => ((c.name.match(/\d+/) || [])[0]) === d);
-    if (hits.length === 1) return hits[0];
+// کوئی بھی جدول (CSV، تصویر یا PDF سے) → قابلِ ترمیم قطاریں
+function rowsFromTable(table, fileName) {
+  table = (table || []).filter(r => r.some(c => String(c).trim() !== ''));
+  if (!table.length) return { err: `${fileName}: فائل خالی ہے / File empty` };
+  let body = table.slice(1), map = mapHeaders(table[0]);
+  if (['admission_no', 'name', 'class'].filter(k => map[k] !== undefined).length < 2) {
+    body = table; map = {}; // پہلی لائن ہیڈنگ نہیں، ڈیٹا ہے
   }
-  return null;
-}
-
-/* CSV متن → قطاریں (ہر قطار قابلِ ترمیم) */
-function rowsFromCSVText(text, fileName) {
-  const table = parseCSV(text);
-  if (table.length < 2) return { err: `${fileName}: فائل خالی ہے / File empty` };
-  const map = mapHeaders(table[0]);
-  const missing = ['admission_no', 'name', 'class'].filter(k => map[k] === undefined);
-  if (missing.length) return { err: `${fileName}: کالم نہیں ملے / Missing columns: ${missing.join(', ')}` };
+  guessMissing(map, body);
+  if (map.admission_no === undefined || map.name === undefined) {
+    return { err: `${fileName}: ایڈمیشن نمبر یا نام کا کالم نہیں ملا / Adm or Name column not found` };
+  }
   const out = [];
-  for (let i = 1; i < table.length; i++) {
-    const r = table[i];
+  body.forEach((r, i) => {
     const get = k => (map[k] !== undefined ? String(r[map[k]] ?? '').trim() : '');
+    const adm = get('admission_no').replace(/\.0$/, '').replace(/\s+/g, '');
+    const name = get('name');
+    if (!adm && !name) return;
     const clsRaw = get('class');
     const cls = matchClass(clsRaw);
     out.push({
-      file: fileName, line: i + 1,
-      adm: get('admission_no'), name: get('name'),
+      file: fileName, line: body === table ? i + 1 : i + 2,
+      adm, name,
       clsId: cls ? String(cls.id) : '', clsRaw,
       sec: normSec(get('section')),
       father: get('father_name'), mobile: get('mobile'), sim: get('sim_number'),
       dob: get('date_of_birth'), adate: get('admission_date'),
       gender: get('gender'), address: get('address')
     });
-  }
+  });
   return { rows: out };
 }
 
-/* قطار کی جانچ: صرف ایڈمیشن نمبر، نام اور کلاس لازمی؛ باقی خالی یا غلط ہوں تو خالی رہیں */
-function checkRow(r) {
-  const base = { file: r.file, line: r.line, admission_no: r.adm, name: r.name };
-  if (!r.adm) return { ...base, ok: false, reason: 'ایڈمیشن نمبر خالی / Adm empty' };
-  if (!r.name) return { ...base, ok: false, reason: 'نام خالی / Name empty' };
-  if (!r.clsId) return { ...base, ok: false, reason: `کلاس منتخب کریں / Select class (فائل میں: "${r.clsRaw || ''}")` };
-  return {
-    ...base, ok: true,
-    row: {
-      admission_no: r.adm,
-      name: r.name,
-      class_id: Number(r.clsId),
-      mobile: r.mobile ? normalizePK(r.mobile) : '',
-      sim_number: r.sim ? normalizePK(r.sim) : null,
-      father_name: r.father || null,
-      address: r.address || null,
-      gender: parseGender(r.gender),
-      section: normSec(r.sec) || null,
-      date_of_birth: parseDate(r.dob),
-      admission_date: parseDate(r.adate),
-      is_active: true,
-      status: 'active'
-    }
-  };
-}
-
-/* ---------- تصویر / PDF سے کالم کی پہچان ---------- */
-// آؤٹ پٹ CSV کی ہیڈنگ: تصویر کی ترتیب کے مطابق
-const PHOTO_OUT = {
-  sno: 'Sr#', admission_no: 'Adm. No.', name: "Student's Name", father_name: "Father's Name",
-  class: 'Class', date_of_birth: 'Date of Birth', age: 'Age', mobile: 'Mobile No.',
-  sim_number: 'Sim No', address: 'Address', gender: 'Gender', section: 'Section'
-};
-const PHOTO_FIXED = ['sno', 'admission_no', 'name', 'father_name', 'class', 'date_of_birth', 'age', 'mobile'];
-const PHOTO_EXTRA = ['sim_number', 'address', 'gender', 'section'];
-const PHOTO_HDR = /^(adm|admiss|admission|date|name|students|student|birth|dob|father|fathers|whatsap|whatsapp|phone|mobile|sim|address|religion|gender|class|admitted|section|remarks|remark|sno|serial|reg|number|of|no|sr|age)/;
+/* ---------- تصویر / PDF کا OCR → جدول ---------- */
 function photoWords(data) {
   const src = (data && data.words) ? data.words : [];
   return src.filter(w => w.text && w.text.trim() && w.bbox).map(w => {
     const t = w.text.trim();
     return {
       t, low: t.toLowerCase().replace(/[^a-z]/g, ''),
+      x0: w.bbox.x0, x1: w.bbox.x1,
       xc: (w.bbox.x0 + w.bbox.x1) / 2,
       yc: (w.bbox.y0 + w.bbox.y1) / 2,
       h: Math.max(8, w.bbox.y1 - w.bbox.y0)
@@ -1614,107 +1660,113 @@ function photoLines(ws) {
   lines.forEach(L => L.words.sort((a, b) => a.xc - b.xc));
   return lines;
 }
+// ہیڈنگ کی لائن: وہ لائن جس میں کالم کے ناموں جیسے کئی الفاظ ہوں
+const OCR_HDR = /^(adm|admiss|admission|date|name|students|student|birth|dob|father|fathers|whatsap|whatsapp|phone|mobile|sim|address|gender|class|admitted|section|sno|serial|no|sr|age)/;
 function photoHeaderLine(lines) {
   let best = null, bestScore = 0;
   lines.forEach(L => {
-    const sc = L.words.filter(w => PHOTO_HDR.test(w.low)).length;
+    const sc = L.words.filter(w => OCR_HDR.test(w.low)).length;
     if (sc > bestScore) { bestScore = sc; best = L; }
   });
   return bestScore >= 3 ? best : null;
 }
-function photoColumns(band) {
-  const W = band.words, used = new Set();
-  const take = pred => { const w = W.find(x => !used.has(x) && pred(x)); if (w) used.add(w); return w || null; };
-  const anchors = [];
-  const rules = [
-    ['sno', x => x.low === 'sr' || x.low === 's' || x.low === 'serial'],
-    ['admission_no', x => x.low.startsWith('adm') && !x.low.startsWith('admit')],
-    ['name', x => x.low === 'students' || x.low === 'student' || x.low === 'name'],
-    ['father_name', x => x.low.startsWith('father')],
-    ['class', x => x.low === 'class' || x.low.startsWith('admitted')],
-    ['date_of_birth', x => x.low === 'birth' || x.low === 'dob'],
-    ['age', x => x.low === 'age'],
-    ['mobile', x => /^(whatsap|whatsapp|phone|mobile)/.test(x.low)],
-    ['sim_number', x => x.low.startsWith('sim')],
-    ['address', x => x.low.startsWith('addr')],
-    ['gender', x => x.low.startsWith('gend')],
-    ['section', x => x.low.startsWith('sect')]
-  ];
-  rules.forEach(([key, pred]) => {
-    const w = take(pred);
-    if (w) anchors.push({ key, xc: w.xc });
+// الفاظ کو قریب کی جگہ کے مطابق خانوں میں جوڑتا ہے (خالی جگہ بڑی ہو تو نیا خانہ)
+function clusterCells(words) {
+  const ws = [...words].sort((a, b) => a.x0 - b.x0);
+  if (!ws.length) return [];
+  const avgH = ws.reduce((s, w) => s + w.h, 0) / ws.length;
+  const thr = avgH * 1.2;
+  const cells = [];
+  let cur = null;
+  for (const w of ws) {
+    if (cur && w.x0 - cur.x1 < thr) { cur.words.push(w); cur.x1 = Math.max(cur.x1, w.x1); }
+    else { cur = { words: [w], x0: w.x0, x1: w.x1 }; cells.push(cur); }
+  }
+  return cells.map(c => {
+    const sorted = [...c.words].sort((a, b) => (Math.abs(a.yc - b.yc) > a.h * 0.5 ? a.yc - b.yc : a.xc - b.xc));
+    return { x0: c.x0, x1: c.x1, xc: (c.x0 + c.x1) / 2, text: sorted.map(w => w.t).join(' ') };
   });
-  W.forEach(w => { if (!used.has(w)) anchors.push({ key: null, xc: w.xc }); });
-  anchors.sort((a, b) => a.xc - b.xc);
-  const cols = [];
-  anchors.forEach((a, i) => {
-    if (!a.key) return;
-    const left = i > 0 ? (anchors[i - 1].xc + a.xc) / 2 : -Infinity;
-    const right = i < anchors.length - 1 ? (a.xc + anchors[i + 1].xc) / 2 : Infinity;
-    cols.push({ key: a.key, x0: left, x1: right });
-  });
-  return cols;
 }
-// ایک صفحے کا متن پڑھ کر قطاریں نکالتا ہے۔ ہیڈنگ نہ ملے تو پچھلے صفحے کے کالم استعمال
-function photoParse(data, fallbackCols) {
+function nearestIdx(centers, x) {
+  let best = 0, bd = Infinity;
+  centers.forEach((c, i) => { const d = Math.abs(c - x); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+// ایک صفحے کی OCR معلومات سے جدول: ہیڈنگ ملے تو اسی کے کالم، ورنہ خانوں کی بنیاد پر
+function ocrTable(data) {
   const ws = photoWords(data);
-  if (!ws.length) return { recs: [], cols: fallbackCols };
+  if (!ws.length) return [];
   const lines = photoLines(ws);
   const hl = photoHeaderLine(lines);
-  let cols = fallbackCols, body = lines;
-  if (hl) {
-    const i = lines.indexOf(hl);
-    const band = [hl];
-    const nx = lines[i + 1];
-    if (nx && !nx.words.some(w => /\d/.test(w.t)) && nx.yc - hl.yc < hl.h * 2.5) band.push(nx);
-    cols = photoColumns({ words: band.flatMap(L => L.words) });
-    const bot = band[band.length - 1];
-    body = lines.filter(L => L.yc > bot.yc + bot.h * 0.5);
+  if (!hl) return lines.map(L => clusterCells(L.words).map(c => c.text));
+  const i = lines.indexOf(hl);
+  const band = [hl];
+  const nx = lines[i + 1];
+  if (nx && !nx.words.some(w => /\d/.test(w.t)) && nx.yc - hl.yc < hl.h * 2.5) band.push(nx);
+  const bot = band[band.length - 1];
+  const hdrCells = clusterCells(band.flatMap(L => L.words));
+  const centers = hdrCells.map(c => c.xc);
+  const table = [hdrCells.map(c => c.text)];
+  for (const L of lines.filter(L => L.yc > bot.yc + bot.h * 0.5)) {
+    if (/total|principal|signature/i.test(L.words.map(w => w.t).join(' '))) break;
+    const cells = centers.map(() => []);
+    L.words.forEach(w => cells[nearestIdx(centers, w.xc)].push(w.t));
+    table.push(cells.map(a => a.join(' ')));
   }
-  if (!cols) return { recs: [], cols: null };
-  const recs = [];
-  for (const L of body) {
-    const txt = L.words.map(w => w.t).join(' ');
-    if (/total|principal|signature/i.test(txt)) break;
-    const row = {};
-    L.words.forEach(w => {
-      const c = cols.find(c => w.xc >= c.x0 && w.xc < c.x1);
-      if (c) row[c.key] = ((row[c.key] || '') + ' ' + w.t).trim();
-    });
-    if (row.admission_no) recs.push(row);
-    else if (hl && row.name && recs.length) recs[recs.length - 1].name = ((recs[recs.length - 1].name || '') + ' ' + row.name).trim();
+  return table;
+}
+const isPdfFile = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+const isImgFile = f => (f.type || '').startsWith('image/') || /\.(png|jpe?g|webp|bmp)$/i.test(f.name);
+const isCsvFile = f => /\.csv$/i.test(f.name) || f.type === 'text/csv';
+// تصویر یا PDF کے تمام صفحات OCR کر کے ایک جدول
+async function ocrFile(f, onProg) {
+  if (typeof Tesseract === 'undefined') throw new Error('OCR library not loaded. Check internet.');
+  let pages = [];
+  if (isPdfFile(f)) {
+    if (typeof pdfjsLib === 'undefined') throw new Error('PDF library not loaded. Check internet.');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER;
+    const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+    for (let i = 1; i <= pdf.numPages; i++) {
+      onProg(`PDF صفحہ ${i} / ${pdf.numPages} تیار`);
+      const page = await pdf.getPage(i);
+      const vp = page.getViewport({ scale: 2.5 });
+      const cv = document.createElement('canvas');
+      cv.width = vp.width; cv.height = vp.height;
+      await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      pages.push(cv);
+    }
+  } else pages.push(f);
+  const hdrHits = row => row.filter(c => headKey(c)).length;
+  let table = [];
+  for (let i = 0; i < pages.length; i++) {
+    onProg(`صفحہ ${i + 1} / ${pages.length} کا متن`);
+    const { data } = await Tesseract.recognize(pages[i], 'eng');
+    let rows = ocrTable(data);
+    // دوسرے صفحے کی دہرائی ہوئی ہیڈنگ ہٹا دیں
+    if (i > 0 && rows.length && hdrHits(rows[0]) >= 3) rows = rows.slice(1);
+    table = table.concat(rows);
   }
-  return { recs, cols };
-}
-function csvCell(s) {
-  s = String(s ?? '');
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-function photoRecsToCSV(recs, cols) {
-  const extras = PHOTO_EXTRA.filter(k => cols.some(c => c.key === k));
-  const heads = [...PHOTO_FIXED, ...extras];
-  const header = heads.map(k => PHOTO_OUT[k]).join(',');
-  const lines = recs.map(r => heads.map(k => csvCell(r[k] || '')).join(','));
-  return [header, ...lines].join('\n');
+  return table;
 }
 
 /* ---------- امپورٹ UI ---------- */
 let IMP = { rows: [], issues: [], plan: null, imported: 0 };
 const impMode = () => (document.querySelector('input[name="impMode"]:checked') || {}).value || 'all';
-const impSrc = () => (document.querySelector('input[name="impSrc"]:checked') || {}).value || 'csv';
 
-// ترمیم شدہ خانے واپس IMP.rows میں لینا
 function impSync() {
   document.querySelectorAll('#impPreview [data-i][data-f]').forEach(el => {
     const r = IMP.rows[Number(el.dataset.i)];
     if (r) r[el.dataset.f] = el.value;
   });
 }
-// سیکشن کا بٹن: چنا ہوا سیکشن سب قطاروں پر (فائل کے مطابق کے علاوہ)
-function impApplySection() {
-  const v = ($('impSec') || {}).value || 'file';
-  if (v === 'file') return;
-  IMP.rows.forEach(r => { r.sec = v; });
+// اوپر کلاس اور سیکشن کے خانے: چنی ہوئی قیمت سب قطاروں پر
+function impApplyOverrides() {
+  const c = $('impCls') ? $('impCls').value : 'file';
+  const s = $('impSec') ? $('impSec').value : 'file';
+  IMP.rows.forEach(r => {
+    if (c !== 'file') r.clsId = c;
+    if (s !== 'file') r.sec = s;
+  });
 }
 function impRenderPreview() {
   const box = $('impPreview');
@@ -1751,85 +1803,63 @@ function impSetRows(rows, msgs) {
   IMP.rows = rows;
   IMP.issues = [];
   IMP.plan = null;
-  impApplySection();
+  impApplyOverrides();
   if ($('impGo')) $('impGo').disabled = true;
   $('impReport').innerHTML = msgs.map(m => `<p class="hint">${esc(m)}</p>`).join('');
   impRenderPreview();
 }
-function impToggleSrc() {
-  const s = impSrc();
-  $('impCsvWrap').hidden = s !== 'csv';
-  $('impPicWrap').hidden = s !== 'photo';
-}
+// چنی ہوئی ہر فائل (CSV، تصویر یا PDF) کو ایک ہی طریقے سے پڑھتا ہے
 async function impLoadFiles() {
   const files = [...$('impFiles').files];
-  if (!files.length) return toast('پہلے CSV فائل چنیں', true);
+  if (!files.length) return toast('پہلے فائل چنیں', true);
   const picked = impMode() === 'one' ? [files[0]] : files;
   const rows = [], msgs = [];
   for (const f of picked) {
-    const res = rowsFromCSVText(await f.text(), f.name);
-    if (res.err) msgs.push(res.err); else rows.push(...res.rows);
+    try {
+      let table;
+      if (isImgFile(f) || isPdfFile(f)) {
+        table = await ocrFile(f, m => { $('impReport').innerHTML = `<p class="hint">⏳ ${esc(f.name)} — ${esc(m)} ...</p>`; });
+      } else {
+        table = parseCSV(await f.text());
+      }
+      const res = rowsFromTable(table, f.name);
+      if (res.err) msgs.push(res.err); else rows.push(...res.rows);
+    } catch (err) {
+      msgs.push(`${f.name}: ${err.message}`);
+    }
   }
-  impSetRows(rows, msgs.length ? msgs : [`✅ ${rows.length} قطاریں لوڈ ہوئیں۔ نیچے دیکھ کر درست کریں۔`]);
+  impSetRows(rows, msgs.length ? msgs : [`✅ ${rows.length} قطاریں لوڈ ہوئیں۔ کالم خودکار پہچانے گئے۔ نیچے دیکھ کر درست کریں۔`]);
 }
 function impLoadText() {
   const txt = $('impText').value.trim();
   if (!txt) return toast('پہلے متن چسپاں کریں', true);
-  const res = rowsFromCSVText(txt, 'text');
+  const res = rowsFromTable(parseCSV(txt), 'text');
   if (res.err) return impSetRows([], [res.err]);
   impSetRows(res.rows, [`✅ ${res.rows.length} قطاریں لوڈ ہوئیں۔`]);
 }
-// تصویر یا PDF پڑھنا (PDF کے ہر صفحے کو تصویر بنا کر)
-async function impLoadPhoto() {
-  const f = $('impPhoto').files[0];
-  if (!f) return toast('پہلے تصویر یا PDF چنیں', true);
-  if (typeof Tesseract === 'undefined') return toast('OCR library not loaded. Check internet.', true);
-  const isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
-  try {
-    let pages = [];
-    if (isPdf) {
-      if (typeof pdfjsLib === 'undefined') return toast('PDF library not loaded. Check internet.', true);
-      pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER;
-      $('impReport').innerHTML = '<p class="hint">⏳ PDF کھولی جا رہی ہے...</p>';
-      const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const vp = page.getViewport({ scale: 2.5 });
-        const cv = document.createElement('canvas');
-        cv.width = vp.width; cv.height = vp.height;
-        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
-        pages.push(cv);
-      }
-    } else {
-      pages.push(f);
+function checkRow(r) {
+  const base = { file: r.file, line: r.line, admission_no: r.adm, name: r.name };
+  if (!r.adm) return { ...base, ok: false, reason: 'ایڈمیشن نمبر خالی / Adm empty' };
+  if (!r.name) return { ...base, ok: false, reason: 'نام خالی / Name empty' };
+  if (!r.clsId) return { ...base, ok: false, reason: `کلاس منتخب کریں / Select class (فائل میں: "${r.clsRaw || ''}")` };
+  return {
+    ...base, ok: true,
+    row: {
+      admission_no: r.adm,
+      name: r.name,
+      class_id: Number(r.clsId),
+      mobile: r.mobile ? normalizePK(r.mobile) : '',
+      sim_number: r.sim ? normalizePK(r.sim) : null,
+      father_name: r.father || null,
+      address: r.address || null,
+      gender: parseGender(r.gender),
+      section: normSec(r.sec) || null,
+      date_of_birth: parseDate(r.dob),
+      admission_date: parseDate(r.adate),
+      is_active: true,
+      status: 'active'
     }
-    let recs = [], cols = null, rawText = '';
-    for (let i = 0; i < pages.length; i++) {
-      $('impReport').innerHTML = `<p class="hint">⏳ ${pages.length > 1 ? `صفحہ ${i + 1} / ${pages.length} ` : ''}متن پڑھا جا رہا ہے...</p>`;
-      const { data } = await Tesseract.recognize(pages[i], 'eng');
-      rawText += (data.text || '') + '\n';
-      const r = photoParse(data, cols);
-      if (!cols && r.cols) cols = r.cols;
-      recs.push(...r.recs);
-    }
-    if (!recs.length || !cols) {
-      $('impText').value = rawText.trim();
-      $('impReport').innerHTML = '<p class="warn">کالم یا قطاریں خودکار نہیں ملیں۔ نیچے کا متن دیکھ کر CSV خود درست کریں، پھر متن سے لوڈ کریں۔</p>';
-      return;
-    }
-    if (!cols.some(c => c.key === 'admission_no') || !cols.some(c => c.key === 'name') || !cols.some(c => c.key === 'class')) {
-      $('impText').value = rawText.trim();
-      $('impReport').innerHTML = '<p class="warn">ایڈمیشن نمبر، نام یا کلاس کا کالم نہیں ملا۔ نیچے کا متن درست کریں۔</p>';
-      return;
-    }
-    const csv = photoRecsToCSV(recs, cols);
-    $('impText').value = csv;
-    const r2 = rowsFromCSVText(csv, f.name);
-    if (r2.err) return impSetRows([], [r2.err]);
-    impSetRows(r2.rows, [`✅ ${recs.length} قطاریں پڑھی گئیں${isPdf ? ` (${pages.length} صفحات)` : ''}۔ باقی کالم نظرانداز کر دیے گئے۔ نیچے دیکھ کر درست کریں۔`]);
-  } catch (err) {
-    $('impReport').innerHTML = `<p class="warn">نہیں پڑھا جا سکا: ${esc(err.message)}</p>`;
-  }
+  };
 }
 async function impDryRun() {
   impSync();
@@ -1879,14 +1909,12 @@ async function impImportNow() {
     IMP.plan = null;
     toast(`✅ ${n} students imported`);
     loadDay();
-    if (impMode() === 'one' && impSrc() === 'csv') {
+    if (impMode() === 'one') {
       IMP.rows = []; IMP.issues = [];
       $('impFiles').value = '';
       impRenderPreview();
       $('impReport').innerHTML = `<p class="ok">✅ اب تک ${IMP.imported} بچے امپورٹ ہوئے۔ اگلی فائل چنیں۔</p>`;
-    } else {
-      closeModal();
-    }
+    } else closeModal();
   } catch (err) {
     toast('Import failed: ' + err.message, true);
     $('impGo').disabled = false;
@@ -1895,15 +1923,15 @@ async function impImportNow() {
 function openImport() {
   if (!state.classes.length) return toast('Classes not loaded yet', true);
   IMP = { rows: [], issues: [], plan: null, imported: 0 };
+  const clsOpts = `<option value="file">فائل کے مطابق / From file</option>` +
+    state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   openModal('📥 Import (CSV / تصویر / PDF / متن)', `
-    <div class="hint">📌 فائل، تصویر یا PDF لوڈ کریں۔ کلاس اور سیکشن خودکار یا خود منتخب ہوں گے، ہر خانہ بدل سکتے ہیں۔ پھر <b>Dry run</b> اور <b>Import</b>۔ ایڈمیشن نمبر پہلے سے ہو تو ریکارڈ اپڈیٹ ہوگا۔ Backup پہلے لے لیں۔</div>
-    <div class="sec">ذریعہ / Source</div>
-    <div class="chk">
-      <label><input type="radio" name="impSrc" value="csv" checked> 📄 CSV فائلیں</label>
-      <label><input type="radio" name="impSrc" value="photo"> 🖼️ تصویر یا 📕 PDF</label>
-    </div>
-    <div class="row2">
-      <label>سیکشن / Section
+    <div class="hint">📌 پہلے کلاس اور سیکشن چنیں (یا فائل کے مطابق رہنے دیں)، پھر CSV، تصویر یا PDF لوڈ کریں۔ تینوں کی ہیڈنگ خود پہچانی جائے گی۔ ہر خانہ بدل سکتے ہیں، پھر <b>Dry run</b> اور <b>Import</b>۔ Backup پہلے لے لیں۔</div>
+    <div class="grid2" style="margin-top:8px">
+      <label>🎓 کلاس / Class
+        <select id="impCls">${clsOpts}</select>
+      </label>
+      <label>🔰 سیکشن / Section
         <select id="impSec">
           <option value="file">فائل کے مطابق / From file</option>
           <option value="Green">Green</option>
@@ -1911,21 +1939,14 @@ function openImport() {
         </select>
       </label>
     </div>
-    <div id="impCsvWrap">
-      <div class="chk">
-        <label><input type="radio" name="impMode" value="all" checked> 📦 سب فائلیں اکٹھی / All together</label>
-        <label><input type="radio" name="impMode" value="one"> 1️⃣ ایک ایک فائل / One at a time</label>
-      </div>
-      <div class="row2">
-        <input type="file" id="impFiles" accept=".csv,text/csv" multiple>
-        <button class="btn b-teal" id="impLoad">📂 فائل لوڈ کریں</button>
-      </div>
+    <div class="sec">فائل / File (CSV، تصویر یا PDF)</div>
+    <div class="chk">
+      <label><input type="radio" name="impMode" value="all" checked> 📦 سب فائلیں اکٹھی</label>
+      <label><input type="radio" name="impMode" value="one"> 1️⃣ ایک ایک فائل</label>
     </div>
-    <div id="impPicWrap" hidden>
-      <div class="row2">
-        <input type="file" id="impPhoto" accept="image/*,application/pdf">
-        <button class="btn b-teal" id="impLoadPic">📖 پڑھیں / Read</button>
-      </div>
+    <div class="row2">
+      <input type="file" id="impFiles" accept=".csv,text/csv,image/*,application/pdf" multiple>
+      <button class="btn b-teal" id="impLoad">📂 فائل لوڈ کریں / Load</button>
     </div>
     <div class="sec">یا متن چسپاں کریں (CSV) / Or paste CSV text</div>
     <textarea id="impText" class="ocrBox" placeholder="پہلی لائن کالم کے نام، باقی لائنیں بچوں کا ڈیٹا"></textarea>
@@ -1936,21 +1957,20 @@ function openImport() {
       <button class="btn b-green" id="impGo" disabled>💾 Import</button>
     </div>
     <div id="impReport" style="margin-top:10px"></div>`);
-  document.querySelectorAll('input[name="impSrc"]').forEach(r => r.addEventListener('change', impToggleSrc));
   document.querySelectorAll('input[name="impMode"]').forEach(r => r.addEventListener('change', () => {
     $('impFiles').multiple = impMode() === 'all';
     $('impFiles').value = '';
   }));
   $('impFiles').multiple = impMode() === 'all';
-  $('impSec').addEventListener('change', () => { impSync(); impApplySection(); impRenderPreview(); });
+  const reapply = () => { impSync(); impApplyOverrides(); impRenderPreview(); };
+  $('impCls').addEventListener('change', reapply);
+  $('impSec').addEventListener('change', reapply);
   $('impLoad').onclick = impLoadFiles;
-  $('impLoadPic').onclick = impLoadPhoto;
   $('impLoadText').onclick = impLoadText;
   $('impDry').onclick = impDryRun;
   $('impGo').onclick = impImportNow;
   impRenderPreview();
 }
-// قطار حذف کرنا
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-del]');
   if (!d) return;
@@ -1979,7 +1999,7 @@ function renderAbsentModal() {
           <button class="btn sm wa" data-mwa="${s.id}">WA</button>
           <button class="btn sm sms" data-msms="${s.id}">SMS</button>
         </td>
-        <td><button class="btn sm success" data-present="${s.id}">✅ Present</button></td>
+        <td><button class="btn sm b-green" data-present="${s.id}">✅ Present</button></td>
       </tr>`).join('')}
     </table>` : `<p>${t('noAbsent')}</p>`);
 }
@@ -2000,7 +2020,7 @@ function renderQueue() {
   if (next && remaining > 0) state.cooldown = setTimeout(renderQueue, remaining + 50);
   const label = !next ? '✅ All messages sent' : remaining > 0 ? `Wait ${Math.ceil(remaining / 1000)} sec...` : `▶ Next: ${next.name}`;
   $('modalBody').innerHTML = `
-    <p class="hint">Each click opens WhatsApp with the message ready. Press Send there. A short wait between messages protects your account.</p>
+    <p class="hint">Each click opens WhatsApp with the message ready. Press Send there.</p>
     <div class="actions" style="margin:10px 0">
       <button class="btn b-wa" id="queueNext" ${(!next || remaining > 0) ? 'disabled' : ''}>${label}</button>
     </div>
@@ -2291,6 +2311,7 @@ async function restoreData(p) {
 /* ---------- شروع ---------- */
 function start() {
   applyLang();
+  applyFmt();
   $('datePick').value = todayStr();
   sb.auth.getSession().then(({ data }) => handleSession(data.session));
   sb.auth.onAuthStateChange((_e, session) => handleSession(session));

@@ -1,4 +1,4 @@
-/* perm.js: اجازت، ماڈیول لاک، ٹیچر کا پاس ورڈ (مشترک) */
+/* perm.js: اجازت، ماڈیول لاک، ٹیچر کا پاس ورڈ، ٹیچر کا نام، سرگرمی کا ریکارڈ */
 (function () {
   const SUFFIX = 'suffah';
   const PAGE_FEES = !!document.getElementById('tab-gen');
@@ -31,11 +31,12 @@
   };
   const FEE_MODS = ['fees', 'bills', 'defaulters', 'expenses', 'settings'];
 
-  let PERM = null, CLIENT = null, firstDone = false;
+  let PERM = null, CLIENT = null, firstDone = false, ME = null;
 
   const css = document.createElement('style');
   css.textContent = '.locked{opacity:.35!important;filter:grayscale(1)!important;cursor:not-allowed!important}' +
-    '#permNote{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#dc2626;color:#fff;padding:10px 16px;border-radius:10px;font-weight:bold;z-index:90;display:none;max-width:92vw;text-align:center}';
+    '#permNote{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#dc2626;color:#fff;padding:10px 16px;border-radius:10px;font-weight:bold;z-index:90;display:none;max-width:92vw;text-align:center}' +
+    '#permWho{position:fixed;top:8px;right:8px;background:#1e293b;color:#fff;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:bold;z-index:85;direction:rtl}';
   document.head.appendChild(css);
 
   function note(msg) {
@@ -46,16 +47,24 @@
   }
   const can = (mod, edit) => (PERM ? PERM.can(mod, edit) : false);
 
+  function showWho() {
+    if (!ME) return;
+    let el = document.getElementById('permWho');
+    if (!el) { el = document.createElement('div'); el.id = 'permWho'; document.body.appendChild(el); }
+    el.textContent = '👤 ' + (ME.name ? ME.name + ' · ' : '') + ME.phone;
+  }
+
   async function loadPerms(client) {
     const { data: { session } } = await client.auth.getSession();
     if (!session) return null;
     const uid = session.user.id;
-    const { data: prof } = await client.from('user_profiles').select('role,is_active').eq('user_id', uid).maybeSingle();
+    const { data: prof } = await client.from('user_profiles').select('role,is_active,full_name,phone').eq('user_id', uid).maybeSingle();
     if (!prof || !prof.is_active) {
       note('یہ اکاؤنٹ فعال نہیں یا ایڈمن نے ابھی جوڑا نہیں');
       await client.auth.signOut();
       return null;
     }
+    ME = { uid, name: prof.full_name || '', phone: prof.phone || '', role: prof.role };
     if (prof.role === 'admin') return { admin: true };
     const { data: rows } = await client.from('user_module_permissions').select('module,can_view,can_edit').eq('user_id', uid);
     const map = {};
@@ -65,6 +74,17 @@
       can(mod, edit) { const p = map[mod]; if (!p) return false; return edit ? p.e : (p.v || p.e); }
     };
   }
+
+  // سرگرمی کا ریکارڈ: ٹیچر کا نام اور موبائل کے ساتھ
+  window.permLog = async function (module, action, detail) {
+    if (!CLIENT || !ME) return;
+    try {
+      await CLIENT.from('activity_logs').insert({
+        user_id: ME.uid, module: module || '—', action: action || '—',
+        detail: (ME.name ? ME.name + ' (' + ME.phone + ') ' : ME.phone + ' ') + (detail || '')
+      });
+    } catch (e) {}
+  };
 
   function lockEl(el, msg) { el.disabled = true; el.classList.add('locked'); el.title = msg; }
 
@@ -130,17 +150,17 @@
   async function refresh(client) {
     try { PERM = await loadPerms(client); } catch (e) { PERM = null; }
     if (!PERM) {
-      const b = document.getElementById('permPw'); if (b) b.remove();
-      const k = document.getElementById('permBlock'); if (k) k.remove();
-      firstDone = false;
+      ['permPw', 'permBlock', 'permWho'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+      firstDone = false; ME = null;
       return;
     }
+    showWho();
     if (!PERM.admin) addPwBtn(client);
     applyLocks();
     firstTab();
   }
 
-  // کلک روکنے والا (لاک بٹن پر کلک نہ ہو)
+  // کلک روکنے والا
   document.addEventListener('click', e => {
     if (!PERM || PERM.admin) return;
     const t = e.target.closest('[data-tab],[data-act],[data-dst],[data-k]');
@@ -160,7 +180,6 @@
     if (window.__permInit) return;
     window.__permInit = true;
     CLIENT = client;
-    // لاگ اِن: پہلے پاس ورڈ کے ساتھ suffah، ناکامی پر سادہ پاس ورڈ (ایڈمن کے لیے)
     const orig = client.auth.signInWithPassword.bind(client.auth);
     client.auth.signInWithPassword = async cred => {
       const r = await orig({ email: cred.email, password: cred.password + SUFFIX });

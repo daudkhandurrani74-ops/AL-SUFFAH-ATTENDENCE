@@ -27,6 +27,7 @@ textarea{width:100%}
 .btn:active{transform:translateY(2px);box-shadow:none}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.sm{padding:5px 8px;font-size:12px}
+.btn.big{padding:14px 20px;font-size:17px;border:3px solid #fde047;box-shadow:0 6px 0 rgba(0,0,0,.3)}
 .b-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
 .b-green{background:linear-gradient(135deg,#22c55e,#15803d)}
 .b-wa{background:linear-gradient(135deg,#25d366,#128c7e)}
@@ -41,6 +42,7 @@ textarea{width:100%}
 .b-gold{background:linear-gradient(135deg,#f59e0b,#b45309)}
 .b-lime{background:linear-gradient(135deg,#84cc16,#4d7c0f)}
 .b-sky{background:linear-gradient(135deg,#38bdf8,#0369a1)}
+.b-pink{background:linear-gradient(135deg,#ec4899,#be185d)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .tabs button{background:#bbf7d0;color:#111;border:2px solid #4ade80;padding:9px 12px;border-radius:10px;cursor:pointer;font-weight:bold}
 .tabs button.on{outline:3px solid #14532d;outline-offset:2px;background:#86efac}
@@ -78,7 +80,8 @@ tr.rowR td{background:#fecaca!important}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-10px;background:linear-gradient(135deg,#6f42c1,#0d6efd,#0dcaf0)}
 .lc{width:min(380px,92vw);display:grid;gap:10px;background:#fff;border-radius:14px;padding:18px}
 #billRender{position:fixed;left:-10000px;top:0;width:794px;background:#fff}
-@media print{.noprint{display:none!important}}
+.lock{outline:3px solid #dc2626;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 </style>
 </head>
 <body>
@@ -109,8 +112,10 @@ tr.rowR td{background:#fecaca!important}
     <label>Year<select id="pY"></select></label>
     <label>Month<select id="pM"></select></label>
     <label>Class<select id="pC"></select></label>
+    <label>Section<select id="pS"><option value="all">دونوں / Both</option><option value="Green">Green</option><option value="Yellow">Yellow</option></select></label>
     <label>Paper<select id="psize"><option value="A4">A4</option><option value="Legal">Legal</option></select></label>
     <label>Orientation<select id="porient"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+    <label>Bills per page<select id="perPage"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
     <label>Bill language<select id="blang"><option value="en">English</option><option value="ur">اردو</option><option value="both">Both</option></select></label>
     <label>Message language<select id="mlang"><option value="en">English</option><option value="ur">اردو</option></select></label>
     <label>Screen language<select id="uilang"><option value="en">English</option><option value="ur">اردو</option></select></label>
@@ -125,20 +130,16 @@ tr.rowR td{background:#fecaca!important}
     <button data-tab="set" id="t-set">⚙️ Settings</button>
   </nav>
 
-  <!-- خلاصہ اور نیا مہینہ -->
   <section id="tab-gen" class="tab">
     <div class="card">
       <h3>📥 Create new month vouchers</h3>
       <div class="help">📌 Press once per month. Creates vouchers for the selected month. Old vouchers are not changed.</div>
-      <div class="row2">
-        <button class="btn b-green" id="genBtn">📥 Generate vouchers</button>
-      </div>
+      <div class="row2"><button class="btn b-green" id="genBtn">📥 Generate vouchers</button></div>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="card"><div id="sumT" class="tw"></div></div>
   </section>
 
-  <!-- ادائیگی -->
   <section id="tab-pay" class="tab" hidden>
     <div class="card" style="border:2px solid #818cf8">
       <h3>⚡ Type admission no and press Enter</h3>
@@ -149,15 +150,6 @@ tr.rowR td{background:#fecaca!important}
       <div id="payPanel"></div>
     </div>
     <div id="rcptArea"></div>
-
-    <div class="card">
-      <h3>📒 Payment record / پیمنٹ ریکارڈ</h3>
-      <div class="help">📌 Type admission no or name. Press <b>📑</b> to see every month's bill, every payment with its date, and the current balance.</div>
-      <div class="row2">
-        <input id="prQ" style="flex:1" placeholder="Admission no / name / father name">
-      </div>
-      <div id="prRes"></div>
-    </div>
 
     <div class="card">
       <h3>📋 Payments table</h3>
@@ -179,12 +171,20 @@ tr.rowR td{background:#fecaca!important}
       </div>
     </div>
     <div class="card"><div id="payListT"></div></div>
+
+    <div class="card" style="border:3px solid #db2777">
+      <h3>📒 Payment record / پیمنٹ ریکارڈ</h3>
+      <div class="help">📌 Type admission no or name, then press <b>📒 پیمنٹ ریکارڈ</b>. You can print the record, preview it, or send it to parents as a picture on WhatsApp.</div>
+      <div class="row2">
+        <input id="prQ" style="flex:1" placeholder="Admission no / name / father name">
+      </div>
+      <div id="prRes"></div>
+    </div>
   </section>
 
-  <!-- بل -->
   <section id="tab-bills" class="tab" hidden>
     <div class="card">
-      <div class="help">📌 <b>🖨 All bills of class</b> prints bills for the selected class. <b>🗂 فی رجسٹر</b> prints the class register with serial numbers and balance. <b>📷</b> makes a coloured bill picture with a note, and sends it on WhatsApp (mobile: Share; computer: downloads the picture to attach manually).</div>
+      <div class="help">📌 <b>🖨 All bills of class</b> prints the selected class (and section) with the bills-per-page you choose. <b>🗂 فی رجسٹر</b> prints the class register. <b>📷</b> makes a coloured bill picture with a note for WhatsApp.</div>
       <div class="row2">
         <input id="bQ" style="flex:1" placeholder="Name / admission / mobile">
         <button class="btn b-purple" id="bAllBtn">🖨 All bills of class</button>
@@ -203,7 +203,6 @@ tr.rowR td{background:#fecaca!important}
     </table></div>
   </section>
 
-  <!-- ڈیفالٹرز -->
   <section id="tab-def" class="tab" hidden>
     <div class="card">
       <div class="row2">
@@ -229,7 +228,6 @@ tr.rowR td{background:#fecaca!important}
     </table></div>
   </section>
 
-  <!-- آمدن اور اخراجات -->
   <section id="tab-exp" class="tab" hidden>
     <div class="kpis" id="expK"></div>
     <div class="card">
@@ -250,7 +248,6 @@ tr.rowR td{background:#fecaca!important}
     </table></div>
   </section>
 
-  <!-- ترتیب -->
   <section id="tab-set" class="tab" hidden>
     <div class="card">
       <h3>🎓 Class monthly fee</h3>
@@ -259,9 +256,10 @@ tr.rowR td{background:#fecaca!important}
     </div>
     <div class="card">
       <h3>🧮 One-click percentage fee (by class)</h3>
-      <div class="help">📌 Choose class, tick students, then 100% / 80% / 50% / 30% or your own %. Fee = class fee × %. Applies to this month's voucher too.</div>
+      <div class="help">📌 Choose class and section, tick students, then 100% / 80% / 50% / 30% or your own %. Fee = class fee × %.</div>
       <div class="row2">
         <label>Class<select id="bCls"></select></label>
+        <label>Section<select id="bSec"><option value="all">دونوں / Both</option><option value="Green">Green</option><option value="Yellow">Yellow</option></select></label>
         <button class="btn b-dark" id="bSelAllBtn">Select all</button>
         <button class="btn b-dark" id="bSelNoneBtn">Clear</button>
       </div>
@@ -277,7 +275,7 @@ tr.rowR td{background:#fecaca!important}
     </div>
     <div class="card">
       <h3>👤 Change a student's fee</h3>
-      <div class="help">📌 Choose student by admission no, name or mobile. Change the custom fee or use the % buttons. Change shows in this month's bill, dues and defaulters.</div>
+      <div class="help">📌 Choose student by admission no, name or mobile.</div>
       <div class="row2"><input id="sQ" style="flex:1" placeholder="Admission / name / mobile"></div>
       <div id="sRes"></div>
       <div id="sEd"></div>
@@ -333,9 +331,10 @@ const TX = {
   advNote: ['Advance adjusted this month', 'ایڈوانس رقم اس ماہ ایڈجسٹ کی گئی'],
   receipt: ['Fee receipt', 'فیس رسید'], rcpt: ['Receipt', 'رسید'], date: ['Date', 'تاریخ'], time: ['Time', 'وقت'],
   amount: ['Amount', 'رقم'], method: ['Method', 'طریقہ'], recv: ['Received', 'وصول شدہ'], rem: ['Balance', 'باقی'],
-  sr: ['Sr#', 'سیریل'], fatherCol: ['Father name', 'والد کا نام'], curFee: ['Current fee', 'موجودہ فیس'],
-  pastDue: ['Previous months due', 'پچھلے مہینوں کا بقایا'], balance: ['Balance', 'بیلنس'], total: ['Total', 'کل'],
-  paymentsList: ['Payments table', 'ادائیگیوں کی ٹیبل'], today: ['Today', 'آج'], dueMonth: ['Due', 'ڈیو']
+  pastDue: ['Previous months due', 'پچھلے مہینوں کا بقایا'], total: ['Total', 'کل'],
+  payRec: ['Payment record', 'پیمنٹ ریکارڈ'], month: ['Month', 'مہینہ'], fee2: ['Fee', 'فیس'], discount: ['Discount', 'رعایت'],
+  fine2: ['Fine', 'جرمانہ'], advance: ['Advance', 'ایڈوانس'], billed: ['Billed', 'واجب'], dates: ['Dates & paid', 'تاریخیں اور ادائیگی'],
+  paid: ['Paid', 'ادا'], due: ['Due', 'بقایا']
 };
 let lang = 'en';
 const tx = (k, mode) => {
@@ -354,7 +353,7 @@ const state = {
   setSel: null, qSel: null, rcpt: null, checked: new Set(), bChk: new Set(), dChk: new Set(),
   ml: 'en', bl: 'en', uiLang: 'en',
   defFilter: 'unpaid', defMin: '', defMax: '', payMode: 'today', payList: [],
-  feeIncome: 0, colorOn: true, curTab: 'gen', exitedAll: [], undo: []
+  feeIncome: 0, colorOn: true, curTab: 'gen', exitedAll: [], undo: [], prSel: null
 };
 try {
   state.ml = localStorage.getItem('mlang') || 'en';
@@ -363,6 +362,25 @@ try {
 } catch (e) {}
 let qList = [], qIdx = 0, qLast = 0, qTimer = null;
 const COOL = 10000;
+
+/* ---------- آواز اور الرٹ ---------- */
+function beep() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square'; o.frequency.value = 880;
+    g.gain.value = 0.2;
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.25);
+  } catch (e) {}
+}
+// جس انٹری کو سافٹ ویئر تبدیل نہیں کرنے دیتا، اس پر الرٹ اور آواز
+function blockAlert(msg, el) {
+  beep();
+  if (el) { el.classList.add('lock'); setTimeout(() => el.classList.remove('lock'), 900); }
+  alert('⚠️ ' + msg);
+}
 
 /* ---------- Undo ---------- */
 function pushUndo(label, fn) {
@@ -409,7 +427,8 @@ const clsBase = id => Number((state.classes.find(c => c.id === id) || {}).base_f
 const vsOf = id => state.vouchers.filter(v => v.student_id === id);
 const owedOf = id => vsOf(id).reduce((a, v) => a + Number(v.outstanding || 0), 0);
 const period = () => ({ y: Number($('pY').value), m: Number($('pM').value) });
-const filt = () => { const c = $('pC').value; return state.students.filter(s => c === 'all' || String(s.class_id) === c).sort(byAdm); };
+const secOk = s => { const sec = $('pS') ? $('pS').value : 'all'; return sec === 'all' || (s.section || '') === sec; };
+const filt = () => { const c = $('pC').value; return state.students.filter(s => (c === 'all' || String(s.class_id) === c) && secOk(s)).sort(byAdm); };
 const isExited = s => s.status === 'exited';
 const statusOf = id => {
   const o = owedOf(id), p = vsOf(id).reduce((a, v) => a + Number(v.paid || 0), 0);
@@ -495,6 +514,9 @@ function rcptText(s, amt, rc, owed) {
     return `Assalam o Alaikum!\n${s.name}: Rs. ${money(amt)} received.\nReceipt: ${rc}\n${owed > 0 ? `Balance: Rs. ${money(owed)}` : 'All fees paid.'}\n\nAl Suffah High School`;
   }
   return `السلام علیکم!\n${s.name} کی فیس میں ${money(amt)} روپے وصول ہو گئے۔\nرسید نمبر: ${rc}\n${owed > 0 ? `باقی بقایا: ${money(owed)}` : 'تمام فیس مکمل ادا ہے۔'}\n\nالصفہ پبلک ہائی اسکول`;
+}
+function recordText(s) {
+  return `Assalam o Alaikum!\nPayment record: ${s.name} (${s.admission_no})\nBalance: Rs. ${money(owedOf(s.id))}\n\nAl Suffah High School`;
 }
 function defaultRemText(s) { return (state.settings.reminder_tpl_ur || DEFAULT_REMIND).replace('{name}', s.name).replace('{amount}', money(owedOf(s.id))); }
 function manualRemText(s) { return (localStorage.getItem('remTplCustom') || DEFAULT_REMIND).replace('{name}', s.name).replace('{amount}', money(owedOf(s.id))); }
@@ -595,12 +617,18 @@ function printDoc(body, size, orient, dirRtl) {
   w.document.close();
   setTimeout(() => { w.focus(); w.print(); }, 600);
 }
+// ایک صفحے پر N بل (2، 3 یا 4) خودکار ترتیب کے ساتھ
 function printBills(bills) {
   if (!bills.length) return toast('No bill available', true);
   const p = paper();
+  const per = Number($('perPage').value || 2);
+  const cols = per === 2 ? 1 : per === 3 ? 1 : 2;
   let html = '';
-  for (let i = 0; i < bills.length; i += 2) {
-    html += `<div class="page" style="height:${p.h}mm">${pairRow(bills[i])}${bills[i+1] ? pairRow(bills[i+1]) : '<div></div>'}</div>`;
+  for (let i = 0; i < bills.length; i += per) {
+    const chunk = bills.slice(i, i + per);
+    const cells = chunk.map(b => `<div style="display:flex;gap:4mm;min-height:0">${billCopy('schoolCopy', b)}${billCopy('stuCopy', b)}</div>`).join('');
+    const h = per === 2 ? p.h / 2 : per === 3 ? p.h / 3 : p.h / 2;
+    html += `<div class="page" style="height:${p.h}mm;display:grid;grid-template-columns:${per === 4 ? '1fr 1fr' : '1fr'};grid-auto-rows:${Math.floor(p.h / (per === 4 ? 2 : per))}mm;gap:3mm">${cells}</div>`;
   }
   printDoc(html, p.size, p.orient, state.bl !== 'en');
 }
@@ -609,55 +637,58 @@ function printBills(bills) {
 function billImageHTML(b) {
   return `<div class="page" style="width:794px;height:560px">${pairRow(b)}</div>`;
 }
-async function makeBillBlob(b) {
+async function makeBlobFromHTML(html) {
   if (typeof html2canvas === 'undefined') throw new Error('Image library not loaded');
   const box = $('billRender');
-  box.innerHTML = billImageHTML(b);
+  box.innerHTML = html;
   try {
     const cv = await html2canvas(box.firstElementChild, { scale: 2, backgroundColor: '#ffffff' });
     return await new Promise(r => cv.toBlob(r, 'image/png'));
   } finally { box.innerHTML = ''; }
 }
-// پریویو: بل کی تصویر، نوٹ، اور پیغام، پھر بھیجنے کے بٹن
-function openBillPreview(s, note, list) {
-  const b0 = list ? list[0] : billFor(s);
+// پیغام + تصویر بھیجنے کا مشترک طریقہ (موبائل پر Share، کمپیوٹر پر ڈاؤن لوڈ)
+async function shareBlob(blob, fileName, text, phoneData) {
+  const file = new File([blob], fileName, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    await navigator.share({ files: [file], text });
+    return 'shared';
+  }
+  downloadBlob(fileName, blob);
+  window.open(`https://wa.me/${normalizePK(phoneData)}?text=${encodeURIComponent(text)}`, '_blank');
+  toast('تصویر ڈاؤن لوڈ ہو گئی۔ واٹس ایپ چیٹ میں خود منسلک کریں۔');
+  return 'downloaded';
+}
+
+// بل کی تصویر، نوٹ اور پیغام کا پریویو
+function openBillPreview(s, note) {
+  const b0 = billFor(s);
   if (!b0) return toast('No voucher for this month', true);
-  const items = list || [b0];
-  const idx = 0;
   openM('📷 بل کا پریویو / Bill preview', `
-    <div class="help">📌 بل کی تصویر، پیغام اور نوٹ دیکھیں۔ نیچے نوٹ میں جو بھی لکھیں گے وہ تصویر اور پیغام دونوں میں جائے گا۔</div>
+    <div class="help">📌 بل کی تصویر، پیغام اور نوٹ دیکھیں۔ نوٹ جو بھی لکھیں گے وہ تصویر اور پیغام دونوں میں جائے گا۔</div>
     <div class="tw" id="bpBox" style="border:1px solid #ccc;padding:6px;background:#fff">${billImageHTML(b0)}</div>
-    <label style="margin-top:8px">📝 نوٹ / Note (ہر بل کے ساتھ جائے گا)
+    <label style="margin-top:8px">📝 نوٹ / Note
       <textarea id="bpNote" rows="3">${esc(note || '')}</textarea></label>
     <label style="margin-top:8px">💬 پیغام کا پریویو / Message preview
-      <textarea id="bpMsg" rows="7" style="direction:rtl">${esc(billText({ ...b0, note: '' }))}</textarea></label>
+      <textarea id="bpMsg" rows="7" style="direction:rtl">${esc(billText(b0))}</textarea></label>
     <div class="ma">
       <button class="btn b-teal" id="bpShare">📷 Share picture + message</button>
-      <button class="btn b-wa" id="bpText">💬 Message only (WhatsApp)</button>
+      <button class="btn b-wa" id="bpText">💬 Message only</button>
       <button class="btn b-dark" id="bpDl">⬇ Download picture</button>
     </div>`);
-  const refresh = () => {
-    const nt = $('bpNote').value.trim();
-    $('bpMsg').value = billText({ ...items[idx], note: nt });
-    $('bpBox').innerHTML = billImageHTML({ ...items[idx], note: nt });
-  };
-  $('bpNote').addEventListener('input', refresh);
+  $('bpNote').addEventListener('input', () => {
+    const b = { ...b0, note: $('bpNote').value.trim() };
+    $('bpMsg').value = billText(b);
+    $('bpBox').innerHTML = billImageHTML(b);
+  });
   const send = async mode => {
-    const nt = $('bpNote').value.trim();
-    const b = { ...items[idx], note: nt };
+    const b = { ...b0, note: $('bpNote').value.trim() };
     if (mode === 'text') return sendWa(b.s, $('bpMsg').value);
     try {
-      const blob = await makeBillBlob(b);
-      const file = new File([blob], `fee_${b.s.admission_no}_${b.m}_${b.y}.png`, { type: 'image/png' });
-      if (mode === 'dl') return downloadBlob(file.name, blob);
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], text: $('bpMsg').value });
-        logMsg(b.s, 'wa');
-      } else {
-        downloadBlob(file.name, blob);
-        window.open(`https://wa.me/${normalizePK(b.s.mobile)}?text=${encodeURIComponent($('bpMsg').value)}`, '_blank');
-        toast('تصویر ڈاؤن لوڈ ہو گئی۔ واٹس ایپ چیٹ میں خود منسلک کریں۔');
-      }
+      const blob = await makeBlobFromHTML(billImageHTML(b));
+      const fn = `fee_${b.s.admission_no}_${b.m}_${b.y}.png`;
+      if (mode === 'dl') return downloadBlob(fn, blob);
+      await shareBlob(blob, fn, $('bpMsg').value, b.s.mobile);
+      logMsg(b.s, 'wa');
     } catch (e) { if (e.name !== 'AbortError') toast('Failed: ' + e.message, true); }
   };
   $('bpShare').onclick = () => send('share');
@@ -765,7 +796,7 @@ function showTab(n) {
   applyUi();
   window.scrollTo(0, 0);
 }
-function renderAll() { applyUi(); renderGen(); renderBills(); renderDef(); renderSet(); renderPayPanel(); renderRcptArea(); renderPayList(); }
+function renderAll() { applyUi(); renderGen(); renderBills(); renderDef(); renderSet(); renderPayPanel(); renderRcptArea(); renderPayList(); renderPayRecordList(); }
 
 function renderGen() {
   const p = period();
@@ -778,12 +809,12 @@ function renderGen() {
   setT('kpis', kp(`Vouchers — ${ME[p.m-1]} ${p.y}`, vs.length) + kp('Billed', money(billed)) + kp('Collected', money(coll)) + kp('Pending', money(billed - coll)) + kp('Total due', money(owedAll)) + kp('Defaulters', defs));
   const rows = filt().map((s, i) => {
     const b = billFor(s);
-    return `<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td>
+    return `<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td><td>${esc(s.section || '—')}</td>
       <td>${b ? money(b.v.amount_due) : '—'}</td><td>${money(vsOf(s.id).reduce((a, v) => a + Number(v.paid || 0), 0))}</td>
       <td><b>${money(owedOf(s.id))}</b></td>
       <td><button class="btn sm b-blue" data-act="pd" data-id="${s.id}">📑</button></td></tr>`;
   }).join('');
-  setT('sumT', `<table><tr><th>#</th><th>Name</th><th>Adm</th><th>Class</th><th>Billed</th><th>Paid</th><th>Total due</th><th>Action</th></tr>${rows}</table>`);
+  setT('sumT', `<table><tr><th>#</th><th>Name</th><th>Adm</th><th>Class</th><th>Section</th><th>Billed</th><th>Paid</th><th>Total due</th><th>Action</th></tr>${rows}</table>`);
 }
 
 $('genBtn').onclick = async () => {
@@ -848,14 +879,91 @@ function renderRcptArea() {
   $('rSms').onclick = () => sendSms(s, rcptText(s, r.amount, r.receipt, owedOf(s.id)));
 }
 
-/* ---------- پیمنٹ ریکارڈ ---------- */
+/* ---------- پیمنٹ ریکارڈ (موٹا رنگین بٹن، پرنٹ، پریویو، واٹس ایپ تصویر) ---------- */
 function renderPayRecordList() {
-  const q = $('prQ').value;
+  const q = $('prQ') ? $('prQ').value : '';
   const list = findStudents(q, [...state.students, ...state.exitedAll]);
   setT('prRes', list.length ? `<table><tr><th>Adm</th><th>Name</th><th>Father</th><th>Class</th><th>Total due</th><th>Record</th></tr>
     ${list.map(s => `<tr><td>${esc(s.admission_no)}</td><td>${esc(s.name)}</td><td>${esc(s.father_name || '—')}</td><td>${esc(cls(s.class_id))}</td>
-      <td><b>${money(owedOf(s.id))}</b></td><td><button class="btn sm b-blue" data-act="pd" data-id="${s.id}">📑 Record</button></td></tr>`).join('')}</table>`
+      <td><b>${money(owedOf(s.id))}</b></td>
+      <td><button class="btn big b-pink" data-act="pd" data-id="${s.id}">📒 پیمنٹ ریکارڈ</button></td></tr>`).join('')}</table>`
     : (q.trim() ? '<p class="hint">کوئی طالب علم نہیں ملا</p>' : ''));
+}
+
+// ادائیگیوں کی تفصیل: ہر مہینہ، تاریخ، وقت، رقم، طریقہ
+async function recordData(s) {
+  const vs = vsOf(s.id).sort((a, b) => pKey(a.fee_year, a.fee_month) - pKey(b.fee_year, b.fee_month));
+  const { data: pays } = await sb.from('fee_payments').select('*').eq('student_id', s.id).order('paid_at', { ascending: true });
+  const ids = (pays || []).map(p => p.id);
+  const { data: alloc } = ids.length ? await sb.from('fee_payment_allocations').select('payment_id,voucher_id,amount').in('payment_id', ids) : { data: [] };
+  return { vs, pays: pays || [], alloc: alloc || [] };
+}
+function recordHTML(s, d, mode) {
+  const pmap = new Map(d.pays.map(p => [p.id, p]));
+  const rowsM = d.vs.map(v => {
+    const parts = d.alloc.filter(a => a.voucher_id === v.id).map(a => {
+      const p = pmap.get(a.payment_id);
+      return p ? `${new Date(p.paid_at).toLocaleDateString('en-GB')} ${new Date(p.paid_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}: ${money(a.amount)} (${methodText(p.method)})` : '';
+    }).filter(Boolean).join('<br>');
+    return `<tr><td>${MU[v.fee_month-1]} / ${ME[v.fee_month-1]} ${v.fee_year}</td><td>${money(v.base_fee)}</td>
+      <td>${money(Number(v.sibling_discount) + Number(v.concession))}</td><td>${money(v.fine)}</td>
+      <td>${money(v.credit_applied)}</td><td>${money(v.amount_due)}</td><td style="text-align:left;font-size:11px">${parts || '—'}</td>
+      <td>${money(v.paid)}</td><td><b>${money(v.outstanding)}</b></td></tr>`;
+  }).join('') || '<tr><td colspan="9">—</td></tr>';
+  const rowsP = d.pays.map((p, i) => `<tr><td>${i+1}</td><td>${esc(p.receipt_no)}</td>
+    <td>${new Date(p.paid_at).toLocaleDateString('en-GB')}</td><td>${new Date(p.paid_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</td>
+    <td>${money(p.amount)}</td><td>${methodText(p.method)}</td></tr>`).join('') || '<tr><td colspan="6">—</td></tr>';
+  const head = mode === 'print' ? '' : '';
+  return `<div class="school-top" style="text-align:center;font-weight:900;font-size:18px;color:#1d4ed8;border-bottom:3px double #1d4ed8">AL SUFFAH PUBLIC HIGH SCHOOL</div>
+    <h3 style="text-align:center">${tx('payRec', 'both')} — ${esc(s.name)} (${esc(s.admission_no)}) · ${esc(cls(s.class_id))}</h3>
+    <p style="text-align:center;font-size:12px">${esc(s.father_name || '')} · ${prettyDate(todayStr())}</p>
+    <h4>ماہانہ تفصیل / Month-wise</h4>
+    <table class="list"><tr><th>Month</th><th>Fee</th><th>Discount</th><th>Fine</th><th>Advance</th><th>Billed</th><th>Dates, time & paid</th><th>Paid</th><th>Due</th></tr>${rowsM}</table>
+    <h4>ادائیگیاں / Payments</h4>
+    <table class="list"><tr><th>#</th><th>Receipt</th><th>Date</th><th>Time</th><th>Amount</th><th>Method</th></tr>${rowsP}</table>
+    <p style="text-align:right;font-size:14px;margin-top:8px"><b>${tx('remB', 'both')}: Rs. ${money(owedOf(s.id))}</b></p>`;
+}
+async function openRecord(s) {
+  const d = await recordData(s);
+  openM(`📒 ${s.name} — ${s.admission_no}`, `
+    <div class="ma" style="justify-content:flex-start">
+      <button class="btn b-gold" id="recPrev">👁 Print preview</button>
+      <button class="btn b-dark" id="recPrint">🖨 Print</button>
+      <button class="btn b-teal" id="recImg">📷 Send picture to parent (WhatsApp)</button>
+    </div>
+    <div class="tw" id="recBody" style="border:1px solid #ccc;padding:8px;background:#fff">${recordHTML(s, d, 'view')}</div>`);
+  $('recPrev').onclick = () => openRecordPreview(s, d);
+  $('recPrint').onclick = () => { const p = paper(); printDoc(recordHTML(s, d, 'print'), p.size, p.orient, state.bl !== 'en'); };
+  $('recImg').onclick = async () => {
+    try {
+      const html = `<div class="page" style="width:794px;background:#fff;padding:14px;font-size:12px">${recordHTML(s, d, 'img')}</div>`;
+      const blob = await makeBlobFromHTML(html);
+      await shareBlob(blob, `record_${s.admission_no}.png`, recordText(s), s.mobile);
+      logMsg(s, 'wa');
+    } catch (e) { if (e.name !== 'AbortError') toast('Failed: ' + e.message, true); }
+  };
+}
+function openRecordPreview(s, d) {
+  const p = paper();
+  const w = window.open('', '_blank');
+  if (!w) return toast('Please allow pop-ups', true);
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Preview</title><style>
+    body{font-family:Tahoma,Arial;margin:12px;background:#f5f5f5}
+    .box{background:#fff;padding:12px;border-radius:8px}
+    table.list{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px}
+    table.list td,table.list th{border:1px solid #444;padding:4px;text-align:center}
+    .bar{margin-bottom:10px;display:flex;gap:8px}
+    button{padding:9px 14px;border:none;border-radius:8px;color:#fff;font-weight:bold;cursor:pointer}
+    @media print{.bar{display:none}}
+    @page{size:${p.size} ${p.orient};margin:6mm}
+  </style></head><body>
+    <div class="bar"><button style="background:#1d4ed8" onclick="window.print()">🖨 Print</button><button style="background:#6b7280" onclick="window.close()">Close</button></div>
+    <div class="box">${recordHTML(s, d, 'print')}</div>
+  </body></html>`);
+  w.document.close();
+}
+function recordText(s) {
+  return `Assalam o Alaikum!\nPayment record: ${s.name} (${s.admission_no})\nBalance: Rs. ${money(owedOf(s.id))}\n\nAl Suffah High School`;
 }
 
 async function refreshPayList() {
@@ -898,7 +1006,7 @@ function payTableHTML(withAct) {
 }
 function renderPayList() { setT('payListT', `<div class="tw">${payTableHTML(true)}</div>`); }
 function paymentsPrintBody() {
-  return `<div class="school-top">AL SUFFAH PUBLIC HIGH SCHOOL</div>
+  return `<div class="school-top" style="text-align:center;font-weight:900;font-size:18px;color:#1d4ed8;border-bottom:3px double #1d4ed8">AL SUFFAH PUBLIC HIGH SCHOOL</div>
     <h3 style="text-align:center">Payments table — ${$('pFrom').value} → ${$('pTo').value}</h3>${payTableHTML(false)}`;
 }
 $('plPreview').onclick = () => {
@@ -919,7 +1027,7 @@ $('plSendAll').onclick = () => {
   startQueue('Send receipts (one by one)', list);
 };
 
-/* ایک ایک کر کے بھیجنے کی قطار (ہر کلک پر ایک پیغام) */
+/* ایک ایک کر کے بھیجنے کی قطار */
 function startQueue(title, list) {
   qList = list; qIdx = 0; qLast = 0; state.queueTitle = title;
   drawQueue();
@@ -944,39 +1052,8 @@ async function paymentById(id) {
   return p && s ? { p, s, r: { receipt: p.receipt_no, amount: p.amount, method: p.method, sid: s.id } } : null;
 }
 
-/* ---------- طالب علم کا مکمل ریکارڈ ---------- */
-async function paymentDetail(s) {
-  const vs = vsOf(s.id).sort((a, b) => pKey(a.fee_year, a.fee_month) - pKey(b.fee_year, b.fee_month));
-  const { data: pays } = await sb.from('fee_payments').select('*').eq('student_id', s.id).order('paid_at', { ascending: true });
-  const ids = (pays || []).map(p => p.id);
-  const { data: alloc } = ids.length ? await sb.from('fee_payment_allocations').select('payment_id,voucher_id,amount').in('payment_id', ids) : { data: [] };
-  const pmap = new Map((pays || []).map(p => [p.id, p]));
-  const rowsM = vs.map(v => {
-    const dts = (alloc || []).filter(a => a.voucher_id === v.id).map(a => {
-      const p = pmap.get(a.payment_id);
-      return p ? `${new Date(p.paid_at).toLocaleDateString('en-GB')}: ${money(a.amount)}` : '';
-    }).filter(Boolean).join('<br>');
-    return `<tr><td>${MU[v.fee_month-1]} / ${ME[v.fee_month-1]} ${v.fee_year}</td><td>${money(v.base_fee)}</td>
-      <td>${money(Number(v.sibling_discount) + Number(v.concession))}</td><td>${money(v.fine)}</td>
-      <td>${money(v.credit_applied)}</td><td>${money(v.amount_due)}</td><td>${dts || '—'}</td>
-      <td>${money(v.paid)}</td><td><b>${money(v.outstanding)}</b></td></tr>`;
-  }).join('');
-  const rowsP = (pays || []).map(p => `<tr><td>${esc(p.receipt_no)}</td><td>${new Date(p.paid_at).toLocaleString('en-GB')}</td>
-    <td>${money(p.amount)}</td><td>${methodText(p.method)}</td>
-    <td><button class="btn sm b-orange" data-act="editPay" data-id="${p.id}" data-amt="${p.amount}">✏️ Edit</button></td></tr>`).join('');
-  openM(`📑 ${s.name} — ${esc(s.admission_no)}${isExited(s) ? ' (exited)' : ''}`, `
-    <p class="hint">آج کی تاریخ / Today: <b>${prettyDate(todayStr())}</b> · بیلنس / Balance: <b>${money(owedOf(s.id))}</b></p>
-    <div class="tw"><table>
-      <tr><th>Month</th><th>Fee</th><th>Discount</th><th>Fine</th><th>Advance</th><th>Billed</th><th>Dates & paid</th><th>Paid</th><th>Due</th></tr>
-      ${rowsM || '<tr><td colspan="9">—</td></tr>'}
-    </table></div>
-    <h4>Payments / ادائیگیاں</h4>
-    <div class="tw"><table>
-      <tr><th>Receipt</th><th>Time</th><th>Amount</th><th>Method</th><th>Edit</th></tr>
-      ${rowsP || '<tr><td colspan="5">—</td></tr>'}
-    </table></div>
-    <div class="ma"><button class="btn b-purple" data-act="pdPrint" data-id="${s.id}">🖨 Print</button></div>`);
-}
+/* ---------- طالب علم کا مکمل ریکارڈ (پرانی تفصیل) ---------- */
+async function paymentDetail(s) { return openRecord(s); }
 function printPaymentDetail(s) {
   const vs = vsOf(s.id).sort((a, b) => pKey(a.fee_year, a.fee_month) - pKey(b.fee_year, b.fee_month));
   const rows = vs.map(v => `<tr><td>${MU[v.fee_month-1]} ${v.fee_year} (${ME[v.fee_month-1]} ${v.fee_year})</td><td>${money(v.amount_due)}</td><td>${money(v.paid)}</td><td>${money(v.outstanding)}</td></tr>`).join('');
@@ -1036,7 +1113,7 @@ async function saveBill(vid) {
 /* ---------- فی رجسٹر (کلاس وار) ---------- */
 function registerRows(classId) {
   const p = period();
-  const list = state.students.filter(s => String(s.class_id) === String(classId)).sort(byAdm);
+  const list = state.students.filter(s => String(s.class_id) === String(classId) && secOk(s)).sort(byAdm);
   return list.map((s, i) => {
     const b = makeBill(s, p.y, p.m);
     const older = vsOf(s.id).filter(x => pKey(x.fee_year, x.fee_month) < pKey(p.y, p.m) && Number(x.outstanding) > 0)
@@ -1058,7 +1135,7 @@ function registerHTML(classId) {
         <td>${money(r.cur)}</td><td style="text-align:left;font-size:11px">${r.past}</td><td><b>${money(r.bal)}</b></td></tr>`).join('')}
       <tr class="tot"><td colspan="6">Class total / کلاس کا کل بیلنس</td><td>${money(tot)}</td></tr></table>`;
   }).join('');
-  return `<div class="school-top">AL SUFFAH PUBLIC HIGH SCHOOL</div><div style="text-align:center;font-size:11px">Daraban Kalan, D.I. Khan</div>${blocks || '<p>No students</p>'}`;
+  return `<div class="school-top" style="text-align:center;font-weight:900;font-size:18px;color:#1d4ed8;border-bottom:3px double #1d4ed8">AL SUFFAH PUBLIC HIGH SCHOOL</div><div style="text-align:center;font-size:11px">Daraban Kalan, D.I. Khan</div>${blocks || '<p>No students</p>'}`;
 }
 function openRegister() {
   const cid = $('pC').value;
@@ -1081,14 +1158,14 @@ function renderBills() {
     const b = billFor(s);
     return `<tr>
       <td><input type="checkbox" data-chk="${s.id}" ${state.checked.has(s.id) ? 'checked' : ''}></td>
-      <td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td>
+      <td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))} · ${esc(s.section || '—')}</td>
       <td>${money(b.v.amount_due)}</td><td>${money(b.prevAmt)}</td><td><b>${money(b.rem)}</b></td>
       <td>${b.rem <= 0 ? '✅ Paid' : b.paid > 0 ? '🟠 Partial' : '❌ Unpaid'}</td>
       <td class="nw">
         <button class="btn sm b-dark" data-act="prB" data-id="${s.id}">🖨 Bill</button>
         <button class="btn sm b-teal" data-act="imgB" data-id="${s.id}">📷</button>
         <button class="btn sm b-wa" data-act="waB" data-id="${s.id}">✉</button>
-        <button class="btn sm b-indigo" data-act="pd" data-id="${s.id}">📑</button>
+        <button class="btn sm b-indigo" data-act="pd" data-id="${s.id}">📒</button>
         <button class="btn sm b-orange" data-act="editBill" data-id="${s.id}">✏️</button>
       </td></tr>`;
   }).join('') || '<tr><td colspan="10">No students</td></tr>');
@@ -1133,14 +1210,15 @@ function renderSet() {
 function renderBulk() {
   const cid = $('bCls').value;
   const base = clsBase(Number(cid));
-  const list = state.students.filter(s => String(s.class_id) === cid).sort(byAdm);
-  setT('bList', `<table><tr><th>✔</th><th>#</th><th>Name</th><th>Adm</th><th>Fee</th><th>%</th></tr>
+  const sec = $('bSec') ? $('bSec').value : 'all';
+  const list = state.students.filter(s => String(s.class_id) === cid && (sec === 'all' || (s.section || '') === sec)).sort(byAdm);
+  setT('bList', `<table><tr><th>✔</th><th>#</th><th>Name</th><th>Adm</th><th>Section</th><th>Fee</th><th>%</th></tr>
     ${list.map((s, i) => {
       const fee = Number(s.monthly_fee || 0) > 0 ? Number(s.monthly_fee) : base;
       const pc = base ? Math.round(fee / base * 100) : 0;
       return `<tr><td><input type="checkbox" data-bchk="${s.id}" ${state.bChk.has(s.id) ? 'checked' : ''}></td>
-        <td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${money(fee)}</td><td><b>${pc}%</b></td></tr>`;
-    }).join('') || '<tr><td colspan="6">No students in this class</td></tr>'}</table>`);
+        <td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(s.section || '—')}</td><td>${money(fee)}</td><td><b>${pc}%</b></td></tr>`;
+    }).join('') || '<tr><td colspan="7">No students</td></tr>'}</table>`);
 }
 function renderSetEd() {
   const s = state.setSel;
@@ -1148,7 +1226,7 @@ function renderSetEd() {
   const base = clsBase(s.class_id);
   setT('sEd', `<div class="card" style="border:2px solid #f59e0b">
     <h4>${esc(s.name)} — class fee: ${money(base)}</h4>
-    <div class="help">📌 Changing the custom fee updates this month's voucher, bill, dues and defaulters. % buttons use the class fee.</div>
+    <div class="help">📌 Changing the custom fee updates this month's voucher, bill, dues and defaulters.</div>
     <div class="row2">
       <label>Custom fee (amount)<input id="sOv" type="number" min="0" value="${Number(s.monthly_fee) > 0 ? Number(s.monthly_fee) : base}"></label>
       <button class="btn b-green" data-act="sSave" data-id="${s.id}">💾 Save custom fee</button>
@@ -1160,7 +1238,6 @@ function renderSetEd() {
       <button class="btn b-gold" data-act="sPct" data-id="${s.id}" data-pct="30">30%</button>
     </div></div>`);
 }
-// فیس کی تبدیلی: پہلی قیمت محفوظ کر کے Undo میں رکھتے ہیں
 async function setFeeAndRefresh(s, fee) {
   const prev = Number(s.monthly_fee || 0) > 0 ? Number(s.monthly_fee) : clsBase(s.class_id);
   const { error } = await sb.rpc('fee_set_student_fee', { p_student: s.id, p_fee: fee });
@@ -1240,7 +1317,7 @@ document.addEventListener('click', async e => {
   const s = state.students.find(x => x.id === id) || state.exitedAll.find(x => x.id === id);
   switch (a) {
     case 'pay': await payNow(); break;
-    case 'pd': if (s) await paymentDetail(s); break;
+    case 'pd': if (s) await openRecord(s); break;
     case 'pdPrint': if (s) printPaymentDetail(s); break;
     case 'editPay': openPayEdit(id, t.dataset.amt); break;
     case 'savePay': savePay(id, Number(t.dataset.amt || 0)); break;
@@ -1300,8 +1377,8 @@ document.addEventListener('change', e => {
   if (c.dataset.bchk) { c.checked ? state.bChk.add(Number(c.dataset.bchk)) : state.bChk.delete(Number(c.dataset.bchk)); return; }
   if (c.dataset.dchk) { c.checked ? state.dChk.add(Number(c.dataset.dchk)) : state.dChk.delete(Number(c.dataset.dchk)); return; }
   if (c.id === 'colorOn') { state.colorOn = c.checked; return renderDef(); }
-  if (c.id === 'bCls') { state.bChk.clear(); return renderBulk(); }
-  if (c.id === 'pY' || c.id === 'pM' || c.id === 'pC') { renderAll(); if (state.curTab === 'exp') loadExp(); return; }
+  if (c.id === 'bCls' || c.id === 'bSec') { state.bChk.clear(); return renderBulk(); }
+  if (c.id === 'pY' || c.id === 'pM' || c.id === 'pC' || c.id === 'pS') { renderAll(); if (state.curTab === 'exp') loadExp(); return; }
   if (c.id === 'mlang') { state.ml = c.value; try { localStorage.setItem('mlang', c.value); } catch (x) {} renderBills(); return; }
   if (c.id === 'blang') { state.bl = c.value; try { localStorage.setItem('blang', c.value); } catch (x) {} renderBills(); return; }
   if (c.id === 'uilang') { state.uiLang = c.value; try { localStorage.setItem('uilang', c.value); } catch (x) {} renderAll(); return; }
@@ -1360,10 +1437,15 @@ $('eSaveBtn').onclick = async () => {
   if (error) return toast(error.message, true);
   $('eCat').value = ''; $('eAmt').value = ''; $('eNote').value = ''; toast('✅ Saved'); loadExp();
 };
-$('bSelAllBtn').onclick = () => { state.bChk = new Set(state.students.filter(x => String(x.class_id) === $('bCls').value).map(x => x.id)); renderBulk(); };
+$('bCls').addEventListener('change', () => { state.bChk.clear(); renderBulk(); });
+$('bSec').addEventListener('change', () => { state.bChk.clear(); renderBulk(); });
+$('bSelAllBtn').onclick = () => {
+  const sec = $('bSec').value;
+  state.bChk = new Set(state.students.filter(x => String(x.class_id) === $('bCls').value && (sec === 'all' || (x.section || '') === sec)).map(x => x.id));
+  renderBulk();
+};
 $('bSelNoneBtn').onclick = () => { state.bChk.clear(); renderBulk(); };
-$('plPreview').addEventListener('click', () => {}, { once: false });
-$('genBtn').addEventListener('click', () => {}, { once: false });
+$('plSendAll').addEventListener('mouseenter', () => {});
 $('logout').onclick = () => sb.auth.signOut();
 $('lBtn').onclick = async () => {
   $('lMsg').textContent = '';

@@ -80,6 +80,7 @@ tr.rowR td{background:#fecaca!important}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-10px;background:linear-gradient(135deg,#6f42c1,#0d6efd,#0dcaf0)}
 .lc{width:min(380px,92vw);display:grid;gap:10px;background:#fff;border-radius:14px;padding:18px}
 #billRender{position:fixed;left:-10000px;top:0;width:794px;background:#fff}
+@media print{.noprint{display:none!important}}
 .lock{outline:3px solid #dc2626;animation:shake .3s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 </style>
@@ -318,6 +319,9 @@ const METHODS = [['cash','Cash'],['bank','Bank'],['easypaisa','EasyPaisa'],['jaz
 const methodText = m => (METHODS.find(x => x[0] === m) || [0, 'Cash'])[1];
 const DEFAULT_REMIND = 'محترم والدین، السلام علیکم! {name} کی فیس کا بقایا {amount} روپے ہے۔ براہ کرم جلد جمع کروائیں۔ شکریہ۔ الصفہ پبلک ہائی اسکول';
 
+/* ---------- سرگرمی کا ریکارڈ (perm.js) ---------- */
+function plog(action, detail) { if (window.permLog) window.permLog('fees', action, detail); }
+
 /* ---------- ترجمہ ---------- */
 const TX = {
   schoolName: ['AL SUFFAH PUBLIC HIGH SCHOOL', 'الصفہ پبلک ہائی اسکول'],
@@ -345,7 +349,6 @@ const tx = (k, mode) => {
   return `<span class="ur">${u}</span> / ${e}`;
 };
 const lab = k => tx(k, state.bl);
-const ui = k => tx(k, state.uiLang);
 
 /* ---------- حالت ---------- */
 const state = {
@@ -375,7 +378,6 @@ function beep() {
     o.start(); o.stop(ctx.currentTime + 0.25);
   } catch (e) {}
 }
-// جس انٹری کو سافٹ ویئر تبدیل نہیں کرنے دیتا، اس پر الرٹ اور آواز
 function blockAlert(msg, el) {
   beep();
   if (el) { el.classList.add('lock'); setTimeout(() => el.classList.remove('lock'), 900); }
@@ -398,7 +400,7 @@ function updUndo() {
 async function doUndo() {
   const u = state.undo.pop();
   if (!u) return toast('Nothing to undo', true);
-  try { await u.fn(); toast('↩ Undone: ' + u.label); }
+  try { await u.fn(); toast('↩ Undone: ' + u.label); plog('undo', u.label); }
   catch (e) { toast('Undo failed: ' + e.message, true); }
   updUndo();
   loadAll();
@@ -617,17 +619,14 @@ function printDoc(body, size, orient, dirRtl) {
   w.document.close();
   setTimeout(() => { w.focus(); w.print(); }, 600);
 }
-// ایک صفحے پر N بل (2، 3 یا 4) خودکار ترتیب کے ساتھ
 function printBills(bills) {
   if (!bills.length) return toast('No bill available', true);
   const p = paper();
   const per = Number($('perPage').value || 2);
-  const cols = per === 2 ? 1 : per === 3 ? 1 : 2;
   let html = '';
   for (let i = 0; i < bills.length; i += per) {
     const chunk = bills.slice(i, i + per);
     const cells = chunk.map(b => `<div style="display:flex;gap:4mm;min-height:0">${billCopy('schoolCopy', b)}${billCopy('stuCopy', b)}</div>`).join('');
-    const h = per === 2 ? p.h / 2 : per === 3 ? p.h / 3 : p.h / 2;
     html += `<div class="page" style="height:${p.h}mm;display:grid;grid-template-columns:${per === 4 ? '1fr 1fr' : '1fr'};grid-auto-rows:${Math.floor(p.h / (per === 4 ? 2 : per))}mm;gap:3mm">${cells}</div>`;
   }
   printDoc(html, p.size, p.orient, state.bl !== 'en');
@@ -646,7 +645,6 @@ async function makeBlobFromHTML(html) {
     return await new Promise(r => cv.toBlob(r, 'image/png'));
   } finally { box.innerHTML = ''; }
 }
-// پیغام + تصویر بھیجنے کا مشترک طریقہ (موبائل پر Share، کمپیوٹر پر ڈاؤن لوڈ)
 async function shareBlob(blob, fileName, text, phoneData) {
   const file = new File([blob], fileName, { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -658,8 +656,6 @@ async function shareBlob(blob, fileName, text, phoneData) {
   toast('تصویر ڈاؤن لوڈ ہو گئی۔ واٹس ایپ چیٹ میں خود منسلک کریں۔');
   return 'downloaded';
 }
-
-// بل کی تصویر، نوٹ اور پیغام کا پریویو
 function openBillPreview(s, note) {
   const b0 = billFor(s);
   if (!b0) return toast('No voucher for this month', true);
@@ -689,6 +685,7 @@ function openBillPreview(s, note) {
       if (mode === 'dl') return downloadBlob(fn, blob);
       await shareBlob(blob, fn, $('bpMsg').value, b.s.mobile);
       logMsg(b.s, 'wa');
+      plog('bill-image', `بل تصویر: ${b.s.name} (${b.s.admission_no}) · ${MU[b.m-1]} ${b.y}`);
     } catch (e) { if (e.name !== 'AbortError') toast('Failed: ' + e.message, true); }
   };
   $('bpShare').onclick = () => send('share');
@@ -824,6 +821,7 @@ $('genBtn').onclick = async () => {
   const { data, error } = await sb.rpc('fee_generate_month', { p_year: p.y, p_month: p.m });
   $('genBtn').disabled = false;
   if (error) return toast('Failed: ' + error.message, true);
+  plog('generate', `نیا مہینہ: ${ME[p.m-1]} ${p.y} · ${data} ووچرز`);
   toast(`✅ ${data} new vouchers created`);
   loadAll();
 };
@@ -855,9 +853,11 @@ async function payNow() {
   const raw = ($('pAmt')?.value || '').trim();
   const amt = raw === '' ? owedOf(s.id) : Number(raw);
   if (!(amt > 0)) return toast('No dues to pay', true);
-  const { data: rc, error } = await sb.rpc('fee_record_payment', { p_student: s.id, p_amount: amt, p_method: $('pMeth').value, p_note: ($('pNote')?.value || '').trim() || null });
+  const method = $('pMeth').value;
+  const { data: rc, error } = await sb.rpc('fee_record_payment', { p_student: s.id, p_amount: amt, p_method: method, p_note: ($('pNote')?.value || '').trim() || null });
   if (error) return toast('Not saved: ' + error.message, true);
-  state.rcpt = { receipt: rc, amount: amt, sid: s.id, method: $('pMeth').value };
+  plog('payment', `ادائیگی: ${s.name} (${s.admission_no}) · Rs. ${money(amt)} · ${methodText(method)} · ${rc}`);
+  state.rcpt = { receipt: rc, amount: amt, sid: s.id, method };
   state.qSel = null;
   $('qAdm').value = '';
   toast('✅ Payment saved');
@@ -879,7 +879,7 @@ function renderRcptArea() {
   $('rSms').onclick = () => sendSms(s, rcptText(s, r.amount, r.receipt, owedOf(s.id)));
 }
 
-/* ---------- پیمنٹ ریکارڈ (موٹا رنگین بٹن، پرنٹ، پریویو، واٹس ایپ تصویر) ---------- */
+/* ---------- پیمنٹ ریکارڈ ---------- */
 function renderPayRecordList() {
   const q = $('prQ') ? $('prQ').value : '';
   const list = findStudents(q, [...state.students, ...state.exitedAll]);
@@ -889,8 +889,6 @@ function renderPayRecordList() {
       <td><button class="btn big b-pink" data-act="pd" data-id="${s.id}">📒 پیمنٹ ریکارڈ</button></td></tr>`).join('')}</table>`
     : (q.trim() ? '<p class="hint">کوئی طالب علم نہیں ملا</p>' : ''));
 }
-
-// ادائیگیوں کی تفصیل: ہر مہینہ، تاریخ، وقت، رقم، طریقہ
 async function recordData(s) {
   const vs = vsOf(s.id).sort((a, b) => pKey(a.fee_year, a.fee_month) - pKey(b.fee_year, b.fee_month));
   const { data: pays } = await sb.from('fee_payments').select('*').eq('student_id', s.id).order('paid_at', { ascending: true });
@@ -913,7 +911,6 @@ function recordHTML(s, d, mode) {
   const rowsP = d.pays.map((p, i) => `<tr><td>${i+1}</td><td>${esc(p.receipt_no)}</td>
     <td>${new Date(p.paid_at).toLocaleDateString('en-GB')}</td><td>${new Date(p.paid_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</td>
     <td>${money(p.amount)}</td><td>${methodText(p.method)}</td></tr>`).join('') || '<tr><td colspan="6">—</td></tr>';
-  const head = mode === 'print' ? '' : '';
   return `<div class="school-top" style="text-align:center;font-weight:900;font-size:18px;color:#1d4ed8;border-bottom:3px double #1d4ed8">AL SUFFAH PUBLIC HIGH SCHOOL</div>
     <h3 style="text-align:center">${tx('payRec', 'both')} — ${esc(s.name)} (${esc(s.admission_no)}) · ${esc(cls(s.class_id))}</h3>
     <p style="text-align:center;font-size:12px">${esc(s.father_name || '')} · ${prettyDate(todayStr())}</p>
@@ -933,13 +930,14 @@ async function openRecord(s) {
     </div>
     <div class="tw" id="recBody" style="border:1px solid #ccc;padding:8px;background:#fff">${recordHTML(s, d, 'view')}</div>`);
   $('recPrev').onclick = () => openRecordPreview(s, d);
-  $('recPrint').onclick = () => { const p = paper(); printDoc(recordHTML(s, d, 'print'), p.size, p.orient, state.bl !== 'en'); };
+  $('recPrint').onclick = () => { const p = paper(); printDoc(recordHTML(s, d, 'print'), p.size, p.orient, state.bl !== 'en'); plog('record-print', `پیمنٹ ریکارڈ پرنٹ: ${s.name} (${s.admission_no})`); };
   $('recImg').onclick = async () => {
     try {
       const html = `<div class="page" style="width:794px;background:#fff;padding:14px;font-size:12px">${recordHTML(s, d, 'img')}</div>`;
       const blob = await makeBlobFromHTML(html);
       await shareBlob(blob, `record_${s.admission_no}.png`, recordText(s), s.mobile);
       logMsg(s, 'wa');
+      plog('record-image', `پیمنٹ ریکارڈ تصویر: ${s.name} (${s.admission_no})`);
     } catch (e) { if (e.name !== 'AbortError') toast('Failed: ' + e.message, true); }
   };
 }
@@ -961,9 +959,6 @@ function openRecordPreview(s, d) {
     <div class="box">${recordHTML(s, d, 'print')}</div>
   </body></html>`);
   w.document.close();
-}
-function recordText(s) {
-  return `Assalam o Alaikum!\nPayment record: ${s.name} (${s.admission_no})\nBalance: Rs. ${money(owedOf(s.id))}\n\nAl Suffah High School`;
 }
 
 async function refreshPayList() {
@@ -1015,7 +1010,7 @@ $('plPreview').onclick = () => {
     <div class="ma"><button class="btn b-dark" id="plPrint2">🖨 Print</button></div>`);
   $('plPrint2').onclick = () => printDoc(paymentsPrintBody(), p.size, p.orient, false);
 };
-$('plPrint').onclick = () => { const p = paper(); printDoc(paymentsPrintBody(), p.size, p.orient, false); };
+$('plPrint').onclick = () => { const p = paper(); printDoc(paymentsPrintBody(), p.size, p.orient, false); plog('payments-print', `ادائیگی ٹیبل پرنٹ: ${$('pFrom').value} → ${$('pTo').value}`); };
 $('plSendAll').onclick = () => {
   const sum = new Map(), rc = new Map();
   state.payList.forEach(p => { sum.set(p.student_id, (sum.get(p.student_id) || 0) + Number(p.amount)); rc.set(p.student_id, p.receipt_no); });
@@ -1027,7 +1022,6 @@ $('plSendAll').onclick = () => {
   startQueue('Send receipts (one by one)', list);
 };
 
-/* ایک ایک کر کے بھیجنے کی قطار */
 function startQueue(title, list) {
   qList = list; qIdx = 0; qLast = 0; state.queueTitle = title;
   drawQueue();
@@ -1052,7 +1046,6 @@ async function paymentById(id) {
   return p && s ? { p, s, r: { receipt: p.receipt_no, amount: p.amount, method: p.method, sid: s.id } } : null;
 }
 
-/* ---------- طالب علم کا مکمل ریکارڈ (پرانی تفصیل) ---------- */
 async function paymentDetail(s) { return openRecord(s); }
 function printPaymentDetail(s) {
   const vs = vsOf(s.id).sort((a, b) => pKey(a.fee_year, a.fee_month) - pKey(b.fee_year, b.fee_month));
@@ -1076,6 +1069,7 @@ async function savePay(id, oldAmt) {
     const { error: e2 } = await sb.rpc('fee_edit_payment', { p_payment: id, p_new: oldAmt });
     if (e2) throw e2;
   });
+  plog('payment-edit', `ادائیگی ترمیم (id ${id}): Rs. ${money(oldAmt)} → Rs. ${money(v)}`);
   toast('✅ Saved');
   $('modal').hidden = true;
   loadAll(); refreshPayList();
@@ -1105,12 +1099,14 @@ async function saveBill(vid) {
     }).eq('id', vid);
     if (e2) throw e2;
   });
+  const stu = state.students.find(x => x.id === old?.student_id);
+  plog('bill-edit', `بل ترمیم: ${stu ? stu.name + ' (' + stu.admission_no + ')' : vid} · ${old ? MU[old.fee_month-1] + ' ' + old.fee_year : ''}`);
   toast('✅ Saved');
   $('modal').hidden = true;
   loadAll();
 }
 
-/* ---------- فی رجسٹر (کلاس وار) ---------- */
+/* ---------- فی رجسٹر ---------- */
 function registerRows(classId) {
   const p = period();
   const list = state.students.filter(s => String(s.class_id) === String(classId) && secOk(s)).sort(byAdm);
@@ -1145,7 +1141,7 @@ function openRegister() {
     <div class="ma"><button class="btn b-dark" id="regPrint">🖨 Print</button></div>`);
   const draw = () => { $('regBody').innerHTML = registerHTML($('regC').value); };
   $('regC').onchange = draw;
-  $('regPrint').onclick = () => { const p = paper(); printDoc(registerHTML($('regC').value), p.size, p.orient, state.bl !== 'en'); };
+  $('regPrint').onclick = () => { const p = paper(); printDoc(registerHTML($('regC').value), p.size, p.orient, state.bl !== 'en'); plog('register-print', `فی رجسٹر پرنٹ: ${$('regC').value}`); };
   draw();
 }
 
@@ -1246,6 +1242,7 @@ async function setFeeAndRefresh(s, fee) {
     const { error: e2 } = await sb.rpc('fee_set_student_fee', { p_student: s.id, p_fee: prev });
     if (e2) throw e2;
   });
+  plog('fee-change', `${s.name} (${s.admission_no}) فیس: Rs. ${money(prev)} → Rs. ${money(fee)}`);
   toast('✅ Fee updated — bill, dues and defaulters updated');
   loadAll();
 }
@@ -1257,6 +1254,7 @@ async function setPctAndRefresh(s, pct) {
     const { error: e2 } = await sb.rpc('fee_set_student_fee', { p_student: s.id, p_fee: prev });
     if (e2) throw e2;
   });
+  plog('fee-percent', `${s.name} (${s.admission_no}) فیس ${pct}%`);
   toast(`✅ ${pct}% applied`);
   loadAll();
 }
@@ -1271,6 +1269,7 @@ async function applyBulkPct(pct) {
   pushUndo(`${ids.length} students: ${pct}%`, async () => {
     for (const x of prev) await sb.rpc('fee_set_student_fee', { p_student: x.id, p_fee: x.fee });
   });
+  plog('fee-bulk', `${ids.length} بچے فیس ${pct}%`);
   state.bChk.clear();
   toast(`✅ ${ids.length} students: ${pct}%`);
   loadAll();
@@ -1323,23 +1322,24 @@ document.addEventListener('click', async e => {
     case 'savePay': savePay(id, Number(t.dataset.amt || 0)); break;
     case 'editBill': if (s) openBillEdit(s); break;
     case 'saveBill': saveBill(Number(t.dataset.vid)); break;
-    case 'rePrint': { const x = await paymentById(id); if (x) printDoc(receiptHTML(x.r, x.s), 'A4', 'portrait', state.bl !== 'en'); break; }
+    case 'rePrint': { const x = await paymentById(id); if (x) { printDoc(receiptHTML(x.r, x.s), 'A4', 'portrait', state.bl !== 'en'); plog('receipt-print', `رسید پرنٹ: ${x.p.receipt_no}`); } break; }
     case 'pWa': case 'pSms': {
       const x = await paymentById(id);
       if (!x) break;
       const txt = rcptText(x.s, x.p.amount, x.p.receipt_no, owedOf(x.s.id));
       a === 'pWa' ? sendWa(x.s, txt) : sendSms(x.s, txt);
+      plog('receipt-send', `رسید ${a === 'pWa' ? 'WhatsApp' : 'SMS'}: ${x.s.name} · ${x.p.receipt_no}`);
       break;
     }
-    case 'prB': if (s) printBills([billFor(s)].filter(Boolean)); break;
+    case 'prB': if (s) { printBills([billFor(s)].filter(Boolean)); plog('bill-print', `بل پرنٹ: ${s.name} (${s.admission_no})`); } break;
     case 'imgB': if (s) openBillPreview(s, state.settings.bill_note_en || ''); break;
-    case 'waB': { const b = s && billFor(s); if (!b) return toast('No voucher', true); sendWa(s, billText(b)); break; }
-    case 'dWa': if (s) sendWa(s, defaultRemText(s)); break;
-    case 'dSms': if (s) sendSms(s, defaultRemText(s)); break;
+    case 'waB': { const b = s && billFor(s); if (!b) return toast('No voucher', true); sendWa(s, billText(b)); plog('bill-send', `بل WhatsApp: ${s.name} (${s.admission_no})`); break; }
+    case 'dWa': if (s) { sendWa(s, defaultRemText(s)); plog('reminder', `یاد دہانی WhatsApp: ${s.name} (${s.admission_no})`); } break;
+    case 'dSms': if (s) { sendSms(s, defaultRemText(s)); plog('reminder', `یاد دہانی SMS: ${s.name} (${s.admission_no})`); } break;
     case 'dCall': if (s) openM(`📞 ${s.name}`, `<div class="row2"><button class="btn b-wa" data-act="cWa" data-id="${s.id}">📱 WhatsApp call</button><button class="btn b-call" data-act="cSim" data-id="${s.id}">📞 SIM call</button></div>`); break;
     case 'cWa': if (s) callWa(s); break;
     case 'cSim': if (s) callSim(s); break;
-    case 'eDel': if (confirm('Delete this entry?')) { const { error } = await sb.from('expenses').delete().eq('id', id); if (error) toast(error.message, true); else loadExp(); } break;
+    case 'eDel': if (confirm('Delete this entry?')) { const { error } = await sb.from('expenses').delete().eq('id', id); if (error) toast(error.message, true); else { plog('expense-del', `خرچ/آمدن حذف (id ${id})`); loadExp(); } } break;
     case 'saveCls': {
       const old = state.classes.find(c => c.id === id);
       const v = Number($('cf' + id).value || 0);
@@ -1349,6 +1349,7 @@ document.addEventListener('click', async e => {
         const { error: e2 } = await sb.from('classes').update({ base_fee: old.base_fee }).eq('id', id);
         if (e2) throw e2;
       });
+      plog('class-fee', `${old ? old.name : id} کلاس فیس: Rs. ${money(v)}`);
       toast('✅ Class fee saved — default for new students'); loadAll(); break;
     }
     case 'pct': applyBulkPct(Number(t.dataset.pct)); break;
@@ -1393,7 +1394,7 @@ $('bQ').addEventListener('input', renderBills);
 $('rMin').addEventListener('input', e => state.defMin = e.target.value);
 $('rMax').addEventListener('input', e => state.defMax = e.target.value);
 $('rApply').onclick = renderDef;
-$('bAllBtn').onclick = () => printBills(filt().map(billFor).filter(Boolean));
+$('bAllBtn').onclick = () => { printBills(filt().map(billFor).filter(Boolean)); plog('bill-print-all', `کلاس کے سب بل پرنٹ: ${$('pC').value}`); };
 $('bSelBtn').onclick = () => printBills([...state.checked].map(id => state.students.find(x => x.id === id)).filter(Boolean).map(billFor).filter(Boolean));
 $('regBtn').onclick = openRegister;
 $('bulkImgBtn').onclick = () => {
@@ -1416,6 +1417,7 @@ document.addEventListener('click', async e => {
     const { error: e2 } = await sb.from('fee_settings').upsert({ id: 1, bill_note_ur: old.bill_note_ur || '', bill_note_en: old.bill_note_en || '' });
     if (e2) throw e2;
   });
+  plog('bill-note', 'بل کا نوٹ تبدیل');
   $('modal').hidden = true; toast('✅ Note saved'); loadAll();
 });
 $('remBtn').onclick = () => openM('✉️ Reminder text', `<textarea id="rTpl" rows="5">${esc(localStorage.getItem('remTplCustom') || DEFAULT_REMIND)}</textarea><p class="hint">{name} = name, {amount} = due</p><div class="ma"><button class="btn b-green" id="saveRemBtn">💾 Save</button></div>`);
@@ -1423,18 +1425,20 @@ document.addEventListener('click', e => { if (e.target.id === 'saveRemBtn') { lo
 $('dSendBtn').onclick = () => {
   const list = defList().filter(s => state.dChk.has(s.id));
   if (!list.length) return toast('Tick defaulters first', true);
-  startQueue('Reminders (one by one)', list.map(s => ({ s, run: () => sendWa(s, manualRemText(s)) })));
+  startQueue('Reminders (one by one)', list.map(s => ({ s, run: () => { sendWa(s, manualRemText(s)); plog('reminder', `یاد دہانی (دستی متن): ${s.name} (${s.admission_no})`); } })));
 };
 $('dPrintBtn').onclick = () => {
   const list = defList();
   const p = paper();
   printDoc(`<h3 style="text-align:center">Defaulter list — ${list.length}</h3><table class="list"><tr><th>#</th><th>Name</th><th>Adm</th><th>Class</th><th>Due</th></tr>${list.map((s, i) => `<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.admission_no)}</td><td>${esc(cls(s.class_id))}</td><td>${money(owedOf(s.id))}</td></tr>`).join('')}</table>`, p.size, p.orient, false);
+  plog('defaulters-print', `ڈیفالٹرز لسٹ پرنٹ: ${list.length}`);
 };
 $('eSaveBtn').onclick = async () => {
   const cat = $('eCat').value.trim(), amt = Number($('eAmt').value || 0);
   if (!cat || !(amt > 0)) return toast('Enter category and amount', true);
   const { error } = await sb.from('expenses').insert({ kind: $('eKind').value, category: cat, amount: amt, note: $('eNote').value.trim() || null, expense_date: $('eDate').value || todayStr() });
   if (error) return toast(error.message, true);
+  plog('expense', `${$('eKind').value === 'income' ? 'آمدن' : 'خرچ'}: ${cat} · Rs. ${money(amt)}`);
   $('eCat').value = ''; $('eAmt').value = ''; $('eNote').value = ''; toast('✅ Saved'); loadExp();
 };
 $('bCls').addEventListener('change', () => { state.bChk.clear(); renderBulk(); });
@@ -1445,7 +1449,6 @@ $('bSelAllBtn').onclick = () => {
   renderBulk();
 };
 $('bSelNoneBtn').onclick = () => { state.bChk.clear(); renderBulk(); };
-$('plSendAll').addEventListener('mouseenter', () => {});
 $('logout').onclick = () => sb.auth.signOut();
 $('lBtn').onclick = async () => {
   $('lMsg').textContent = '';

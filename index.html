@@ -96,6 +96,8 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
 #toast.show{opacity:1}
 #toast.err{background:var(--red)}
 .ocrBox{width:100%;min-height:90px;font-family:monospace;font-size:13px;direction:ltr;text-align:left}
+.lock{outline:3px solid #dc2626;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media print{
   .hint,.toolbar,.actions,header,#toast,.kpis,.alert,.dash,.fmt{display:none!important}
   body{background:#fff}
@@ -310,6 +312,23 @@ function toast(msg, err = false) {
   toast.timer = setTimeout(() => el.className = '', 3000);
 }
 
+/* ---------- آواز اور الرٹ (اجازت نہ ہونے والی انٹری پر) ---------- */
+function beep() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square'; o.frequency.value = 880; g.gain.value = 0.2;
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.25);
+  } catch (e) {}
+}
+function blockAlert(msg, el) {
+  beep();
+  if (el) { el.classList.add('lock'); setTimeout(() => el.classList.remove('lock'), 900); }
+  alert('⚠️ ' + msg);
+}
+
 const state = {
   user: null, inited: false, classes: [], students: [], att: new Map(),
   classId: 'all', date: '', seq: 0, msgLang: store.get('msgLang') || 'ur',
@@ -391,6 +410,9 @@ function classNameOf(id) { return (state.classes.find(c => c.id === id) || {}).n
 function classBase(id) { return Number((state.classes.find(c => c.id === id) || {}).base_fee || 0); }
 const remarkOf = code => REMARK_TYPES.find(x => x.k === code) || { k: code, en: code, ur: code, msgUr: '', msgEn: '' };
 const remarkLabel = code => lang === 'ur' ? remarkOf(code).ur : remarkOf(code).en;
+// سیکشن کا فلٹر: "all" پر سب، Green یا Yellow پر صرف متعلقہ
+const secPass = (s, sec) => !sec || sec === 'all' || sectionName(s.section) === sec;
+const curSec = () => ($('secPick') ? $('secPick').value : 'all');
 
 function messageText(name, status, date) {
   if (state.msgLang === 'en') {
@@ -541,15 +563,13 @@ async function loadDay() {
   state.classId = $('classPick').value || 'all';
   state.date = $('datePick').value || todayStr();
   store.set('lastClassId', state.classId);
-  const secSel = $('secPick') ? $('secPick').value : 'all';
 
   let q = sb.from('students').select('*').eq('is_active', true).eq('status', 'active');
   q = state.classId === 'all' ? q.in('class_id', state.classes.map(c => c.id)) : q.eq('class_id', Number(state.classId));
   const { data, error } = await q;
   if (seq !== state.seq) return;
   if (error) return toast(error.message, true);
-  // سیکشن کا فلٹر: "دونوں" پر سب، Green یا Yellow پر صرف متعلقہ بچے
-  state.students = (data || []).filter(s => secSel === 'all' || sectionName(s.section) === secSel).sort(byAdm);
+  state.students = (data || []).filter(s => secPass(s, curSec())).sort(byAdm);
   state.att = new Map();
   const ids = state.students.map(s => s.id);
 
@@ -619,7 +639,7 @@ function renderDashboard() {
     <div class="tw"><table>
       <tr><th>#</th><th>Name</th><th>Class</th><th>Adm</th><th>Days</th><th>A</th><th>L</th><th>T</th><th>Remarks</th><th>Send</th></tr>
       ${state.dash.map((d, i) => `<tr>
-        <td>${i + 1}</td><td><b>${esc(d.s.name)}</b></td><td>${esc(classNameOf(d.s.class_id))}</td>
+        <td>${i + 1}</td><td><b>${esc(d.s.name)}</b></td><td>${esc(classNameOf(d.s.class_id))}${sectionName(d.s.section) ? ' · ' + sectionName(d.s.section) : ''}</td>
         <td>${esc(d.s.admission_no)}</td><td><b class="warn">${d.days}</b></td>
         <td>${d.kinds.A}</td><td>${d.kinds.L}</td><td>${d.kinds.T}</td>
         <td>${state.remarkCount.get(d.s.id) || 0}</td>
@@ -810,7 +830,7 @@ async function openBarcodeScan() {
 }
 $('barcodeBtn').onclick = openBarcodeScan;
 
-/* ---------- ریمارکس (نیا): کلاس، سیکشن، طالب علم، مضمون، پیغام، پریویو ---------- */
+/* ---------- ریمارکس: کلاس، سیکشن، طالب علم، مضمون، پیغام، پریویو ---------- */
 const REMARK_SUBJECTS = ['اردو', 'انگلش', 'ریاضی', 'سائنس', 'اسلامیات', 'مطالعہ پاکستان', 'کمپیوٹر', 'جنرل سائنس', 'قرآن پاک', 'دیگر / Other'];
 const REMARK_MSG = {
   homework: 'محترم والدین!\nآپ کو مطلع کیا جاتا ہے کہ آپ کے بچے {name} نے آج {subject} کا ہوم ورک مکمل نہیں کیا۔ گزارش ہے کہ گھر پر اس کی تعلیمی سرگرمیوں پر توجہ دیں اور اسے روزانہ ہوم ورک مکمل کرنے کا پابند بنائیں۔ شکریہ!\nالصفہ ہائی سکول',
@@ -882,7 +902,7 @@ async function openRemarks(preS = null) {
     const { data, error } = await sb.from('students').select('*')
       .eq('class_id', Number(cls.value)).eq('status', 'active').eq('is_active', true);
     if (error) return toast(error.message, true);
-    rmList = (data || []).filter(s => sec.value === 'all' || sectionName(s.section) === sec.value).sort(byAdm);
+    rmList = (data || []).filter(s => secPass(s, sec.value)).sort(byAdm);
     stu.innerHTML = rmList.length
       ? rmList.map(s => `<option value="${s.id}">${esc(s.admission_no)} — ${esc(s.name)}</option>`).join('')
       : '<option value="">— کوئی طالب علم نہیں —</option>';
@@ -1534,7 +1554,7 @@ async function deleteStudent(s) {
 }
 $('addBtn').onclick = () => openStudentForm();
 
-/* ================= امپورٹ: CSV، تصویر اور PDF — سب کے لیے ایک ہی طریقہ ================= */
+/* ================= امپورٹ: CSV، تصویر اور PDF ================= */
 const HEAD_KEYS = [
   ['sno', n => /^(sr|s no|sno|serial)( no)?$/.test(n)],
   ['admission_date', n => /adm/.test(n) && /date/.test(n)],
@@ -1564,7 +1584,6 @@ function mapHeaders(headers) {
   });
   return out;
 }
-// ہیڈنگ میچ نہ ہو تو کالم کے ڈیٹا سے اندازہ
 const GUESS = {
   admission_no: v => /^\d{2,6}$/.test(v),
   name: v => /^[A-Za-z][A-Za-z .'-]{2,}$/.test(v),
@@ -1597,7 +1616,6 @@ function guessMissing(map, body) {
   }
 }
 function normClassKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
-// "6th" / "Class 6" / "6" → سافٹ ویئر کی کلاس (مثلاً Class 6)
 function matchClass(raw) {
   const r = String(raw || '').trim();
   if (!r) return null;
@@ -1631,7 +1649,6 @@ function parseCSV(text) {
   if (cur.length || row.length) { row.push(cur); rows.push(row); }
   return rows.filter(r => r.some(x => String(x).trim() !== ''));
 }
-// تاریخ: جو بھی شکل ہو کوشش کرتا ہے؛ نہ پڑھی جا سکے تو خالی (رکاوٹ نہیں)
 function parseDate(v) {
   const s = String(v || '').trim();
   if (!s) return null;
@@ -1663,13 +1680,12 @@ function normSec(v) {
   const s = String(v || '').trim();
   return /^green$/i.test(s) ? 'Green' : /^yellow$/i.test(s) ? 'Yellow' : '';
 }
-// کوئی بھی جدول (CSV، تصویر یا PDF سے) → قابلِ ترمیم قطاریں
 function rowsFromTable(table, fileName) {
   table = (table || []).filter(r => r.some(c => String(c).trim() !== ''));
   if (!table.length) return { err: `${fileName}: فائل خالی ہے / File empty` };
   let body = table.slice(1), map = mapHeaders(table[0]);
   if (['admission_no', 'name', 'class'].filter(k => map[k] !== undefined).length < 2) {
-    body = table; map = {}; // پہلی لائن ہیڈنگ نہیں، ڈیٹا ہے
+    body = table; map = {};
   }
   guessMissing(map, body);
   if (map.admission_no === undefined || map.name === undefined) {
@@ -1723,7 +1739,6 @@ function photoLines(ws) {
   lines.forEach(L => L.words.sort((a, b) => a.xc - b.xc));
   return lines;
 }
-// ہیڈنگ کی لائن: وہ لائن جس میں کالم کے ناموں جیسے کئی الفاظ ہوں
 const OCR_HDR = /^(adm|admiss|admission|date|name|students|student|birth|dob|father|fathers|whatsap|whatsapp|phone|mobile|sim|address|gender|class|admitted|section|sno|serial|no|sr|age)/;
 function photoHeaderLine(lines) {
   let best = null, bestScore = 0;
@@ -1733,7 +1748,6 @@ function photoHeaderLine(lines) {
   });
   return bestScore >= 3 ? best : null;
 }
-// الفاظ کو قریب کی جگہ کے مطابق خانوں میں جوڑتا ہے (خالی جگہ بڑی ہو تو نیا خانہ)
 function clusterCells(words) {
   const ws = [...words].sort((a, b) => a.x0 - b.x0);
   if (!ws.length) return [];
@@ -1755,7 +1769,6 @@ function nearestIdx(centers, x) {
   centers.forEach((c, i) => { const d = Math.abs(c - x); if (d < bd) { bd = d; best = i; } });
   return best;
 }
-// ایک صفحے کی OCR معلومات سے جدول: ہیڈنگ ملے تو اسی کے کالم، ورنہ خانوں کی بنیاد پر
 function ocrTable(data) {
   const ws = photoWords(data);
   if (!ws.length) return [];
@@ -1780,7 +1793,6 @@ function ocrTable(data) {
 }
 const isPdfFile = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 const isImgFile = f => (f.type || '').startsWith('image/') || /\.(png|jpe?g|webp|bmp)$/i.test(f.name);
-// تصویر یا PDF کے تمام صفحات OCR کر کے ایک جدول
 async function ocrFile(f, onProg) {
   if (typeof Tesseract === 'undefined') throw new Error('OCR library not loaded. Check internet.');
   let pages = [];
@@ -1804,7 +1816,6 @@ async function ocrFile(f, onProg) {
     onProg(`صفحہ ${i + 1} / ${pages.length} کا متن`);
     const { data } = await Tesseract.recognize(pages[i], 'eng');
     let rows = ocrTable(data);
-    // دوسرے صفحے کی دہرائی ہوئی ہیڈنگ ہٹا دیں
     if (i > 0 && rows.length && hdrHits(rows[0]) >= 3) rows = rows.slice(1);
     table = table.concat(rows);
   }
@@ -1821,7 +1832,6 @@ function impSync() {
     if (r) r[el.dataset.f] = el.value;
   });
 }
-// اوپر کلاس اور سیکشن کے خانے: چنی ہوئی قیمت سب قطاروں پر
 function impApplyOverrides() {
   const c = $('impCls') ? $('impCls').value : 'file';
   const s = $('impSec') ? $('impSec').value : 'file';
@@ -1870,7 +1880,6 @@ function impSetRows(rows, msgs) {
   $('impReport').innerHTML = msgs.map(m => `<p class="hint">${esc(m)}</p>`).join('');
   impRenderPreview();
 }
-// چنی ہوئی ہر فائل (CSV، تصویر یا PDF) کو ایک ہی طریقے سے پڑھتا ہے
 async function impLoadFiles() {
   const files = [...$('impFiles').files];
   if (!files.length) return toast('پہلے فائل چنیں', true);

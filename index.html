@@ -283,6 +283,10 @@ const normalizePK = num => {
 const isValidMobile = n => /^92\d{10}$/.test(normalizePK(n));
 const smsNum = s => isValidMobile(s.sim_number || '') ? s.sim_number : s.mobile;
 const sectionName = sec => (sec === 'Green' || sec === 'Yellow') ? sec : '';
+const DEFAULT_ADDR = DEFAULT_ADDRESS;
+
+// سرگرمی کا ریکارڈ (perm.js کا permLog)
+function plog(action, detail) { if (window.permLog) window.permLog('attendance', action, detail); }
 
 const TX = {
   allClasses: ['All classes', 'تمام کلاسیں'],
@@ -410,7 +414,6 @@ function classNameOf(id) { return (state.classes.find(c => c.id === id) || {}).n
 function classBase(id) { return Number((state.classes.find(c => c.id === id) || {}).base_fee || 0); }
 const remarkOf = code => REMARK_TYPES.find(x => x.k === code) || { k: code, en: code, ur: code, msgUr: '', msgEn: '' };
 const remarkLabel = code => lang === 'ur' ? remarkOf(code).ur : remarkOf(code).en;
-// سیکشن کا فلٹر: "all" پر سب، Green یا Yellow پر صرف متعلقہ
 const secPass = (s, sec) => !sec || sec === 'all' || sectionName(s.section) === sec;
 const curSec = () => ($('secPick') ? $('secPick').value : 'all');
 
@@ -770,6 +773,8 @@ async function setStatus(id, status, silent = false) {
     await sb.from('attendance_audit_logs').insert({
       attendance_id: rec ? rec.id : null, student_id: id, old_status: prev, new_status: status, changed_by: state.user.id
     });
+    const stu = state.students.find(x => x.id === id);
+    plog('attendance', `${stu ? stu.name + ' (' + stu.admission_no + ')' : id}: ${prev} → ${status} · ${prettyDate(state.date)}`);
   }
   if (!silent) { await loadAlerts(); await loadDashboard(); render(); }
 }
@@ -778,6 +783,7 @@ $('markAllBtn').onclick = async () => {
   state.students.forEach(s => state.att.set(s.id, 'P'));
   render();
   const { error } = await saveAtt(state.students.map(s => ({ student_id: s.id, status: 'P' })));
+  if (!error) plog('attendance', `سب حاضر / all present · ${prettyDate(state.date)} · ${state.students.length} بچے`);
   toast(error ? error.message : '✅ All students marked present', !!error);
 };
 $('resetDayBtn').onclick = async () => {
@@ -786,6 +792,7 @@ $('resetDayBtn').onclick = async () => {
   const ids = state.students.map(s => s.id);
   const { error } = await sb.from('attendance').delete().eq('date', state.date).in('student_id', ids);
   if (error) return toast(error.message, true);
+  plog('attendance', `حاضری ری سیٹ / reset · ${prettyDate(state.date)}`);
   toast('♻️ Attendance reset');
   loadDay();
 };
@@ -809,6 +816,7 @@ async function openBarcodeScan() {
     const s = state.students.find(x => String(x.barcode || x.admission_no).trim() === String(code).trim());
     if (!s) return toast('Student not found: ' + code, true);
     await setStatus(s.id, 'P', true);
+    plog('attendance', `بار کوڈ حاضری: ${s.name} (${s.admission_no})`);
     $('barLog').insertAdjacentHTML('beforeend', `<span class="chip P">✅ ${esc(s.name)}</span>`);
     $('barMsg').textContent = `✅ ${s.name}`;
   };
@@ -930,6 +938,7 @@ async function openRemarks(preS = null) {
       subject: type === 'other' ? null : $('rmSubj').value, detail: detail || null, created_by: state.user.id
     });
     if (error) return toast(error.message, true);
+    plog('remarks', `ریمارک: ${s.name} (${s.admission_no}) · ${remarkOf(type).en}${type !== 'other' ? ' · ' + $('rmSubj').value : ''}`);
     toast('✅ Remark saved');
     await loadRemarkCounts();
     loadHist();
@@ -979,10 +988,12 @@ async function loadHwList() {
 async function saveHomework() {
   const cid = Number($('hwCls').value), subj = $('hwSubj').value.trim(), task = $('hwTask').value.trim();
   if (!subj || !task) return toast('Enter subject and task', true);
+  const hwDate = $('hwDate').value || state.date;
   const { error } = await sb.from('homework').insert({
-    class_id: cid, subject: subj, task, hw_date: $('hwDate').value || state.date, created_by: state.user.id
+    class_id: cid, subject: subj, task, hw_date: hwDate, created_by: state.user.id
   });
   if (error) return toast(error.message, true);
+  plog('homework', `ہوم ورک محفوظ: ${classNameOf(cid)} · ${subj} · ${prettyDate(hwDate)}`);
   $('hwSubj').value = ''; $('hwTask').value = '';
   toast('✅ Homework saved');
   loadHwList();
@@ -993,6 +1004,7 @@ document.addEventListener('click', async e => {
   if (!confirm('Delete this homework?')) return;
   const { error } = await sb.from('homework').delete().eq('id', Number(d.dataset.hwdel));
   if (error) return toast(error.message, true);
+  plog('homework', `ہوم ورک حذف (id ${d.dataset.hwdel})`);
   loadHwList();
 });
 async function sendHwToParents(channel) {
@@ -1110,6 +1122,7 @@ function openExitForm(s) {
     if (e1) return toast(e1.message, true);
     const { error: e2 } = await sb.from('student_exits').insert({ student_id: s.id, action: 'exit', reason, note, action_date: date, created_by: state.user.id });
     if (e2) return toast(e2.message, true);
+    plog('records', `خارج: ${s.name} (${s.admission_no}) · ${reason}`);
     closeModal();
     toast('🚪 Student exited. Record kept.');
     loadDay();
@@ -1166,6 +1179,8 @@ document.addEventListener('click', async e => {
     const { error } = await sb.from('students').update({ status: 'active', exit_date: null, exit_reason: null, exit_note: null }).eq('id', id);
     if (error) return toast(error.message, true);
     await sb.from('student_exits').insert({ student_id: id, action: 'reactivate', reason: 'Re-admission', action_date: todayStr(), created_by: state.user.id });
+    const stu = recList.find(x => x.id === id);
+    plog('records', `دوبارہ داخلہ: ${stu ? stu.name + ' (' + stu.admission_no + ')' : id}`);
     toast('♻️ Student reactivated');
     openRecords();
     loadDay();
@@ -1293,6 +1308,7 @@ async function openFaceRegister(s) {
       const { error } = await sb.from('students').update({ face_descriptor: desc }).eq('id', s.id);
       if (error) return toast(error.message, true);
       s.face_descriptor = desc;
+      plog('attendance', `چہرہ رجسٹر: ${s.name} (${s.admission_no})`);
       stop(); closeModal(); toast('✅ Face saved');
     } catch (e) { toast('Error: ' + e.message, true); }
   };
@@ -1329,6 +1345,7 @@ async function openFaceCheckin() {
             if (s && !done.has(id)) {
               done.add(id);
               await setStatus(id, 'P', true);
+              plog('attendance', `چہرے سے حاضری: ${s.name} (${s.admission_no})`);
               $('checked').insertAdjacentHTML('beforeend', `<span class="chip P">✅ ${esc(s.name)}</span>`);
               $('faceMsg').textContent = `✅ ${s.name}`;
             }
@@ -1435,6 +1452,7 @@ function openStudentForm(s = null) {
     if (row.sim_number && !isValidMobile(row.sim_number)) return toast(t('errPhone'), true);
     const res = s ? await sb.from('students').update(row).eq('id', s.id) : await sb.from('students').insert(row);
     if (res.error) return toast(res.error.code === '23505' ? t('dupAdm') : res.error.message, true);
+    plog('admission', `${s ? 'ترمیم' : 'نیا داخلہ'}: ${row.name} (${row.admission_no}) · ${classNameOf(row.class_id)}`);
     closeModal();
     toast(t('saved'));
     loadDay();
@@ -1549,6 +1567,7 @@ async function deleteStudent(s) {
   if (!confirm(`Remove ${s.name} from the list? Past records will be kept.`)) return;
   const { error } = await sb.from('students').update({ is_active: false }).eq('id', s.id);
   if (error) return toast(error.message, true);
+  plog('admission', `حذف (فہرست سے): ${s.name} (${s.admission_no})`);
   toast('🗑️ Removed from the list');
   loadDay();
 }
@@ -1978,6 +1997,7 @@ async function impImportNow() {
     const n = rows.length;
     IMP.imported += n;
     IMP.plan = null;
+    plog('admission', `امپورٹ: ${n} بچے`);
     toast(`✅ ${n} students imported`);
     loadDay();
     if (impMode() === 'one') {
@@ -2173,9 +2193,12 @@ async function openReport(kind) {
           </td></tr>`).join('')}
       </table>`);
     $('repPrint').onclick = () => { document.body.classList.add('print-modal'); window.print(); };
-    $('repCsv').onclick = () => downloadCSV(`report_${start}_${end}.csv`,
-      ['Admission No', 'Name', 'Present', 'Absent', 'Leave', 'Late', 'Records', 'Attendance %'],
-      repRows.map(x => [x.adm, x.name, x.P, x.A, x.L, x.T, x.total, x.pct + '%']));
+    $('repCsv').onclick = () => {
+      plog('reports', `رپورٹ CSV: ${kind} · ${prettyDate(start)} – ${prettyDate(end)}`);
+      downloadCSV(`report_${start}_${end}.csv`,
+        ['Admission No', 'Name', 'Present', 'Absent', 'Leave', 'Late', 'Records', 'Attendance %'],
+        repRows.map(x => [x.adm, x.name, x.P, x.A, x.L, x.T, x.total, x.pct + '%']));
+    };
   } catch (err) { toast('Report failed: ' + err.message, true); }
 }
 window.addEventListener('afterprint', () => document.body.classList.remove('print-modal'));
@@ -2185,6 +2208,7 @@ $('monthlyBtn').onclick = () => openReport('monthly');
 
 $('csvBtn').onclick = () => {
   if (!state.students.length) return toast('No data to export.', true);
+  plog('reports', `حاضری CSV: ${prettyDate(state.date)}`);
   downloadCSV(`attendance_${state.date}.csv`, ['Admission No', 'Name', 'Mobile', 'Status'],
     state.students.map(s => [s.admission_no, s.name, s.mobile, statusLabelOf(state.att.get(s.id) || 'P')]));
 };
@@ -2239,6 +2263,7 @@ $('backupBtn').onclick = async () => {
       fee_vouchers: fv, fee_payments: fp, fee_payment_allocations: fa, fee_settings: fs, expenses: ex,
       student_exits: exits, student_remarks: remarks, homework: hw
     };
+    plog('settings', 'بیک اپ ڈاؤن لوڈ');
     downloadBlob(`backup_${todayStr()}.json`, new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     toast(t('backupDone'));
   } catch (err) { toast(err.message, true); }
@@ -2252,6 +2277,7 @@ $('restoreFile').onchange = async e => {
   try {
     toast(t('working'));
     await restoreData(JSON.parse(await file.text()));
+    plog('settings', 'بیک اپ بحال / restore');
     toast(t('restored'));
     await loadClasses();
     await loadDay();

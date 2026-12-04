@@ -71,6 +71,7 @@ tr.rowR td{background:#fecaca!important}
 .copy .st{text-align:center;font-weight:bold;border:1px solid #000;margin:3px 0;padding:2px;font-size:12px}
 .copy .sig{display:flex;justify-content:flex-end;margin-top:6mm;font-size:11px}
 .copy .note{font-size:10px;border-top:1px dashed #666;margin-top:3px;padding-top:2px}
+.copy .pd{font-size:10px;border-top:1px dashed #666;margin-top:3px;padding-top:2px;line-height:1.5;text-align:right}
 .adv{text-align:center;color:#065f46;font-weight:bold;font-size:11px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:10px;z-index:50}
 .mbox{background:#fff;border-radius:14px;padding:16px;width:min(900px,100%);max-height:90vh;overflow:auto}
@@ -185,7 +186,7 @@ tr.rowR td{background:#fecaca!important}
 
   <section id="tab-bills" class="tab" hidden>
     <div class="card">
-      <div class="help">📌 <b>🖨 All bills of class</b> prints the selected class (and section) with the bills-per-page you choose. <b>🗂 فی رجسٹر</b> prints the class register. <b>📷</b> makes a coloured bill picture with a note for WhatsApp.</div>
+      <div class="help">📌 <b>🖨 All bills of class</b> prints the selected class (and section) with the bills-per-page you choose. <b>🗂 فی رجسٹر</b> prints the class register. <b>📷</b> makes a bill picture (student copy) with a note for WhatsApp.</div>
       <div class="row2">
         <input id="bQ" style="flex:1" placeholder="Name / admission / mobile">
         <button class="btn b-purple" id="bAllBtn">🖨 All bills of class</button>
@@ -309,9 +310,12 @@ const pad = n => String(n).padStart(2, '0');
 const MU = ['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'];
 const ME = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const pKey = (y, m) => y * 100 + m;
+const OPEN_Y = 2000, OPEN_M = 1;
+const isOpen = x => x.fee_year === OPEN_Y && x.fee_month === OPEN_M;
 const isDigits = s => /^\d+$/.test(s);
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
 const prettyDate = s => { const [y, m, d] = String(s).split('-'); return `${d}/${m}/${y}`; };
+const dShort = iso => { const d = new Date(iso); return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)}`; };
 const admNum = s => { const n = parseInt(String(s.admission_no).replace(/\D/g, ''), 10); return isNaN(n) ? Infinity : n; };
 const byAdm = (a, b) => (admNum(a) - admNum(b)) || String(a.admission_no).localeCompare(String(b.admission_no));
 const EXP_CATS = ['Electricity bill','Water bill','Exam expense','Laptop expense','Laptop repairing','Construction','Chair repairing','Teacher meal','Sports goods','Generator petrol','Solar plant expense','Water pipe','Broom','Software renewal','School renewal','Board renewal','Teacher tour rent'];
@@ -319,7 +323,6 @@ const METHODS = [['cash','Cash'],['bank','Bank'],['easypaisa','EasyPaisa'],['jaz
 const methodText = m => (METHODS.find(x => x[0] === m) || [0, 'Cash'])[1];
 const DEFAULT_REMIND = 'محترم والدین، السلام علیکم! {name} کی فیس کا بقایا {amount} روپے ہے۔ براہ کرم جلد جمع کروائیں۔ شکریہ۔ الصفہ پبلک ہائی اسکول';
 
-/* ---------- سرگرمی کا ریکارڈ (perm.js) ---------- */
 function plog(action, detail) { if (window.permLog) window.permLog('fees', action, detail); }
 
 /* ---------- ترجمہ ---------- */
@@ -335,10 +338,9 @@ const TX = {
   advNote: ['Advance adjusted this month', 'ایڈوانس رقم اس ماہ ایڈجسٹ کی گئی'],
   receipt: ['Fee receipt', 'فیس رسید'], rcpt: ['Receipt', 'رسید'], date: ['Date', 'تاریخ'], time: ['Time', 'وقت'],
   amount: ['Amount', 'رقم'], method: ['Method', 'طریقہ'], recv: ['Received', 'وصول شدہ'], rem: ['Balance', 'باقی'],
-  pastDue: ['Previous months due', 'پچھلے مہینوں کا بقایا'], total: ['Total', 'کل'],
-  payRec: ['Payment record', 'پیمنٹ ریکارڈ'], month: ['Month', 'مہینہ'], fee2: ['Fee', 'فیس'], discount: ['Discount', 'رعایت'],
-  fine2: ['Fine', 'جرمانہ'], advance: ['Advance', 'ایڈوانس'], billed: ['Billed', 'واجب'], dates: ['Dates & paid', 'تاریخیں اور ادائیگی'],
-  paid: ['Paid', 'ادا'], due: ['Due', 'بقایا']
+  pastDue: ['Previous due', 'پچھلا بقایا'], total: ['Total', 'کل'],
+  payDet: ['Payment details', 'ادائیگی کی تفصیل'],
+  payRec: ['Payment record', 'پیمنٹ ریکارڈ']
 };
 let lang = 'en';
 const tx = (k, mode) => {
@@ -348,6 +350,8 @@ const tx = (k, mode) => {
   if (mode === 'ur') return `<span class="ur">${u}</span>`;
   return `<span class="ur">${u}</span> / ${e}`;
 };
+// انگریزی موڈ میں بھی یہ لیبل اردو کے ساتھ دکھائے جاتے ہیں
+const bi = (k, mode) => tx(k, mode === 'en' ? 'both' : mode);
 const lab = k => tx(k, state.bl);
 
 /* ---------- حالت ---------- */
@@ -356,7 +360,8 @@ const state = {
   setSel: null, qSel: null, rcpt: null, checked: new Set(), bChk: new Set(), dChk: new Set(),
   ml: 'en', bl: 'en', uiLang: 'en',
   defFilter: 'unpaid', defMin: '', defMax: '', payMode: 'today', payList: [],
-  feeIncome: 0, colorOn: true, curTab: 'gen', exitedAll: [], undo: [], prSel: null
+  feeIncome: 0, colorOn: true, curTab: 'gen', exitedAll: [], undo: [],
+  allocBy: new Map(), payDate: new Map(), queueTitle: ''
 };
 try {
   state.ml = localStorage.getItem('mlang') || 'en';
@@ -507,7 +512,7 @@ function callSim(s) {
 function billText(b) {
   const note = b.note ? `\n\n${b.note}` : '';
   if (state.ml === 'en') {
-    return `Assalam o Alaikum!\nFee slip: ${b.s.name} (${b.s.admission_no})\n${ME[b.m-1]} ${b.y}\nMonthly fee: ${money(b.v.base_fee)}\nPrevious dues: ${money(b.prevAmt)}\nTotal payable: ${money(b.total)}\nPaid: ${money(b.paid)}\nTotal balance: ${money(b.rem)}${note}\n\nAl Suffah High School`;
+    return `Assalam o Alaikum!\nFee slip: ${b.s.name} (${b.s.admission_no})\n${ME[b.m-1]} ${b.y}\nMonthly fee: ${money(b.v.base_fee)}\nPrevious due / پچھلا بقایا: ${money(b.prevAmt)}\nTotal payable: ${money(b.total)}\nPaid: ${money(b.paid)}\nTotal balance: ${money(b.rem)}${note}\n\nAl Suffah High School`;
   }
   return `السلام علیکم!\n${b.s.name} کی ${MU[b.m-1]} ${b.y} کی فیس:\nماہانہ فیس: ${money(b.v.base_fee)}\nپچھلا بقایا: ${money(b.prevAmt)}\nکل واجب الادا: ${money(b.total)}\nادا شدہ: ${money(b.paid)}\nکل بیلنس: ${money(b.rem)}${note}\n\nالصفہ پبلک ہائی اسکول`;
 }
@@ -535,7 +540,18 @@ function makeBill(s, y, m) {
   const total = prevAmt + Number(v.amount_due || 0);
   const rem = prevAmt + Number(v.outstanding || 0);
   const paid = Math.max(0, total - rem);
-  return { s, v, y, m, older, prevAmt, total, paid, rem, cls: cls(s.class_id), due: `10/${pad(m)}/${y}`, note: '' };
+  // ادائیگی کی تفصیل: ہر مہینے کی رقم اور تاریخ
+  const payLines = vs
+    .filter(x => (state.allocBy.get(x.id) || []).length)
+    .sort((a, b) => pKey(a.fee_year, a.fee_month) - pKey(b.fee_year, b.fee_month))
+    .map(x => ({
+      y: x.fee_year, m: x.fee_month,
+      items: state.allocBy.get(x.id).filter(i => i.at)
+        .sort((p, q) => new Date(p.at) - new Date(q.at))
+        .map(i => ({ amt: i.amt, d: dShort(i.at) }))
+    }))
+    .filter(pl => pl.items.length);
+  return { s, v, y, m, older, prevAmt, total, paid, rem, cls: cls(s.class_id), due: `10/${pad(m)}/${y}`, note: '', payLines };
 }
 const billFor = s => { const p = period(); return makeBill(s, p.y, p.m); };
 const monthLbl = (m, y, mode) => mode === 'en' ? `${ME[m-1]} ${y}` : mode === 'ur' ? `${MU[m-1]} ${y}` : `${MU[m-1]} ${y} (${ME[m-1]} ${y})`;
@@ -552,8 +568,15 @@ function billCopy(labelKey, b) {
   let older = '';
   if (b.older.length) {
     older = showDetail
-      ? `<table>${b.older.map(x => row(`${monthLbl(x.fee_month, x.fee_year, mode)} — ${tx('dueLbl', mode)}`, money(x.outstanding))).join('')}</table>`
-      : `<table>${row(tx('pastDue', mode), money(b.prevAmt))}</table>`;
+      ? `<table>${b.older.map(x => row(isOpen(x) ? bi('pastDue', mode) : `${monthLbl(x.fee_month, x.fee_year, mode)} — ${tx('dueLbl', mode)}`, money(x.outstanding))).join('')}</table>`
+      : `<table>${row(bi('pastDue', mode), money(b.prevAmt))}</table>`;
+  }
+  let pay = '';
+  if (b.payLines && b.payLines.length) {
+    const pm = mode === 'ur' ? 'ur' : 'both';
+    pay = `<div class="pd"><b>${bi('payDet', mode)}</b>${b.payLines.map(pl =>
+      `<div>${isOpen(pl) ? tx('pastDue', pm) : monthLbl(pl.m, pl.y, pm)}: ${pl.items.map(i => `${money(i.amt)} (${i.d})`).join('، ')}</div>`
+    ).join('')}</div>`;
   }
   const note = (state.bl === 'ur' ? state.settings.bill_note_ur : state.settings.bill_note_en) || state.settings.bill_note_en || '';
   return `<div class="copy">
@@ -581,6 +604,7 @@ function billCopy(labelKey, b) {
     ${Number(v.credit_applied) > 0 ? `<div class="adv">${tx('advNote', mode)}</div>` : ''}
     <div class="st">${statusTxt(b, mode)}</div>
     <div style="font-size:11px">${tx('dueDate', mode)}: ${b.due}</div>
+    ${pay}
     ${note ? `<div class="note">${esc(note)}</div>` : ''}
     ${b.note ? `<div class="note" style="font-weight:bold">${esc(b.note)}</div>` : ''}
     <div class="sig"><span>${tx('sigA', mode)}${state.settings.accountant_name ? '<br>' + esc(state.settings.accountant_name) : ''}<br>______________</span></div>
@@ -613,6 +637,7 @@ function printDoc(body, size, orient, dirRtl) {
   .copy .st{text-align:center;font-weight:bold;border:1px solid #000;margin:3px 0;padding:2px;font-size:12px}
   .copy .sig{display:flex;justify-content:flex-end;margin-top:6mm;font-size:11px}
   .copy .note{font-size:10px;border-top:1px dashed #666;margin-top:3px;padding-top:2px}
+  .copy .pd{font-size:10px;border-top:1px dashed #666;margin-top:3px;padding-top:2px;line-height:1.5}
   .adv{text-align:center;color:#065f46;font-weight:bold;font-size:11px}
   .school-top{text-align:center;font-weight:900;font-size:18px;border-bottom:3px double #1d4ed8;padding-bottom:4px;margin-bottom:6px;color:#1d4ed8}
   </style></head><body>${body}</body></html>`);
@@ -632,9 +657,9 @@ function printBills(bills) {
   printDoc(html, p.size, p.orient, state.bl !== 'en');
 }
 
-/* ---------- بل کی تصویر ---------- */
+/* ---------- بل کی تصویر (صرف طالب علم کی کاپی) ---------- */
 function billImageHTML(b) {
-  return `<div class="page" style="width:794px;height:560px">${pairRow(b)}</div>`;
+  return `<div class="page" style="width:560px;background:#fff;padding:10px;font-size:13px">${billCopy('stuCopy', b)}</div>`;
 }
 async function makeBlobFromHTML(html) {
   if (typeof html2canvas === 'undefined') throw new Error('Image library not loaded');
@@ -645,52 +670,67 @@ async function makeBlobFromHTML(html) {
     return await new Promise(r => cv.toBlob(r, 'image/png'));
   } finally { box.innerHTML = ''; }
 }
-async function shareBlob(blob, fileName, text, phoneData) {
+// تصویر پہلے سے تیار ہو، پھر بٹن کے کلک پر فوراً Share کھلے (موبائل کی اجازت برقرار رہتی ہے)
+function shareReady(blob, fileName, text, s) {
   const file = new File([blob], fileName, { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    await navigator.share({ files: [file], text });
-    return 'shared';
+    navigator.share({ files: [file], text })
+      .then(() => { logMsg(s, 'wa'); plog('share-picture', `${s.name} (${s.admission_no}) · ${fileName}`); })
+      .catch(e => { if (e.name !== 'AbortError') toast('Share failed: ' + e.message, true); });
+    return;
   }
   downloadBlob(fileName, blob);
-  window.open(`https://wa.me/${normalizePK(phoneData)}?text=${encodeURIComponent(text)}`, '_blank');
+  window.open(`https://wa.me/${normalizePK(s.mobile)}?text=${encodeURIComponent(text)}`, '_blank');
+  logMsg(s, 'wa');
   toast('تصویر ڈاؤن لوڈ ہو گئی۔ واٹس ایپ چیٹ میں خود منسلک کریں۔');
-  return 'downloaded';
 }
+
+// بل کی تصویر، نوٹ اور پیغام کا پریویو
 function openBillPreview(s, note) {
   const b0 = billFor(s);
   if (!b0) return toast('No voucher for this month', true);
+  const fn = `fee_${s.admission_no}_${b0.m}_${b0.y}.png`;
   openM('📷 بل کا پریویو / Bill preview', `
-    <div class="help">📌 بل کی تصویر، پیغام اور نوٹ دیکھیں۔ نوٹ جو بھی لکھیں گے وہ تصویر اور پیغام دونوں میں جائے گا۔</div>
+    <div class="help">📌 تصویر میں طالب علم کی کاپی ہے۔ نوٹ جو بھی لکھیں گے وہ تصویر اور پیغام دونوں میں جائے گا۔</div>
     <div class="tw" id="bpBox" style="border:1px solid #ccc;padding:6px;background:#fff">${billImageHTML(b0)}</div>
     <label style="margin-top:8px">📝 نوٹ / Note
       <textarea id="bpNote" rows="3">${esc(note || '')}</textarea></label>
     <label style="margin-top:8px">💬 پیغام کا پریویو / Message preview
       <textarea id="bpMsg" rows="7" style="direction:rtl">${esc(billText(b0))}</textarea></label>
     <div class="ma">
-      <button class="btn b-teal" id="bpShare">📷 Share picture + message</button>
+      <button class="btn b-teal" id="bpShare" disabled>⏳ تصویر تیار ہو رہی ہے</button>
       <button class="btn b-wa" id="bpText">💬 Message only</button>
-      <button class="btn b-dark" id="bpDl">⬇ Download picture</button>
+      <button class="btn b-dark" id="bpDl" disabled>⬇ Download picture</button>
     </div>`);
+  let blob = null, gen = 0, timer = null;
+  const setReady = ok => {
+    $('bpShare').disabled = !ok; $('bpDl').disabled = !ok;
+    $('bpShare').textContent = ok ? '📷 Share picture + message' : '⏳ تصویر تیار ہو رہی ہے';
+  };
+  const build = async () => {
+    const id = ++gen;
+    const b = { ...b0, note: $('bpNote').value.trim() };
+    setReady(false);
+    try {
+      const bl = await makeBlobFromHTML(billImageHTML(b));
+      if (id === gen) { blob = bl; setReady(true); }
+    } catch (e) { toast('Image failed: ' + e.message, true); }
+  };
   $('bpNote').addEventListener('input', () => {
     const b = { ...b0, note: $('bpNote').value.trim() };
     $('bpMsg').value = billText(b);
     $('bpBox').innerHTML = billImageHTML(b);
+    setReady(false);
+    clearTimeout(timer);
+    timer = setTimeout(build, 500);
   });
-  const send = async mode => {
-    const b = { ...b0, note: $('bpNote').value.trim() };
-    if (mode === 'text') return sendWa(b.s, $('bpMsg').value);
-    try {
-      const blob = await makeBlobFromHTML(billImageHTML(b));
-      const fn = `fee_${b.s.admission_no}_${b.m}_${b.y}.png`;
-      if (mode === 'dl') return downloadBlob(fn, blob);
-      await shareBlob(blob, fn, $('bpMsg').value, b.s.mobile);
-      logMsg(b.s, 'wa');
-      plog('bill-image', `بل تصویر: ${b.s.name} (${b.s.admission_no}) · ${MU[b.m-1]} ${b.y}`);
-    } catch (e) { if (e.name !== 'AbortError') toast('Failed: ' + e.message, true); }
+  build();
+  $('bpShare').onclick = () => {
+    if (!blob) return;
+    shareReady(blob, fn, $('bpMsg').value, b0.s);
   };
-  $('bpShare').onclick = () => send('share');
-  $('bpText').onclick = () => send('text');
-  $('bpDl').onclick = () => send('dl');
+  $('bpText').onclick = () => sendWa(b0.s, $('bpMsg').value);
+  $('bpDl').onclick = () => { if (blob) downloadBlob(fn, blob); };
 }
 
 /* ---------- رسید ---------- */
@@ -737,6 +777,17 @@ async function loadAll() {
   state.settings = (c3 && c3.data) || {};
   const ids = state.students.map(s => s.id);
   state.vouchers = ids.length ? await fetchAllBy(() => sb.from('fee_voucher_status').select('*').in('student_id', ids)) : [];
+  // ادائیگیوں کی تاریخیں اور تقسیم (بل کی تفصیل کے لیے)
+  const [pays, alloc] = await Promise.all([
+    fetchAllBy(() => sb.from('fee_payments').select('id,paid_at')),
+    fetchAllBy(() => sb.from('fee_payment_allocations').select('payment_id,voucher_id,amount'))
+  ]);
+  state.payDate = new Map(pays.map(p => [p.id, p.paid_at]));
+  state.allocBy = new Map();
+  alloc.forEach(a => {
+    if (!state.allocBy.has(a.voucher_id)) state.allocBy.set(a.voucher_id, []);
+    state.allocBy.get(a.voucher_id).push({ amt: Number(a.amount), at: state.payDate.get(a.payment_id) || null });
+  });
   state.setSel = state.students.find(x => x.id === state.setSel?.id) || null;
   state.qSel = state.students.find(x => x.id === state.qSel?.id) || null;
   fillCls();
@@ -903,7 +954,8 @@ function recordHTML(s, d, mode) {
       const p = pmap.get(a.payment_id);
       return p ? `${new Date(p.paid_at).toLocaleDateString('en-GB')} ${new Date(p.paid_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}: ${money(a.amount)} (${methodText(p.method)})` : '';
     }).filter(Boolean).join('<br>');
-    return `<tr><td>${MU[v.fee_month-1]} / ${ME[v.fee_month-1]} ${v.fee_year}</td><td>${money(v.base_fee)}</td>
+    const label = isOpen(v) ? bi('pastDue', 'both') : `${MU[v.fee_month-1]} / ${ME[v.fee_month-1]} ${v.fee_year}`;
+    return `<tr><td>${label}</td><td>${money(v.base_fee)}</td>
       <td>${money(Number(v.sibling_discount) + Number(v.concession))}</td><td>${money(v.fine)}</td>
       <td>${money(v.credit_applied)}</td><td>${money(v.amount_due)}</td><td style="text-align:left;font-size:11px">${parts || '—'}</td>
       <td>${money(v.paid)}</td><td><b>${money(v.outstanding)}</b></td></tr>`;
@@ -926,20 +978,21 @@ async function openRecord(s) {
     <div class="ma" style="justify-content:flex-start">
       <button class="btn b-gold" id="recPrev">👁 Print preview</button>
       <button class="btn b-dark" id="recPrint">🖨 Print</button>
-      <button class="btn b-teal" id="recImg">📷 Send picture to parent (WhatsApp)</button>
+      <button class="btn b-teal" id="recImg" disabled>⏳ تصویر تیار ہو رہی ہے</button>
     </div>
     <div class="tw" id="recBody" style="border:1px solid #ccc;padding:8px;background:#fff">${recordHTML(s, d, 'view')}</div>`);
   $('recPrev').onclick = () => openRecordPreview(s, d);
   $('recPrint').onclick = () => { const p = paper(); printDoc(recordHTML(s, d, 'print'), p.size, p.orient, state.bl !== 'en'); plog('record-print', `پیمنٹ ریکارڈ پرنٹ: ${s.name} (${s.admission_no})`); };
-  $('recImg').onclick = async () => {
-    try {
-      const html = `<div class="page" style="width:794px;background:#fff;padding:14px;font-size:12px">${recordHTML(s, d, 'img')}</div>`;
-      const blob = await makeBlobFromHTML(html);
-      await shareBlob(blob, `record_${s.admission_no}.png`, recordText(s), s.mobile);
-      logMsg(s, 'wa');
-      plog('record-image', `پیمنٹ ریکارڈ تصویر: ${s.name} (${s.admission_no})`);
-    } catch (e) { if (e.name !== 'AbortError') toast('Failed: ' + e.message, true); }
-  };
+  // تصویر پہلے سے تیار کی جاتی ہے تاکہ بٹن کلک پر فوراً Share کھلے
+  let recBlob = null;
+  makeBlobFromHTML(`<div class="page" style="width:794px;background:#fff;padding:14px;font-size:12px">${recordHTML(s, d, 'img')}</div>`)
+    .then(bl => {
+      recBlob = bl;
+      const b = $('recImg');
+      if (b) { b.disabled = false; b.textContent = '📷 Send picture to parent (WhatsApp)'; }
+    })
+    .catch(e => toast('Image failed: ' + e.message, true));
+  $('recImg').onclick = () => { if (recBlob) shareReady(recBlob, `record_${s.admission_no}.png`, recordText(s), s); };
 }
 function openRecordPreview(s, d) {
   const p = paper();
@@ -1049,7 +1102,7 @@ async function paymentById(id) {
 async function paymentDetail(s) { return openRecord(s); }
 function printPaymentDetail(s) {
   const vs = vsOf(s.id).sort((a, b) => pKey(a.fee_year, a.fee_month) - pKey(b.fee_year, b.fee_month));
-  const rows = vs.map(v => `<tr><td>${MU[v.fee_month-1]} ${v.fee_year} (${ME[v.fee_month-1]} ${v.fee_year})</td><td>${money(v.amount_due)}</td><td>${money(v.paid)}</td><td>${money(v.outstanding)}</td></tr>`).join('');
+  const rows = vs.map(v => `<tr><td>${isOpen(v) ? bi('pastDue', 'both') : `${MU[v.fee_month-1]} ${v.fee_year} (${ME[v.fee_month-1]} ${v.fee_year})`}</td><td>${money(v.amount_due)}</td><td>${money(v.paid)}</td><td>${money(v.outstanding)}</td></tr>`).join('');
   const p = paper();
   printDoc(`<h3 style="text-align:center">${esc(s.name)} (${esc(s.admission_no)}) — Fee details</h3>
     <table class="list"><tr><th>Month</th><th>Billed</th><th>Paid</th><th>Due</th></tr>${rows}
@@ -1074,6 +1127,8 @@ async function savePay(id, oldAmt) {
   $('modal').hidden = true;
   loadAll(); refreshPayList();
 }
+
+// بل کی ترمیم: ماہانہ فیس، رعایت، جرمانہ کے ساتھ اب "پچھلا بقایا" بھی
 function openBillEdit(s) {
   const b = billFor(s);
   if (!b) return toast('No voucher for this month', true);
@@ -1082,10 +1137,12 @@ function openBillEdit(s) {
     <label>Sibling discount<input id="eSib" type="number" min="0" value="${b.v.sibling_discount}"></label>
     <label>Concession<input id="eCon" type="number" min="0" value="${b.v.concession}"></label>
     <label>Fine<input id="eFine" type="number" min="0" value="${b.v.fine}"></label>
+    <label>${bi('pastDue', 'both')} (total) <span class="hint">Previous due / پچھلا بقایا</span>
+      <input id="ePrev" type="number" min="0" value="${b.prevAmt}"></label>
     </div>
-    <div class="ma"><button class="btn b-green" data-act="saveBill" data-vid="${b.v.id}">💾 Save</button></div>`);
+    <div class="ma"><button class="btn b-green" data-act="saveBill" data-vid="${b.v.id}" data-sid="${s.id}">💾 Save</button></div>`);
 }
-async function saveBill(vid) {
+async function saveBill(vid, sid) {
   const old = state.vouchers.find(v => v.id === vid);
   const row = {
     base_fee: Number($('eFee').value || 0), sibling_discount: Number($('eSib').value || 0),
@@ -1099,8 +1156,35 @@ async function saveBill(vid) {
     }).eq('id', vid);
     if (e2) throw e2;
   });
-  const stu = state.students.find(x => x.id === old?.student_id);
-  plog('bill-edit', `بل ترمیم: ${stu ? stu.name + ' (' + stu.admission_no + ')' : vid} · ${old ? MU[old.fee_month-1] + ' ' + old.fee_year : ''}`);
+
+  // پچھلا بقایا: افتتاحی ووچر (2000/1) میں درج ہوتا ہے، دوسرے مہینے جوں کے توں
+  const s = state.students.find(x => x.id === sid);
+  const b = s ? billFor(s) : null;
+  if (b && $('ePrev')) {
+    const want = Number($('ePrev').value || 0);
+    const opening = vsOf(sid).find(isOpen);
+    const curOpen = Number(opening?.base_fee || 0);
+    const openPaid = Number(opening?.paid || 0);
+    const other = b.older.filter(x => !isOpen(x)).reduce((a, x) => a + Number(x.outstanding || 0), 0);
+    const target = want - other + openPaid;
+    if (target < 0) return toast('پچھلا بقایا اس سے کم نہیں ہو سکتا', true);
+    if (Math.abs(target - curOpen) > 0.001) {
+      const { error: e3 } = await sb.from('fee_vouchers').upsert({
+        student_id: sid, fee_year: OPEN_Y, fee_month: OPEN_M, base_fee: target,
+        one_time_fee: 0, sibling_discount: 0, concession: 0, fine: 0, credit_applied: 0
+      }, { onConflict: 'student_id,fee_year,fee_month' });
+      if (e3) return toast('Previous due failed: ' + e3.message, true);
+      pushUndo('پچھلا بقایا / previous due', async () => {
+        const { error: e4 } = await sb.from('fee_vouchers').upsert({
+          student_id: sid, fee_year: OPEN_Y, fee_month: OPEN_M, base_fee: curOpen,
+          one_time_fee: 0, sibling_discount: 0, concession: 0, fine: 0, credit_applied: 0
+        }, { onConflict: 'student_id,fee_year,fee_month' });
+        if (e4) throw e4;
+      });
+      plog('previous-due', `${s.name} (${s.admission_no}) پچھلا بقایا: Rs. ${money(want)}`);
+    }
+  }
+  plog('bill-edit', `بل ترمیم: ${s ? s.name + ' (' + s.admission_no + ')' : vid}`);
   toast('✅ Saved');
   $('modal').hidden = true;
   loadAll();
@@ -1114,7 +1198,7 @@ function registerRows(classId) {
     const b = makeBill(s, p.y, p.m);
     const older = vsOf(s.id).filter(x => pKey(x.fee_year, x.fee_month) < pKey(p.y, p.m) && Number(x.outstanding) > 0)
       .sort((a, c) => pKey(a.fee_year, a.fee_month) - pKey(c.fee_year, c.fee_month));
-    const pastTxt = older.map(x => `${MU[x.fee_month-1]} ${x.fee_year} (${ME[x.fee_month-1]} ${x.fee_year}): ${money(x.outstanding)}`).join('<br>') || '—';
+    const pastTxt = older.map(x => `${isOpen(x) ? 'پچھلا بقایا / Previous due' : `${MU[x.fee_month-1]} ${x.fee_year} (${ME[x.fee_month-1]} ${x.fee_year})`}: ${money(x.outstanding)}`).join('<br>') || '—';
     return { sr: i + 1, adm: s.admission_no, name: s.name, father: s.father_name || '—', cur: b ? Number(b.v.amount_due) : 0, past: pastTxt, bal: owedOf(s.id) };
   });
 }
@@ -1321,7 +1405,7 @@ document.addEventListener('click', async e => {
     case 'editPay': openPayEdit(id, t.dataset.amt); break;
     case 'savePay': savePay(id, Number(t.dataset.amt || 0)); break;
     case 'editBill': if (s) openBillEdit(s); break;
-    case 'saveBill': saveBill(Number(t.dataset.vid)); break;
+    case 'saveBill': saveBill(Number(t.dataset.vid), Number(t.dataset.sid)); break;
     case 'rePrint': { const x = await paymentById(id); if (x) { printDoc(receiptHTML(x.r, x.s), 'A4', 'portrait', state.bl !== 'en'); plog('receipt-print', `رسید پرنٹ: ${x.p.receipt_no}`); } break; }
     case 'pWa': case 'pSms': {
       const x = await paymentById(id);

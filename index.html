@@ -1,26 +1,775 @@
-+31
--5
-Lines changed: 31 additions & 5 deletions
-Original file line number	Diff line number	Diff line change
-@@ -283,6 +283,10 @@ <h3 id="modalTitle" style="margin-top:0"></h3>
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AL SUFFAH PUBLIC HIGH SCHOOL – Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<style>
+:root{--green:#198754;--red:#dc3545;--bg:#f0f4ff;--text:#111827;--muted:#374151}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;padding:12px;color:var(--text)}
+.school{font-size:20px;font-weight:900;letter-spacing:1px;text-align:center;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.35);margin-bottom:6px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+header{background:linear-gradient(90deg,#4c1d95,#1d4ed8,#0891b2);border-radius:12px;padding:14px;margin-bottom:12px}
+.user{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:13px;color:#fff}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:bold;color:#111}
+input,select,textarea{padding:9px;border:2px solid #9ca3af;border-radius:8px;font-size:15px;background:#fff;color:#111;max-width:100%}
+input[type=color]{padding:2px;height:38px;width:50px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:none;color:#fff;background:#6c757d;padding:9px 13px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:bold;box-shadow:0 4px 0 rgba(0,0,0,.25);text-decoration:none;display:inline-block}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
+.b-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+.b-green{background:linear-gradient(135deg,#22c55e,#15803d)}
+.b-wa{background:linear-gradient(135deg,#25d366,#128c7e)}
+.b-sms{background:linear-gradient(135deg,#06b6d4,#0e7490)}
+.b-purple{background:linear-gradient(135deg,#a855f7,#6d28d9)}
+.b-pink{background:linear-gradient(135deg,#ec4899,#be185d)}
+.b-orange{background:linear-gradient(135deg,#f97316,#c2410c)}
+.b-red{background:linear-gradient(135deg,#ef4444,#991b1b)}
+.b-dark{background:linear-gradient(135deg,#475569,#1e293b)}
+.b-teal{background:linear-gradient(135deg,#14b8a6,#0f766e)}
+.b-indigo{background:linear-gradient(135deg,#818cf8,#4338ca)}
+.b-yellow{background:linear-gradient(135deg,#facc15,#ca8a04);color:#000}
+.b-fee{background:linear-gradient(135deg,#f59e0b,#b45309)}
+.b-exit{background:linear-gradient(135deg,#be123c,#7f1d1d)}
+.b-hw{background:linear-gradient(135deg,#16a34a,#14532d)}
+.b-scan{background:linear-gradient(135deg,#0f172a,#334155)}
+.b-import{background:linear-gradient(135deg,#0ea5e9,#0c4a6e)}
+.summary{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;align-items:center}
+.chip{padding:6px 12px;border-radius:20px;font-weight:bold;background:#e5e7eb;color:#111}
+.chip.total{background:#e0e7ff;color:#3730a3}
+.chip.P{background:#d1fae5;color:#065f46}
+.chip.A{background:#fee2e2;color:#991b1b}
+.chip.L{background:#fef3c7;color:#92400e}
+.chip.T{background:#ffedd5;color:#9a3412}
+.chip.pct{background:#ede9fe;color:#5b21b6}
+.bar{flex:1;min-width:160px;height:14px;background:#e5e7eb;border-radius:10px;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,#10b981,#34d399)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;color:#111}
+th,td{border:1px solid #d1d5db;padding:7px;text-align:center;color:#111}
+th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
+.status{border:none;padding:7px 10px;border-radius:8px;cursor:pointer;font-weight:bold;min-width:120px}
+.status.P{background:#d1fae5;color:#065f46}
+.status.A{background:#fee2e2;color:#991b1b}
+.status.L{background:#fef3c7;color:#92400e}
+.status.T{background:#ffedd5;color:#9a3412}
+.nowrap{white-space:nowrap}
+.empty{padding:20px;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted)}
+.warn{color:#dc2626;font-weight:bold}
+.ok{color:#15803d;font-weight:bold}
+.alert{background:#fef2f2;border:2px solid #f87171;border-radius:10px;padding:10px;margin-bottom:12px;font-size:14px}
+.dash{background:#fff1f2;border:2px solid #e11d48;border-radius:12px;padding:12px;margin-bottom:12px}
+.dash h3{margin:0 0 8px;color:#9f1239}
+.dash table{font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:linear-gradient(135deg,#fff,#eef2ff);border-radius:14px;padding:12px;text-align:center;box-shadow:0 6px 14px rgba(79,70,229,.15);cursor:pointer}
+.kpi b{display:block;font-size:24px;color:#3730a3}
+.kpi span{font-size:12px;color:var(--muted)}
+.cam{background:#000;border-radius:12px;overflow:hidden;margin:10px 0}
+.cam video{width:100%;display:block}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-12px;background:linear-gradient(135deg,#6f42c1,#0d6efd,#0dcaf0)}
+.lc{width:min(360px,92vw);display:grid;gap:12px;background:#fff;border-radius:14px;padding:18px}
+.msg{color:#dc2626;font-size:13px;margin:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:10px;z-index:50}
+.mbox{background:#fff;border-radius:14px;padding:18px;width:min(900px,100%);max-height:90vh;overflow:auto}
+.ma{display:flex;justify-content:flex-end;margin-top:12px;gap:8px;flex-wrap:wrap}
+.form{display:grid;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.sec{font-weight:bold;color:#4c1d95;border-bottom:2px solid #c4b5fd;padding-bottom:3px;margin-top:6px}
+.chk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chk label{flex-direction:row;align-items:center;font-weight:normal;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:11px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.3s;z-index:60;font-weight:bold;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+#toast.err{background:var(--red)}
+.ocrBox{width:100%;min-height:90px;font-family:monospace;font-size:13px;direction:ltr;text-align:left}
+.lock{outline:3px solid #dc2626;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media print{
+  .hint,.toolbar,.actions,header,#toast,.kpis,.alert,.dash,.fmt{display:none!important}
+  body{background:#fff}
+  body.print-modal #app{display:none!important}
+  body.print-modal #modal{position:static;background:none}
+  body.print-modal .mbox{box-shadow:none;max-height:none;overflow:visible}
+}
+#tbody .btn.call{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+#tbody .btn.wa{background:linear-gradient(135deg,#25d366,#128c7e)}
+#tbody .btn.sms{background:linear-gradient(135deg,#06b6d4,#0e7490)}
+#tbody .btn.copy{background:linear-gradient(135deg,#f97316,#c2410c)}
+#tbody .btn.file{background:linear-gradient(135deg,#64748b,#334155)}
+#tbody .btn.face{background:linear-gradient(135deg,#a855f7,#6d28d9)}
+#tbody .btn.purple{background:linear-gradient(135deg,#ec4899,#be185d)}
+#tbody .btn.form{background:linear-gradient(135deg,#14b8a6,#0f766e)}
+#tbody .btn.edit{background:linear-gradient(135deg,#facc15,#ca8a04);color:#000}
+#tbody .btn.del{background:linear-gradient(135deg,#ef4444,#991b1b)}
+#tbody .btn.exit{background:linear-gradient(135deg,#be123c,#7f1d1d)}
+#tbody .btn.fee{background:linear-gradient(135deg,#10b981,#065f46)}
+#tbody .btn.remark{background:linear-gradient(135deg,#0ea5e9,#0c4a6e)}
+</style>
+<style id="fmtStyle"></style>
+</head>
+<body>
+
+<div id="loginScreen" class="login">
+  <div class="card lc">
+    <div class="school" style="color:#4c1d95;text-shadow:none">AL SUFFAH PUBLIC HIGH SCHOOL</div>
+    <input id="loginPhone" type="tel" placeholder="Mobile number (e.g. 03001234567)" autocomplete="username">
+    <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="btn b-blue" id="loginBtn">🔐 Login</button>
+    <p id="loginMsg" class="msg"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="school">🏫 AL SUFFAH PUBLIC HIGH SCHOOL</div>
+    <div class="user">
+      <span id="userPhone"></span>
+      <select id="langPick">
+        <option value="en">English</option>
+        <option value="ur">اردو</option>
+      </select>
+      <button class="btn b-red" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <div id="alertBox"></div>
+  <div id="dashBox"></div>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card toolbar">
+    <label>📅 Date <input type="date" id="datePick"></label>
+    <label>🎓 Class <select id="classPick"></select></label>
+    <label>🔰 Section <select id="secPick"><option value="all">دونوں / Both</option><option value="Green">Green</option><option value="Yellow">Yellow</option></select></label>
+    <label>🔍 Search <input id="search" placeholder="Name or admission no."></label>
+    <button class="btn b-blue" id="addBtn">➕ Add student</button>
+    <button class="btn b-indigo" id="recordsBtn">📚 Records / Exited students</button>
+    <button class="btn b-green" id="markAllBtn">✅ Mark all present</button>
+    <button class="btn b-purple" id="faceCheckBtn">📷 Face check-in</button>
+    <button class="btn b-scan" id="barcodeBtn">▦ Barcode attendance</button>
+    <button class="btn b-hw" id="hwBtn">📚 ہوم ورک / Homework</button>
+    <button class="btn b-import" id="importBtn">📥 Import CSV / Photo / PDF</button>
+  </section>
+
+  <section class="card fmt">
+    <div class="row2">
+      <b>🔠 فارمیٹ / Format:</b>
+      <select id="fmtT">
+        <option value="tbl">ڈیٹا (جدول) / Table data</option>
+        <option value="head">ہیڈنگز / Headings</option>
+        <option value="all">تمام متن / All text</option>
+      </select>
+      <button class="btn b-blue" id="fmtUp">A+ بڑا</button>
+      <button class="btn b-blue" id="fmtDown">A− چھوٹا</button>
+      <button class="btn b-dark" id="fmtBold">B بولڈ</button>
+      <input type="color" id="fmtC" title="رنگ / Color">
+      <button class="btn b-red" id="fmtNoColor">رنگ ختم</button>
+      <button class="btn b-teal" id="fmtReset">↺ ریسیٹ</button>
+    </div>
+  </section>
+
+  <section class="card summary" id="summary"></section>
+
+  <section class="card actions">
+    <label>Parent message language:
+      <select id="msgLangPick">
+        <option value="ur">اردو</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+    <button class="btn b-wa" id="sendAbsentBtn">📩 Message parents of absent students</button>
+    <button class="btn b-pink" id="showAbsentBtn">🚫 Absent students</button>
+    <button class="btn b-purple" id="dailyBtn">📊 Daily report</button>
+    <button class="btn b-purple" id="weeklyBtn">📈 Weekly report</button>
+    <button class="btn b-purple" id="monthlyBtn">📉 Monthly report</button>
+    <button class="btn b-yellow" id="csvBtn">📥 Export CSV</button>
+    <button class="btn b-dark" id="printBtn">🖨️ Print / PDF</button>
+    <a class="btn b-fee" href="fees.html">💰 فیس سسٹم / Fees</a>
+    <button class="btn b-blue" id="refreshBtn">🔄 Refresh</button>
+    <button class="btn b-teal" id="backupBtn">💾 Backup</button>
+    <button class="btn b-orange" id="restoreBtn">📤 Restore backup</button>
+    <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+    <input type="file" id="fileInput" hidden>
+    <button class="btn b-red" id="resetDayBtn">♻️ Reset this day</button>
+  </section>
+
+  <div class="card tw">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Name</th><th>Admission No</th><th>Status</th><th>Mobile</th>
+          <th>Actions</th><th>Edit</th><th>Delete</th><th>Exit</th><th>💰 Due</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <p class="hint">Click the status button: P (Present) → A (Absent) → L (Leave) → T (Late). Every change is saved immediately.</p>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="mbox">
+    <h3 id="modalTitle" style="margin-top:0"></h3>
+    <div id="modalBody"></div>
+    <div class="ma"><button class="btn b-dark" id="modalClose">Close</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://mjwnyvaofwyhrhkrmifz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_sXLOkuE5Bzpdx2HNQnzQ-Q_PFeiaVW4';
+const DOMAIN = '@suffah.com';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const SCHOOL_LAT = 31.7361310, SCHOOL_LNG = 70.3336737, SCHOOL_RADIUS_M = 150;
+const FACE_LIB = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js';
+const FACE_MODELS = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
+const PDF_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+const FACE_THRESHOLD = 0.5;
+const ALERT_DAYS = [3, 5, 7];
+const DASH_MIN_DAYS = 2;
+const COOLDOWN_MS = 10000;
+const NEXT = { P: 'A', A: 'L', L: 'T', T: 'P' };
+const EXIT_REASONS = ['Transfer to another school', 'Parents request', 'Continuous absence', 'Misconduct', 'Fee default', 'Other'];
+const DEFAULT_ADDRESS = 'Daraban Kalan, District D.I. Khan';
+
+const REMARK_TYPES = [
+  { k: 'homework', en: 'Homework not done', ur: 'ہوم ورک نہیں', msgUr: 'کا ہوم ورک نہیں کیا', msgEn: 'has not completed homework' },
+  { k: 'copy', en: 'Copy incomplete', ur: 'کاپی نامکمل', msgUr: 'کی کاپی نامکمل ہے', msgEn: 'has an incomplete copy' },
+  { k: 'book', en: 'Book / copy not brought', ur: 'کتاب / کاپی نہیں لایا', msgUr: 'کتاب یا کاپی اسکول نہیں لایا', msgEn: 'did not bring the book or copy' },
+  { k: 'uniform', en: 'Uniform not worn', ur: 'وردی نہیں', msgUr: 'مقررہ وردی پہن کر نہیں آیا', msgEn: 'did not wear the school uniform' },
+  { k: 'shoes', en: 'School shoes not worn', ur: 'مقررہ جوتے نہیں', msgUr: 'مقررہ جوتے پہن کر نہیں آیا', msgEn: 'did not wear school shoes' },
+  { k: 'cleanliness', en: 'Not clean', ur: 'صفائی کر کے نہیں آیا', msgUr: 'صفائی کر کے اسکول نہیں آیا', msgEn: 'did not come to school clean' },
+  { k: 'property', en: 'Damage to school property', ur: 'املاک کو نقصان', msgUr: 'اسکول کی املاک کو نقصان پہنچایا', msgEn: 'damaged school property' },
+  { k: 'other', en: 'Other', ur: 'دیگر', msgUr: 'کے بارے میں توجہ درکار ہے', msgEn: 'needs attention' }
+];
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayStr = () => fmt(new Date());
+const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return fmt(new Date(y, m - 1, d + n)); };
+const prettyDate = s => { const [y, m, d] = String(s).split('-'); return `${d}/${m}/${y}`; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const admNum = s => { const n = parseInt(String(s.admission_no).replace(/\D/g, ''), 10); return isNaN(n) ? Infinity : n; };
+const byAdm = (a, b) => (admNum(a) - admNum(b)) || String(a.admission_no).localeCompare(String(b.admission_no));
+const normalizePK = num => {
+  let d = String(num ?? '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('0')) d = '92' + d.slice(1);
+  else if (d.length === 10 && d.startsWith('3')) d = '92' + d;
+  return d;
+};
 const isValidMobile = n => /^92\d{10}$/.test(normalizePK(n));
 const smsNum = s => isValidMobile(s.sim_number || '') ? s.sim_number : s.mobile;
 const sectionName = sec => (sec === 'Green' || sec === 'Yellow') ? sec : '';
 const DEFAULT_ADDR = DEFAULT_ADDRESS;
+
 // سرگرمی کا ریکارڈ (perm.js کا permLog)
 function plog(action, detail) { if (window.permLog) window.permLog('attendance', action, detail); }
 
 const TX = {
   allClasses: ['All classes', 'تمام کلاسیں'],
-@@ -410,7 +414,6 @@ <h3 id="modalTitle" style="margin-top:0"></h3>
+  noStudents: ['No students here. Click "Add student".', 'یہاں کوئی طالب علم نہیں۔'],
+  statusP: ['Present', 'حاضر'], statusA: ['Absent', 'غیر حاضر'], statusL: ['Leave', 'چھٹی'], statusT: ['Late', 'لیٹ'],
+  saved: ['💾 Saved', '💾 محفوظ ہو گیا'],
+  copied: ['📋 Message copied', '📋 پیغام کاپی ہو گیا'],
+  working: ['⏳ Please wait...', '⏳ براہ کرم انتظار کریں...'],
+  refreshed: ['🔄 Refreshed', '🔄 ریفریش ہو گیا'],
+  backupDone: ['💾 Backup downloaded', '💾 بیک اپ ڈاؤن لوڈ ہو گیا'],
+  restored: ['✅ Data restored', '✅ ڈیٹا بحال ہو گیا'],
+  dupAdm: ['This admission number already exists', 'یہ ایڈمیشن نمبر پہلے سے موجود ہے'],
+  errPhone: ['Invalid mobile number (e.g. 03001234567)', 'موبائل نمبر درست نہیں'],
+  errLogin: ['Wrong mobile number or password', 'موبائل نمبر یا پاس ورڈ غلط ہے'],
+  noNumber: ['No valid number for this student', 'درست نمبر موجود نہیں'],
+  noAbsent: ['No absent students today.', 'آج کوئی غیر حاضر طالب علم نہیں۔'],
+  fileFallback: ['File downloaded. Attach it in the WhatsApp chat.', 'فائل ڈاؤن لوڈ ہو گئی، واٹس ایپ میں منسلک کریں۔']
+};
+let lang = store.get('lang') || 'en';
+const t = k => (TX[k] ? TX[k][lang === 'ur' ? 1 : 0] : k);
+
+function toast(msg, err = false) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.className = '', 3000);
+}
+
+/* ---------- آواز اور الرٹ (اجازت نہ ہونے والی انٹری پر) ---------- */
+function beep() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square'; o.frequency.value = 880; g.gain.value = 0.2;
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.25);
+  } catch (e) {}
+}
+function blockAlert(msg, el) {
+  beep();
+  if (el) { el.classList.add('lock'); setTimeout(() => el.classList.remove('lock'), 900); }
+  alert('⚠️ ' + msg);
+}
+
+const state = {
+  user: null, inited: false, classes: [], students: [], att: new Map(),
+  classId: 'all', date: '', seq: 0, msgLang: store.get('msgLang') || 'ur',
+  alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueDone: new Set(), lastWa: 0, cooldown: null,
+  remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null, hwText: '', hwChannel: 'wa'
+};
+let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '', barStop = null, recList = [];
+
+/* ---------- فارمیٹ (فانٹ، بولڈ، رنگ) ---------- */
+const FMT_DEF = { tbl: { size: 13, bold: false, color: '' }, head: { size: 14, bold: false, color: '' }, all: { size: 15, bold: false, color: '' } };
+let FMT = JSON.parse(JSON.stringify(FMT_DEF));
+(() => { const s = JSON.parse(store.get('fmt') || '{}'); Object.keys(FMT).forEach(k => Object.assign(FMT[k], s[k] || {})); })();
+function fmtSave() { store.set('fmt', JSON.stringify(FMT)); applyFmt(); }
+function applyFmt() {
+  const rule = (sel, v) => `${sel}{font-size:${v.size}px;font-weight:${v.bold ? 900 : 400};${v.color ? 'color:' + v.color + ' !important;' : ''}}`;
+  $('fmtStyle').textContent = rule('td', FMT.tbl) + rule('th,h3,h4,.sec,.school', FMT.head) + rule('body,p,label,li,.chip,.kpi span', FMT.all);
+  $('fmtC').value = FMT[$('fmtT').value].color || '#000000';
+}
+function fmtAdj(d) { const k = $('fmtT').value; FMT[k].size = Math.min(40, Math.max(9, FMT[k].size + d)); fmtSave(); }
+
+function openModal(title, html) {
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = html;
+  $('modal').hidden = false;
+}
+function closeModal() {
+  if (faceStop) faceStop();
+  if (barStop) barStop();
+  $('modal').hidden = true;
+  $('modalBody').innerHTML = '';
+  clearTimeout(state.cooldown);
+}
+$('modalClose').onclick = closeModal;
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+function downloadBlob(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function downloadCSV(name, header, rows) {
+  const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = [header, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
+  downloadBlob(name, new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
+}
+async function fetchAll(table, cols) {
+  let out = [], from = 0;
+  while (true) {
+    const { data, error } = await sb.from(table).select(cols).order('id').range(from, from + 999);
+    if (error) throw error;
+    out = out.concat(data || []);
+    if (!data || data.length < 1000) break;
+    from += 1000;
+  }
+  return out;
+}
+async function upsertChunks(table, rows, opts) {
+  let out = [];
+  for (let i = 0; i < rows.length; i += 500) {
+    const { data, error } = await sb.from(table).upsert(rows.slice(i, i + 500), opts).select();
+    if (error) throw error;
+    out = out.concat(data || []);
+  }
+  return out;
+}
+async function insertChunks(table, rows) {
+  let out = [];
+  for (let i = 0; i < rows.length; i += 500) {
+    const { data, error } = await sb.from(table).insert(rows.slice(i, i + 500)).select();
+    if (error) throw error;
+    out = out.concat(data || []);
+  }
+  return out;
+}
+
+function classNameOf(id) { return (state.classes.find(c => c.id === id) || {}).name || ''; }
 function classBase(id) { return Number((state.classes.find(c => c.id === id) || {}).base_fee || 0); }
 const remarkOf = code => REMARK_TYPES.find(x => x.k === code) || { k: code, en: code, ur: code, msgUr: '', msgEn: '' };
 const remarkLabel = code => lang === 'ur' ? remarkOf(code).ur : remarkOf(code).en;
-// سیکشن کا فلٹر: "all" پر سب، Green یا Yellow پر صرف متعلقہ
 const secPass = (s, sec) => !sec || sec === 'all' || sectionName(s.section) === sec;
 const curSec = () => ($('secPick') ? $('secPick').value : 'all');
 
-@@ -770,6 +773,8 @@ <h3 id="modalTitle" style="margin-top:0"></h3>
+function messageText(name, status, date) {
+  if (state.msgLang === 'en') {
+    const st = status === 'A' ? 'absent from school today' : status === 'T' ? 'late to school today' : 'on leave today';
+    return `Assalam o Alaikum!\nYour child ${name} was ${st}.\nDate: ${prettyDate(date)}\n\nAl Suffah High School`;
+  }
+  const line = status === 'T' ? 'آج اسکول میں دیر سے پہنچا' : `اسکول سے ${status === 'A' ? 'غیر حاضر تھا' : 'چھٹی پر تھا'}`;
+  return `السلام علیکم!\nآپ کا بچہ ${name}\nآج مورخہ ${prettyDate(date)}\n${line}\n\nالصفہ ہائی اسکول`;
+}
+function reportText(x, kind, start, end) {
+  const warn = x.A > 7;
+  if (state.msgLang === 'en') {
+    const per = kind === 'weekly' ? 'this week' : 'this month';
+    let m = `Assalam o Alaikum!\nYour child ${x.name}\nPeriod: ${prettyDate(start)} to ${prettyDate(end)}\nPresent: ${x.P} | Absent: ${x.A} | Leave: ${x.L} | Late: ${x.T}`;
+    if (warn) m += `\n\nYour child has ${x.A} absences ${per}. This may affect academic performance. Kindly take notice.`;
+    return m + `\n\nAl Suffah High School`;
+  }
+  const per = kind === 'weekly' ? 'اس ہفتے' : 'اس مہینے';
+  let m = `السلام علیکم!\nآپ کا بچہ ${x.name}\nمدت: ${prettyDate(start)} تا ${prettyDate(end)}\nحاضر: ${x.P} | غیر حاضر: ${x.A} | چھٹی: ${x.L} | لیٹ: ${x.T}`;
+  if (warn) m += `\n\nآپ کے بچے کی ${per} ${x.A} غیر حاضریاں ہیں، جس سے تعلیمی پوزیشن متاثر ہو سکتی ہے۔ براہ کرم توجہ دیں۔`;
+  return m + `\n\nالصفہ پبلک ہائی اسکول`;
+}
+function copyText(text) {
+  const ok = () => toast(t('copied'));
+  const fail = () => toast('Copy failed', true);
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok).catch(fail);
+  else {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy') ? ok() : fail(); } catch (e) { fail(); }
+    ta.remove();
+  }
+}
+async function logMessage(s, channel) {
+  const { error } = await sb.from('message_logs').insert({ student_id: s.id, date: state.date, channel, sent_by: state.user.id });
+  if (error) toast('Message log could not be saved', true);
+}
+async function sendRaw(s, channel, text) {
+  if (channel === 'wa') {
+    if (!isValidMobile(s.mobile)) return toast(`${s.name}: invalid mobile`, true);
+    window.open(`https://wa.me/${normalizePK(s.mobile)}?text=${encodeURIComponent(text)}`, '_blank');
+    logMessage(s, 'wa');
+  } else {
+    const num = smsNum(s);
+    if (!isValidMobile(num)) return toast(t('noNumber'), true);
+    await logMessage(s, 'sms');
+    location.href = `sms:+${normalizePK(num)}${/iPhone|iPad|iPod/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(text)}`;
+  }
+}
+const sendMessage = (s, ch) => sendRaw(s, ch, messageText(s.name, state.att.get(s.id) || 'P', state.date));
+function callStudent(s, mode) {
+  if (mode === 'wa') {
+    if (!isValidMobile(s.mobile)) return toast(t('noNumber'), true);
+    window.open(`https://wa.me/${normalizePK(s.mobile)}`, '_blank');
+  } else {
+    const num = smsNum(s);
+    if (!isValidMobile(num)) return toast(t('noNumber'), true);
+    location.href = 'tel:+' + normalizePK(num);
+  }
+}
+
+/* ---------- لاگ اِن ---------- */
+$('loginBtn').onclick = async () => {
+  $('loginMsg').textContent = '';
+  const phone = normalizePK($('loginPhone').value.trim());
+  if (!isValidMobile(phone)) { $('loginMsg').textContent = t('errPhone'); return; }
+  const { error } = await sb.auth.signInWithPassword({ email: phone + DOMAIN, password: $('loginPass').value });
+  if (error) $('loginMsg').textContent = t('errLogin');
+};
+$('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+$('loginPhone').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+$('logoutBtn').onclick = () => sb.auth.signOut();
+
+function handleSession(session) {
+  if (!session) {
+    state.user = null; state.inited = false;
+    $('loginScreen').hidden = false; $('app').hidden = true;
+    return;
+  }
+  state.user = session.user;
+  $('loginScreen').hidden = true; $('app').hidden = false;
+  $('userPhone').textContent = '👤 ' + (session.user.email || '').replace(DOMAIN, '');
+  if (!state.inited) { state.inited = true; init(); }
+}
+
+/* ---------- زبان ---------- */
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+  document.body.style.direction = lang === 'ur' ? 'rtl' : 'ltr';
+  $('langPick').value = lang;
+  $('msgLangPick').value = state.msgLang;
+  fillClassPick();
+  renderAll();
+}
+$('langPick').onchange = e => { lang = e.target.value; store.set('lang', lang); applyLang(); };
+$('msgLangPick').onchange = e => { state.msgLang = e.target.value; store.set('msgLang', state.msgLang); };
+$('fmtT').onchange = applyFmt;
+$('fmtUp').onclick = () => fmtAdj(2);
+$('fmtDown').onclick = () => fmtAdj(-2);
+$('fmtBold').onclick = () => { const k = $('fmtT').value; FMT[k].bold = !FMT[k].bold; fmtSave(); };
+$('fmtC').oninput = e => { FMT[$('fmtT').value].color = e.target.value; fmtSave(); };
+$('fmtNoColor').onclick = () => { FMT[$('fmtT').value].color = ''; fmtSave(); };
+$('fmtReset').onclick = () => { FMT = JSON.parse(JSON.stringify(FMT_DEF)); fmtSave(); };
+
+/* ---------- شروع اور لوڈ ---------- */
+async function init() {
+  state.date = todayStr();
+  $('datePick').value = state.date;
+  await loadClasses();
+  const saved = store.get('lastClassId');
+  if (saved && [...$('classPick').options].some(o => o.value === saved)) $('classPick').value = saved;
+  const savedSec = store.get('lastSec');
+  if (savedSec) $('secPick').value = savedSec;
+  await loadDay();
+}
+$('classPick').onchange = () => loadDay();
+$('datePick').onchange = () => loadDay();
+$('secPick').onchange = () => { store.set('lastSec', $('secPick').value); loadDay(); };
+
+function fillClassPick() {
+  const cur = $('classPick').value || 'all';
+  $('classPick').innerHTML = `<option value="all">${t('allClasses')}</option>` +
+    state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('classPick').value = cur;
+}
+async function loadClasses() {
+  const { data, error } = await sb.from('classes').select('id,name,base_fee,sort_order').order('sort_order');
+  if (error) return toast(error.message, true);
+  state.classes = data || [];
+  fillClassPick();
+}
+async function loadFeeMap() {
+  const { data } = await sb.from('fee_voucher_status').select('student_id,outstanding');
+  state.feeMap = {};
+  (data || []).forEach(r => { state.feeMap[r.student_id] = (state.feeMap[r.student_id] || 0) + Number(r.outstanding || 0); });
+}
+async function loadRemarkCounts() {
+  state.remarkCount = new Map();
+  const ids = state.students.map(s => s.id);
+  if (!ids.length) return;
+  const { data } = await sb.from('student_remarks').select('student_id').in('student_id', ids);
+  (data || []).forEach(r => state.remarkCount.set(r.student_id, (state.remarkCount.get(r.student_id) || 0) + 1));
+}
+async function loadDay() {
+  if (!state.classes.length) return;
+  const seq = ++state.seq;
+  state.classId = $('classPick').value || 'all';
+  state.date = $('datePick').value || todayStr();
+  store.set('lastClassId', state.classId);
+
+  let q = sb.from('students').select('*').eq('is_active', true).eq('status', 'active');
+  q = state.classId === 'all' ? q.in('class_id', state.classes.map(c => c.id)) : q.eq('class_id', Number(state.classId));
+  const { data, error } = await q;
+  if (seq !== state.seq) return;
+  if (error) return toast(error.message, true);
+  state.students = (data || []).filter(s => secPass(s, curSec())).sort(byAdm);
+  state.att = new Map();
+  const ids = state.students.map(s => s.id);
+
+  if (ids.length) {
+    const { data: rows, error: e2 } = await sb.from('attendance').select('student_id,status').eq('date', state.date).in('student_id', ids);
+    if (seq !== state.seq) return;
+    if (e2) return toast(e2.message, true);
+    (rows || []).forEach(r => state.att.set(r.student_id, r.status));
+    const missing = ids.filter(id => !state.att.has(id))
+      .map(id => ({ student_id: id, date: state.date, status: 'P', updated_by: state.user.id }));
+    if (missing.length) {
+      const { error: e3 } = await sb.from('attendance').upsert(missing, { onConflict: 'student_id,date', ignoreDuplicates: true });
+      if (e3) return toast(e3.message, true);
+      missing.forEach(m => state.att.set(m.student_id, 'P'));
+    }
+  }
+  await loadFeeMap();
+  await loadRemarkCounts();
+  await loadAlerts();
+  await loadDashboard();
+  render();
+}
+
+/* ---------- الرٹ اور ڈیش بورڈ ---------- */
+async function loadRecentAtt() {
+  const ids = state.students.map(s => s.id);
+  if (!ids.length) return null;
+  const { data, error } = await sb.from('attendance').select('student_id,date,status')
+    .in('student_id', ids).gte('date', addDays(state.date, -14)).lte('date', state.date)
+    .order('date', { ascending: false });
+  if (error) return null;
+  const by = new Map();
+  (data || []).forEach(r => { if (!by.has(r.student_id)) by.set(r.student_id, []); by.get(r.student_id).push(r); });
+  return by;
+}
+async function loadAlerts() {
+  state.alerts = [];
+  const by = await loadRecentAtt();
+  if (!by) return;
+  by.forEach((rows, sid) => {
+    let run = 0;
+    for (const r of rows) { if (r.status === 'A' || r.status === 'L') run++; else break; }
+    const hit = ALERT_DAYS.filter(d => run >= d).pop();
+    const s = state.students.find(x => x.id === sid);
+    if (hit && s) state.alerts.push({ s, days: run });
+  });
+  state.alerts.sort((a, b) => b.days - a.days);
+}
+async function loadDashboard() {
+  state.dash = [];
+  const by = await loadRecentAtt();
+  if (!by) return;
+  by.forEach((rows, sid) => {
+    let run = 0, kinds = { A: 0, L: 0, T: 0 };
+    for (const r of rows) {
+      if (['A', 'L', 'T'].includes(r.status)) { run++; kinds[r.status]++; }
+      else break;
+    }
+    const s = state.students.find(x => x.id === sid);
+    if (run >= DASH_MIN_DAYS && s) state.dash.push({ s, days: run, kinds });
+  });
+  state.dash.sort((a, b) => b.days - a.days);
+}
+function renderDashboard() {
+  if (!state.dash.length) { $('dashBox').innerHTML = ''; return; }
+  $('dashBox').innerHTML = `<div class="dash"><h3>🚨 ${lang === 'ur' ? `مسلسل ${DASH_MIN_DAYS} یا زیادہ دن غیر حاضر / چھٹی / لیٹ` : `${DASH_MIN_DAYS}+ consecutive days absent / leave / late`} (${state.dash.length})</h3>
+    <div class="tw"><table>
+      <tr><th>#</th><th>Name</th><th>Class</th><th>Adm</th><th>Days</th><th>A</th><th>L</th><th>T</th><th>Remarks</th><th>Send</th></tr>
+      ${state.dash.map((d, i) => `<tr>
+        <td>${i + 1}</td><td><b>${esc(d.s.name)}</b></td><td>${esc(classNameOf(d.s.class_id))}${sectionName(d.s.section) ? ' · ' + sectionName(d.s.section) : ''}</td>
+        <td>${esc(d.s.admission_no)}</td><td><b class="warn">${d.days}</b></td>
+        <td>${d.kinds.A}</td><td>${d.kinds.L}</td><td>${d.kinds.T}</td>
+        <td>${state.remarkCount.get(d.s.id) || 0}</td>
+        <td class="nowrap">
+          <button class="btn sm b-wa" data-dwa="${d.s.id}">📲 WA</button>
+          <button class="btn sm b-sms" data-dsms="${d.s.id}">📱 SMS</button>
+        </td></tr>`).join('')}
+    </table></div>
+    <div class="ma"><button class="btn b-dark" data-dashall="1">📨 All (one by one)</button></div>
+  </div>`;
+}
+function renderAlerts() {
+  if (!state.alerts.length) { $('alertBox').innerHTML = ''; return; }
+  $('alertBox').innerHTML = `<div class="alert"><b>⚠️ Consecutive absence alerts</b><br>` +
+    state.alerts.map(a => esc(`${a.s.name}: absent/leave for ${a.days} days in a row`)).join('<br>') + `</div>`;
+}
+function renderKpis() {
+  const c = { P: 0, A: 0, L: 0, T: 0 };
+  state.students.forEach(s => c[state.att.get(s.id) || 'P']++);
+  const fees = state.students.reduce((sum, s) => sum + Number(s.monthly_fee || 0), 0);
+  const kpi = (label, val, go) => `<div class="kpi" data-go="${go}"><b>${val}</b><span>${label}</span></div>`;
+  $('kpis').innerHTML =
+    kpi('Total students', state.students.length, 'all') +
+    kpi('Present today', c.P, 'present') +
+    kpi('Absent today', c.A, 'absent') +
+    kpi('Late today', c.T, 'late') +
+    kpi('On leave', c.L, 'leave') +
+    kpi('Monthly fee total', money(fees), 'fees');
+}
+$('kpis').addEventListener('click', e => {
+  const k = e.target.closest('.kpi');
+  if (k && ['absent', 'late', 'leave'].includes(k.dataset.go)) renderAbsentModal();
+});
+function renderSummary() {
+  const c = { P: 0, A: 0, L: 0, T: 0 };
+  state.students.forEach(s => c[state.att.get(s.id) || 'P']++);
+  const total = state.students.length;
+  const pct = total ? Math.round(c.P / total * 100) : 0;
+  $('summary').innerHTML = `
+    <span class="chip total">👥 Total: ${total}</span>
+    <span class="chip P">✅ Present: ${c.P}</span>
+    <span class="chip A">❌ Absent: ${c.A}</span>
+    <span class="chip L">🌴 Leave: ${c.L}</span>
+    <span class="chip T">⏰ Late: ${c.T}</span>
+    <span class="chip pct">📊 ${pct}%</span>
+    <div class="bar"><span style="width:${pct}%"></span></div>
+    <span class="hint">📅 ${prettyDate(state.date)}</span>`;
+}
+function statusLabelOf(st) {
+  return t(st === 'P' ? 'statusP' : st === 'A' ? 'statusA' : st === 'L' ? 'statusL' : 'statusT');
+}
+function render() {
+  const q = $('search').value.trim().toLowerCase();
+  const list = state.students.filter(s => !q || s.name.toLowerCase().includes(q) || String(s.admission_no).toLowerCase().includes(q));
+  $('tbody').innerHTML = list.length ? list.map((s, i) => {
+    const st = state.att.get(s.id) || 'P';
+    const sec = sectionName(s.section);
+    const owed = state.feeMap[s.id] || 0;
+    return `<tr>
+      <td>${i + 1}</td>
+      <td><b>${esc(s.name)}</b><div class="hint">${esc(classNameOf(s.class_id))}${sec ? ' · ' + sec : ''}</div></td>
+      <td>${esc(s.admission_no)}</td>
+      <td><button class="status ${st}" data-act="status" data-id="${s.id}">${st} · ${statusLabelOf(st)}</button></td>
+      <td>${esc(s.mobile)}</td>
+      <td class="nowrap">
+        <button class="btn sm call" data-act="call" data-id="${s.id}">📞 Call</button>
+        <button class="btn sm wa" data-act="wa" data-id="${s.id}">WA</button>
+        <button class="btn sm sms" data-act="sms" data-id="${s.id}">SMS</button>
+        <button class="btn sm copy" data-act="copy" data-id="${s.id}">Copy</button>
+        <button class="btn sm file" data-act="file" data-id="${s.id}">📎 File</button>
+        <button class="btn sm face" data-act="face" data-id="${s.id}">📸 Face</button>
+        <button class="btn sm purple" data-act="profile" data-id="${s.id}">📋 Profile</button>
+        <button class="btn sm form" data-act="form" data-id="${s.id}">📝 Form</button>
+        <button class="btn sm remark" data-act="remark" data-id="${s.id}">📝 Remarks (${state.remarkCount.get(s.id) || 0})</button>
+      </td>
+      <td><button class="btn sm edit" data-act="edit" data-id="${s.id}">✏️ Edit</button></td>
+      <td><button class="btn sm del" data-act="del" data-id="${s.id}">🗑️ Delete</button></td>
+      <td><button class="btn sm exit" data-act="exit" data-id="${s.id}">🚪 Exit</button></td>
+      <td><b style="color:${owed > 0 ? '#dc2626' : '#16a34a'}">${money(owed)}</b>
+        <br><a class="btn sm fee" href="fees.html?adm=${encodeURIComponent(s.admission_no)}">💵 Fee</a></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="10" class="empty">${t('noStudents')}</td></tr>`;
+  renderSummary();
+  renderKpis();
+  renderAlerts();
+  renderDashboard();
+}
+function renderAll() { render(); }
+$('search').addEventListener('input', render);
+
+/* ---------- جدول کے بٹن (مرکزی ہینڈلر) ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const s = state.students.find(x => x.id === Number(b.dataset.id));
+  if (!s) return;
+  switch (b.dataset.act) {
+    case 'status': setStatus(s.id, NEXT[state.att.get(s.id) || 'P']); break;
+    case 'call': openCallChoice(s); break;
+    case 'wa': sendMessage(s, 'wa'); break;
+    case 'sms': sendMessage(s, 'sms'); break;
+    case 'copy': copyText(messageText(s.name, state.att.get(s.id) || 'P', state.date)); break;
+    case 'file': pendingFile = s; $('fileInput').click(); break;
+    case 'face': openFaceRegister(s); break;
+    case 'profile': openProfile(s); break;
+    case 'form': printAdmission(s, 'A4'); break;
+    case 'remark': openRemarks(s); break;
+    case 'edit': openStudentForm(s); break;
+    case 'del': deleteStudent(s); break;
+    case 'exit': openExitForm(s); break;
+  }
+});
+
+/* ---------- حاضری ---------- */
+async function saveAtt(items) {
+  return sb.from('attendance').upsert(
+    items.map(i => ({ student_id: i.student_id, date: state.date, status: i.status, updated_by: state.user.id })),
+    { onConflict: 'student_id,date' });
+}
+async function setStatus(id, status, silent = false) {
+  const prev = state.att.get(id) || 'P';
+  state.att.set(id, status);
+  render();
+  const { error } = await saveAtt([{ student_id: id, status }]);
+  if (error) { state.att.set(id, prev); render(); return toast(error.message, true); }
+  if (prev !== status) {
+    const { data: rec } = await sb.from('attendance').select('id').eq('student_id', id).eq('date', state.date).maybeSingle();
     await sb.from('attendance_audit_logs').insert({
       attendance_id: rec ? rec.id : null, student_id: id, old_status: prev, new_status: status, changed_by: state.user.id
     });
@@ -29,7 +778,8 @@ const curSec = () => ($('secPick') ? $('secPick').value : 'all');
   }
   if (!silent) { await loadAlerts(); await loadDashboard(); render(); }
 }
-@@ -778,6 +783,7 @@ <h3 id="modalTitle" style="margin-top:0"></h3>
+$('markAllBtn').onclick = async () => {
+  if (!state.students.length) return toast('Add students to this class first', true);
   state.students.forEach(s => state.att.set(s.id, 'P'));
   render();
   const { error } = await saveAtt(state.students.map(s => ({ student_id: s.id, status: 'P' })));
@@ -37,7 +787,8 @@ const curSec = () => ($('secPick') ? $('secPick').value : 'all');
   toast(error ? error.message : '✅ All students marked present', !!error);
 };
 $('resetDayBtn').onclick = async () => {
-@@ -786,6 +792,7 @@ <h3 id="modalTitle" style="margin-top:0"></h3>
+  if (!state.students.length) return;
+  if (!confirm(`Reset attendance for ${prettyDate(state.date)}?`)) return;
   const ids = state.students.map(s => s.id);
   const { error } = await sb.from('attendance').delete().eq('date', state.date).in('student_id', ids);
   if (error) return toast(error.message, true);
@@ -45,7 +796,23 @@ $('resetDayBtn').onclick = async () => {
   toast('♻️ Attendance reset');
   loadDay();
 };
-@@ -809,6 +816,7 @@ <h3 id="modalTitle" style="margin-top:0"></h3>
+
+/* ---------- بار کوڈ حاضری ---------- */
+async function openBarcodeScan() {
+  if (!state.students.length) return toast('Add students to this class first', true);
+  if (typeof ZXing === 'undefined') return toast('Barcode library not loaded. Check internet.', true);
+  openModal('▦ Barcode attendance', `
+    <p class="hint" id="barMsg">Scan the student's admission barcode (or type the admission no. below).</p>
+    <div class="cam"><video id="barV" playsinline muted></video></div>
+    <div class="row2">
+      <input id="barManual" placeholder="Admission no (or scan)" style="flex:1">
+      <button class="btn b-green" id="barManualBtn">✅ Mark present</button>
+    </div>
+    <div id="barLog" class="actions" style="margin-top:8px"></div>`);
+  const reader = new ZXing.BrowserMultiFormatReader();
+  let controls = null;
+  barStop = () => { try { if (controls) controls.stop(); } catch (e) {} barStop = null; };
+  const markByCode = async code => {
     const s = state.students.find(x => String(x.barcode || x.admission_no).trim() === String(code).trim());
     if (!s) return toast('Student not found: ' + code, true);
     await setStatus(s.id, 'P', true);
@@ -53,7 +820,121 @@ $('resetDayBtn').onclick = async () => {
     $('barLog').insertAdjacentHTML('beforeend', `<span class="chip P">✅ ${esc(s.name)}</span>`);
     $('barMsg').textContent = `✅ ${s.name}`;
   };
-@@ -930,6 +938,7 @@ <h3 id="modalTitle" style="margin-top:0"></h3>
+  $('barManualBtn').onclick = () => { const v = $('barManual').value.trim(); if (v) { markByCode(v); $('barManual').value = ''; } };
+  $('barManual').addEventListener('keydown', e => { if (e.key === 'Enter') $('barManualBtn').click(); });
+  try {
+    let last = '', lastAt = 0;
+    controls = await reader.decodeFromVideoDevice(undefined, 'barV', (result) => {
+      if (!result) return;
+      const code = result.getText();
+      const now = Date.now();
+      if (code === last && now - lastAt < 3000) return;
+      last = code; lastAt = now;
+      markByCode(code);
+    });
+  } catch (e) {
+    $('barMsg').textContent = 'Camera error: ' + e.message + '. You can type the admission no below.';
+  }
+}
+$('barcodeBtn').onclick = openBarcodeScan;
+
+/* ---------- ریمارکس: کلاس، سیکشن، طالب علم، مضمون، پیغام، پریویو ---------- */
+const REMARK_SUBJECTS = ['اردو', 'انگلش', 'ریاضی', 'سائنس', 'اسلامیات', 'مطالعہ پاکستان', 'کمپیوٹر', 'جنرل سائنس', 'قرآن پاک', 'دیگر / Other'];
+const REMARK_MSG = {
+  homework: 'محترم والدین!\nآپ کو مطلع کیا جاتا ہے کہ آپ کے بچے {name} نے آج {subject} کا ہوم ورک مکمل نہیں کیا۔ گزارش ہے کہ گھر پر اس کی تعلیمی سرگرمیوں پر توجہ دیں اور اسے روزانہ ہوم ورک مکمل کرنے کا پابند بنائیں۔ شکریہ!\nالصفہ ہائی سکول',
+  copy: 'محترم والدین!\nآپ کے بچے {name} کی {subject} کی کاپی کا کام نامکمل پایا گیا ہے۔ براہِ کرم گھر پر اس کی کاپی باقاعدگی سے چیک کریں اور اسے اپنا روزانہ کا کام مکمل کرنے کی ترغیب دیں۔\nالصفہ ہائی سکول',
+  book: 'محترم والدین!\nآپ کے بچے {name} آج اسکول میں {subject} کی کتاب/کاپی ساتھ نہیں لائے، جس کی وجہ سے ان کی تدریسی سرگرمی متاثر ہوئی۔ براہِ کرم روزانہ اسکول بیگ چیک کریں تاکہ بچہ تمام ضروری کتابیں اور کاپیاں ساتھ لائے۔\nالصفہ ہائی سکول',
+  uniform: 'محترم والدین!\nآپ کے بچے {name} آج مکمل اسکول یونیفارم میں تشریف نہیں لائے۔ گزارش ہے کہ اسکول کے مقررہ یونیفارم کی پابندی یقینی بنائیں تاکہ بچوں میں نظم و ضبط اور یکساں تعلیمی ماحول برقرار رہے۔\nالصفہ ہائی سکول',
+  shoes: 'محترم والدین!\nآپ کے بچے {name} آج مقررہ اسکول شوز کے بغیر اسکول تشریف لائے۔ براہِ کرم آئندہ روزانہ اسکول کے مقررہ جوتے پہن کر بھیجنے کا اہتمام کریں۔ آپ کے تعاون کا شکریہ!\nالصفہ ہائی سکول',
+  cleanliness: 'محترم والدین!\nآج آپ کے بچے {name} کی ذاتی صفائی اور ظاہری حالت تسلی بخش نہیں پائی گئی۔ گزارش ہے کہ بچے کی صفائی، لباس، ناخنوں اور ذاتی حفظانِ صحت کا خصوصی خیال رکھیں۔ صاف ستھرا رہنا اچھی تربیت کا اہم حصہ ہے۔\nالصفہ ہائی سکول',
+  property: 'محترم والدین!\nآپ کے بچے {name} کی جانب سے اسکول کی املاک کو نقصان پہنچانے کا واقعہ سامنے آیا ہے۔ گزارش ہے کہ گھر پر بچے کی رہنمائی فرمائیں اور اسے اسکول کی اشیاء، فرنیچر اور دیگر سامان کی حفاظت کی اہمیت سمجھائیں۔\nالصفہ ہائی سکول',
+  other: 'محترم والدین!\nآپ کو مطلع کیا جاتا ہے کہ آپ کے بچے {name} کے متعلق درج ذیل بات قابلِ توجہ ہے: {detail}۔ گزارش ہے کہ اس معاملے پر گھر میں بچے کی مناسب رہنمائی فرمائیں تاکہ اس کی تعلیمی اور اخلاقی بہتری یقینی بنائی جا سکے۔\nآپ کے تعاون کا شکریہ!\nالصفہ ہائی سکول'
+};
+function remarkBuild(type, name, subject, detail) {
+  const tpl = REMARK_MSG[type] || REMARK_MSG.other;
+  return tpl.replace(/\{name\}/g, name || '').replace(/\{subject\}/g, subject || '').replace(/\{detail\}/g, detail || '');
+}
+
+async function openRemarks(preS = null) {
+  const clsOpts = state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  openModal('📝 Remarks / ریمارکس', `
+    <div class="grid2">
+      <label>🎓 کلاس / Class<select id="rmCls">${clsOpts}</select></label>
+      <label>🔰 سیکشن / Section<select id="rmSec"><option value="all">دونوں / Both</option><option value="Green">Green</option><option value="Yellow">Yellow</option></select></label>
+      <label>👦 طالب علم / Student<select id="rmStu"></select></label>
+      <label>📅 Date<input type="date" id="rmDate" value="${state.date}"></label>
+    </div>
+    <div id="rmInfo" class="hint" style="margin-top:6px"></div>
+    <div class="sec">ریمارک کی قسم / Remark type</div>
+    <div class="chk">${REMARK_TYPES.map(r => `<label><input type="radio" name="rmType" value="${r.k}"> ${esc(r.ur)}</label>`).join('')}</div>
+    <div class="grid2">
+      <label>📚 مضمون / Subject<select id="rmSubj">${REMARK_SUBJECTS.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
+      <label>تفصیل (صرف "دیگر" کے لیے) / Detail<input id="rmDetail"></label>
+    </div>
+    <div class="sec">پیغام کا پریویو (نوٹ / تبدیلی یہاں لکھیں) / Message preview</div>
+    <textarea id="rmPreview" rows="8" style="width:100%;direction:rtl;font-size:15px"></textarea>
+    <div class="actions" style="margin-top:8px">
+      <button class="btn b-indigo" id="rmMake">👁 پیغام بنائیں / Preview</button>
+      <button class="btn b-green" id="rmSave">💾 ریمارک محفوظ کریں</button>
+      <button class="btn b-wa" id="rmWa">📲 WhatsApp</button>
+      <button class="btn b-sms" id="rmSms">📱 SMS</button>
+      <button class="btn b-orange" id="rmCopy">📋 Copy</button>
+    </div>
+    <div class="sec">پچھلے ریمارکس / Previous remarks</div>
+    <div id="rmHist" class="tw"></div>`);
+
+  const cls = $('rmCls'), sec = $('rmSec'), stu = $('rmStu');
+  let rmList = [], firstLoad = true;
+  if (preS) { cls.value = String(preS.class_id); sec.value = sectionName(preS.section) || 'all'; }
+  const current = () => rmList.find(s => String(s.id) === stu.value) || null;
+  const getType = () => (document.querySelector('input[name="rmType"]:checked') || {}).value || '';
+  const updInfo = () => {
+    const s = current();
+    $('rmInfo').textContent = s ? `${s.name} · ${s.admission_no} · ${classNameOf(s.class_id)}${sectionName(s.section) ? ' · ' + sectionName(s.section) : ''} · موبائل: ${s.mobile}` : '';
+  };
+  const loadHist = async () => {
+    const s = current();
+    if (!s) { $('rmHist').innerHTML = ''; return; }
+    const { data } = await sb.from('student_remarks').select('*').eq('student_id', s.id).order('remark_date', { ascending: false }).limit(50);
+    $('rmHist').innerHTML = (data || []).length ? `<table><tr><th>Date</th><th>Type</th><th>Subject</th><th>Detail</th></tr>${data.map(r => `<tr><td>${prettyDate(r.remark_date)}</td><td>${esc(remarkLabel(r.category))}</td><td>${esc(r.subject || '—')}</td><td>${esc(r.detail || '—')}</td></tr>`).join('')}</table>` : '<p class="hint">کوئی ریمارک نہیں</p>';
+  };
+  const buildMsg = () => {
+    const s = current(), type = getType();
+    if (!s) { toast('طالب علم منتخب کریں', true); return null; }
+    if (!type) { toast('ریمارک کی قسم منتخب کریں', true); return null; }
+    const detail = $('rmDetail').value.trim();
+    if (type === 'other' && !detail) { toast('تفصیل لکھیں', true); return null; }
+    return remarkBuild(type, s.name, $('rmSubj').value, detail);
+  };
+  const loadStudents = async () => {
+    const { data, error } = await sb.from('students').select('*')
+      .eq('class_id', Number(cls.value)).eq('status', 'active').eq('is_active', true);
+    if (error) return toast(error.message, true);
+    rmList = (data || []).filter(s => secPass(s, sec.value)).sort(byAdm);
+    stu.innerHTML = rmList.length
+      ? rmList.map(s => `<option value="${s.id}">${esc(s.admission_no)} — ${esc(s.name)}</option>`).join('')
+      : '<option value="">— کوئی طالب علم نہیں —</option>';
+    if (firstLoad && preS) stu.value = String(preS.id);
+    firstLoad = false;
+    updInfo();
+    loadHist();
+  };
+
+  cls.onchange = loadStudents;
+  sec.onchange = loadStudents;
+  stu.onchange = () => { updInfo(); loadHist(); };
+  document.querySelectorAll('input[name="rmType"]').forEach(r => r.onchange = () => { const m = buildMsg(); if (m) $('rmPreview').value = m; });
+  $('rmSubj').onchange = () => { const m = buildMsg(); if (m) $('rmPreview').value = m; };
+  $('rmMake').onclick = () => { const m = buildMsg(); if (m) $('rmPreview').value = m; };
+
+  $('rmSave').onclick = async () => {
+    const s = current(), type = getType();
+    if (!s) return toast('طالب علم منتخب کریں', true);
+    if (!type) return toast('ریمارک کی قسم منتخب کریں', true);
+    const detail = $('rmDetail').value.trim();
+    if (type === 'other' && !detail) return toast('تفصیل لکھیں', true);
+    const { error } = await sb.from('student_remarks').insert({
+      student_id: s.id, remark_date: $('rmDate').value || state.date, category: type,
       subject: type === 'other' ? null : $('rmSubj').value, detail: detail || null, created_by: state.user.id
     });
     if (error) return toast(error.message, true);
@@ -61,13 +942,54 @@ $('resetDayBtn').onclick = async () => {
     toast('✅ Remark saved');
     await loadRemarkCounts();
     loadHist();
-@@ -979,10 +988,12 @@ <h3 id="modalTitle" style="margin-top:0"></h3>
+    render();
+  };
+  const msgText = () => $('rmPreview').value.trim() || buildMsg() || '';
+  $('rmWa').onclick = () => { const s = current(); const m = msgText(); if (s && m) sendRaw(s, 'wa', m); };
+  $('rmSms').onclick = () => { const s = current(); const m = msgText(); if (s && m) sendRaw(s, 'sms', m); };
+  $('rmCopy').onclick = () => { const m = msgText(); if (m) copyText(m); };
+
+  await loadStudents();
+}
+
+/* ---------- ہوم ورک ---------- */
+async function openHomework() {
+  const cid = state.classId !== 'all' ? state.classId : (state.classes[0] || {}).id;
+  const clsOpts = state.classes.map(c => `<option value="${c.id}" ${String(c.id) === String(cid) ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  openModal('📚 Homework', `
+    <div class="sec">New homework</div>
+    <div class="grid2">
+      <label>Class<select id="hwCls">${clsOpts}</select></label>
+      <label>Date<input type="date" id="hwDate" value="${state.date}"></label>
+      <label>Subject<input id="hwSubj" placeholder="e.g. Maths"></label>
+      <label>Task<input id="hwTask" placeholder="e.g. Exercise 3.2"></label>
+    </div>
+    <div class="ma"><button class="btn b-green" id="hwSave">💾 Save homework</button></div>
+    <div class="sec">Homework list</div>
+    <div id="hwList" class="tw"></div>
+    <div class="ma"><button class="btn b-wa" id="hwWa">📲 WhatsApp (table)</button><button class="btn b-sms" id="hwSms">📱 SMS (table)</button></div>`);
+  $('hwCls').onchange = loadHwList;
+  $('hwSave').onclick = saveHomework;
+  $('hwWa').onclick = () => sendHwToParents('wa');
+  $('hwSms').onclick = () => sendHwToParents('sms');
+  loadHwList();
+}
+async function loadHwList() {
+  const cid = Number($('hwCls').value);
+  const { data, error } = await sb.from('homework').select('*').eq('class_id', cid)
+    .order('hw_date', { ascending: false }).order('subject').limit(100);
+  if (error) return toast(error.message, true);
+  $('hwList').innerHTML = (data || []).length ? `<table>
+    <tr><th>Date</th><th>Subject</th><th>Task</th><th>Action</th></tr>
+    ${data.map(h => `<tr><td>${prettyDate(h.hw_date)}</td><td><b>${esc(h.subject)}</b></td><td>${esc(h.task)}</td>
+      <td><button class="btn sm del" data-hwdel="${h.id}">🗑️ Delete</button></td></tr>`).join('')}
+  </table>` : '<p class="hint">No homework recorded for this class</p>';
+}
 async function saveHomework() {
   const cid = Number($('hwCls').value), subj = $('hwSubj').value.trim(), task = $('hwTask').value.trim();
   if (!subj || !task) return toast('Enter subject and task', true);
   const hwDate = $('hwDate').value || state.date;
   const { error } = await sb.from('homework').insert({
-    class_id: cid, subject: subj, task, hw_date: $('hwDate').value || state.date, created_by: state.user.id
     class_id: cid, subject: subj, task, hw_date: hwDate, created_by: state.user.id
   });
   if (error) return toast(error.message, true);
@@ -75,7 +997,10 @@ async function saveHomework() {
   $('hwSubj').value = ''; $('hwTask').value = '';
   toast('✅ Homework saved');
   loadHwList();
-@@ -993,6 +1004,7 @@ <h3 id="modalTitle" style="margin-top:0"></h3>
+}
+document.addEventListener('click', async e => {
+  const d = e.target.closest('[data-hwdel]');
+  if (!d) return;
   if (!confirm('Delete this homework?')) return;
   const { error } = await sb.from('homework').delete().eq('id', Number(d.dataset.hwdel));
   if (error) return toast(error.message, true);
@@ -83,7 +1008,117 @@ async function saveHomework() {
   loadHwList();
 });
 async function sendHwToParents(channel) {
-@@ -1110,6 +1122,7 @@ <h3 id="modalTitle" style="margin-top:0"></h3>
+  const cid = Number($('hwCls').value);
+  const cname = classNameOf(cid);
+  const hwDate = $('hwDate').value || state.date;
+  const { data } = await sb.from('homework').select('*').eq('class_id', cid).eq('hw_date', hwDate).order('subject');
+  const rows = (data || []).map(h => `${h.subject} | ${h.task}`).join('\n');
+  const students = state.students.filter(s => s.class_id === cid);
+  if (!students.length) return toast('No students in this class', true);
+  if (!rows) return toast('No homework found for this date', true);
+  const text = state.msgLang === 'ur'
+    ? `السلام علیکم!\nکلاس: ${cname}\nہوم ورک (${prettyDate(hwDate)}):\nمضمون | کام\n${rows}\n\nالصفہ پبلک ہائی اسکول`
+    : `Assalam o Alaikum!\nClass: ${cname}\nHomework (${prettyDate(hwDate)}):\nSubject | Task\n${rows}\n\nAl Suffah High School`;
+  state.queue = students.map(s => s.id);
+  state.queueDone = new Set();
+  state.lastWa = 0;
+  state.hwText = text;
+  state.hwChannel = channel;
+  openModal(`📨 Homework message (${students.length})`, '');
+  renderHwQueue();
+}
+function renderHwQueue() {
+  const list = state.queue.map(id => state.students.find(x => x.id === id)).filter(Boolean);
+  const next = list.find(s => !state.queueDone.has(s.id));
+  const remaining = state.lastWa + COOLDOWN_MS - Date.now();
+  clearTimeout(state.cooldown);
+  if (next && remaining > 0) state.cooldown = setTimeout(renderHwQueue, remaining + 50);
+  const label = !next ? '✅ All messages sent' : remaining > 0 ? `Wait ${Math.ceil(remaining / 1000)} sec...` : `▶ Next: ${next.name}`;
+  $('modalBody').innerHTML = `
+    <p class="hint">Each click opens the message ready. Press Send there. 10 seconds between messages.</p>
+    <div class="actions" style="margin:10px 0">
+      <button class="btn b-wa" id="queueNext" ${(!next || remaining > 0) ? 'disabled' : ''}>${label}</button>
+    </div>
+    <table><tr><th>#</th><th>Name</th><th>Mobile</th><th>✔</th></tr>
+      ${list.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.mobile)}</td>
+        <td>${state.queueDone.has(s.id) ? '✅' : ''}</td></tr>`).join('')}
+    </table>`;
+  const btn = $('queueNext');
+  if (btn && next) btn.onclick = () => {
+    state.lastWa = Date.now();
+    state.queueDone.add(next.id);
+    sendRaw(next, state.hwChannel, state.hwText);
+    renderHwQueue();
+  };
+}
+$('hwBtn').onclick = openHomework;
+
+/* ---------- ڈیش بورڈ کے پیغامات ---------- */
+function dashMessageText(d) {
+  const rows = `Date: ${prettyDate(state.date)}\nAbsent: ${d.kinds.A} | Leave: ${d.kinds.L} | Late: ${d.kinds.T} | Consecutive days: ${d.days}`;
+  if (state.msgLang === 'en') {
+    return `Assalam o Alaikum!\nStudent: ${d.s.name} (${d.s.admission_no})\nClass: ${classNameOf(d.s.class_id)}\n${rows}\nKindly contact the school.\n\nAl Suffah High School`;
+  }
+  return `السلام علیکم!\nطالب علم: ${d.s.name} (${d.s.admission_no})\nکلاس: ${classNameOf(d.s.class_id)}\n${rows}\nبراہ کرم اسکول سے رابطہ کریں۔\n\nالصفہ پبلک ہائی اسکول`;
+}
+document.addEventListener('click', e => {
+  const w = e.target.closest('[data-dwa],[data-dsms]');
+  if (w) {
+    const id = Number(w.dataset.dwa || w.dataset.dsms);
+    const d = state.dash.find(x => x.s.id === id);
+    if (d) sendRaw(d.s, w.dataset.dwa ? 'wa' : 'sms', dashMessageText(d));
+    return;
+  }
+  if (e.target.closest('[data-dashall]')) {
+    if (!state.dash.length) return toast('No dashboard records', true);
+    state.queue = state.dash.map(d => d.s.id);
+    state.queueDone = new Set();
+    state.lastWa = 0;
+    openModal(`📨 Dashboard messages (${state.dash.length})`, '');
+    renderDashQueue();
+  }
+});
+function renderDashQueue() {
+  const list = state.queue.map(id => state.dash.find(x => x.s.id === id)).filter(Boolean);
+  const next = list.find(d => !state.queueDone.has(d.s.id));
+  const remaining = state.lastWa + COOLDOWN_MS - Date.now();
+  clearTimeout(state.cooldown);
+  if (next && remaining > 0) state.cooldown = setTimeout(renderDashQueue, remaining + 50);
+  const label = !next ? '✅ All messages sent' : remaining > 0 ? `Wait ${Math.ceil(remaining / 1000)} sec...` : `▶ Next: ${next.s.name}`;
+  $('modalBody').innerHTML = `
+    <p class="hint">Each click opens WhatsApp with a table-format message. Press Send there.</p>
+    <div class="actions" style="margin:10px 0">
+      <button class="btn b-wa" id="queueNext" ${(!next || remaining > 0) ? 'disabled' : ''}>${label}</button>
+    </div>
+    <table><tr><th>#</th><th>Name</th><th>Class</th><th>Days</th><th>✔</th></tr>
+      ${list.map((d, i) => `<tr><td>${i + 1}</td><td>${esc(d.s.name)}</td><td>${esc(classNameOf(d.s.class_id))}</td>
+        <td>${d.days}</td><td>${state.queueDone.has(d.s.id) ? '✅' : ''}</td></tr>`).join('')}
+    </table>`;
+  const btn = $('queueNext');
+  if (btn && next) btn.onclick = () => {
+    state.lastWa = Date.now();
+    state.queueDone.add(next.s.id);
+    sendRaw(next.s, 'wa', dashMessageText(next));
+    renderDashQueue();
+  };
+}
+
+/* ---------- خارج اور دوبارہ داخلہ ---------- */
+function openExitForm(s) {
+  openModal(`🚪 Exit: ${s.name} (${s.admission_no})`, `
+    <div class="form">
+      <label>Reason
+        <select id="exReason">${EXIT_REASONS.map(r => `<option>${esc(r)}</option>`).join('')}</select>
+      </label>
+      <label>Exit date<input type="date" id="exDate" value="${todayStr()}"></label>
+      <label>Note (optional)<textarea id="exNote" rows="3" style="width:100%"></textarea></label>
+      <p class="hint">The record is kept permanently and can be found later from Records.</p>
+    </div>
+    <div class="ma"><button class="btn b-exit" id="exConfirm">🚪 Confirm exit</button></div>`);
+  $('exConfirm').onclick = async () => {
+    if (!confirm(`Exit ${s.name}?`)) return;
+    const reason = $('exReason').value, date = $('exDate').value || todayStr(), note = $('exNote').value.trim() || null;
+    const { error: e1 } = await sb.from('students').update({ status: 'exited', exit_date: date, exit_reason: reason, exit_note: note }).eq('id', s.id);
     if (e1) return toast(e1.message, true);
     const { error: e2 } = await sb.from('student_exits').insert({ student_id: s.id, action: 'exit', reason, note, action_date: date, created_by: state.user.id });
     if (e2) return toast(e2.message, true);
@@ -91,7 +1126,56 @@ async function sendHwToParents(channel) {
     closeModal();
     toast('🚪 Student exited. Record kept.');
     loadDay();
-@@ -1166,6 +1179,8 @@ <h3 id="modalTitle" style="margin-top:0"></h3>
+  };
+}
+async function openRecords() {
+  openModal('📚 Records / Exited students', `
+    <div class="row2">
+      <input id="recQ" placeholder="Admission no, name, father, mobile or CNIC" style="flex:1;min-width:220px">
+      <select id="recStatus">
+        <option value="all">All</option><option value="exited">Exited only</option><option value="active">Active only</option>
+      </select>
+      <button class="btn b-indigo" id="recGo">🔎 Search</button>
+    </div>
+    <div id="recRes" class="tw"></div>`);
+  const run = async () => {
+    const q = $('recQ').value.trim().toLowerCase();
+    const st = $('recStatus').value;
+    let query = sb.from('students').select('*').order('admission_no');
+    if (st === 'exited') query = query.eq('status', 'exited');
+    else if (st === 'active') query = query.eq('status', 'active');
+    const { data, error } = await query;
+    if (error) return toast(error.message, true);
+    recList = data || [];
+    const list = recList.filter(s => !q ||
+      String(s.admission_no).toLowerCase().includes(q) ||
+      s.name.toLowerCase().includes(q) ||
+      (s.father_name || '').toLowerCase().includes(q) ||
+      (q.replace(/\D/g, '') && String(s.mobile || '').includes(q.replace(/\D/g, ''))) ||
+      (s.father_cnic || '').toLowerCase().includes(q)).sort(byAdm);
+    $('recRes').innerHTML = list.length ? `<table>
+      <tr><th>Adm</th><th>Name</th><th>Father</th><th>Mobile</th><th>Class</th><th>Status</th><th>Exit date</th><th>Reason</th><th>Action</th></tr>
+      ${list.map(s => `<tr>
+        <td>${esc(s.admission_no)}</td><td>${esc(s.name)}</td><td>${esc(s.father_name || '—')}</td>
+        <td>${esc(s.mobile)}</td><td>${esc(classNameOf(s.class_id))}</td>
+        <td>${s.status === 'exited' ? '🚪 Exited' : '✅ Active'}</td>
+        <td>${esc(s.exit_date || '—')}</td><td>${esc(s.exit_reason || '—')}</td>
+        <td class="nowrap">${s.status === 'exited'
+          ? `<button class="btn sm b-green" data-react="${s.id}">♻️ Reactivate</button>`
+          : `<button class="btn sm b-dark" data-profile="${s.id}">📋 Profile</button>`}</td>
+      </tr>`).join('')}
+    </table>` : '<p class="hint">No record found.</p>';
+  };
+  $('recGo').onclick = run;
+  $('recQ').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+  $('recStatus').onchange = run;
+  run();
+}
+document.addEventListener('click', async e => {
+  const r = e.target.closest('[data-react]');
+  if (r) {
+    if (!confirm('Reactivate this student?')) return;
+    const id = Number(r.dataset.react);
     const { error } = await sb.from('students').update({ status: 'active', exit_date: null, exit_reason: null, exit_note: null }).eq('id', id);
     if (error) return toast(error.message, true);
     await sb.from('student_exits').insert({ student_id: id, action: 'reactivate', reason: 'Re-admission', action_date: todayStr(), created_by: state.user.id });
@@ -100,7 +1184,127 @@ async function sendHwToParents(channel) {
     toast('♻️ Student reactivated');
     openRecords();
     loadDay();
-@@ -1293,6 +1308,7 @@ <h4>Attendance changes (audit)</h4>
+    return;
+  }
+  const p = e.target.closest('[data-profile]');
+  if (p) {
+    const s = recList.find(x => x.id === Number(p.dataset.profile));
+    if (s) openProfile(s);
+  }
+});
+$('recordsBtn').onclick = openRecords;
+
+/* ---------- پروفائل ---------- */
+async function openProfile(s) {
+  const from = addDays(state.date, -59);
+  const [{ data: att }, { data: audit }, { data: exits }] = await Promise.all([
+    sb.from('attendance').select('date,status').eq('student_id', s.id).gte('date', from).lte('date', state.date).order('date', { ascending: false }),
+    sb.from('attendance_audit_logs').select('old_status,new_status,changed_at').eq('student_id', s.id).order('changed_at', { ascending: false }).limit(50),
+    sb.from('student_exits').select('*').eq('student_id', s.id).order('created_at', { ascending: false })
+  ]);
+  const rows = att || [];
+  const cnt = { P: 0, A: 0, L: 0, T: 0 };
+  rows.forEach(r => cnt[r.status]++);
+  const total = rows.length;
+  const pct = total ? Math.round(cnt.P / total * 100) : 0;
+  const info = [
+    ['Father', s.father_name], ['Father CNIC', s.father_cnic], ['WhatsApp', s.mobile], ['SIM', s.sim_number],
+    ['Admission No', s.admission_no], ['Roll', s.roll_number], ['Date of birth', s.date_of_birth], ['Gender', s.gender],
+    ['Monthly fee', s.monthly_fee], ['Exam fee', s.exam_fee], ['Sports fee', s.sports_fee], ['Admission fee', s.admission_fee],
+    ['Admission date', s.admission_date], ['Previous school', s.previous_school], ['Address', s.address],
+    ['Class', classNameOf(s.class_id) + (sectionName(s.section) ? ' · ' + sectionName(s.section) : '')],
+    ['Expected next class', s.expected_class_id ? classNameOf(s.expected_class_id) : ''],
+    ['Status', s.status === 'exited' ? `Exited (${s.exit_date || ''}) — ${s.exit_reason || ''}` : 'Active']
+  ].map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(v || '—')}</td></tr>`).join('');
+  openModal(`📋 ${s.name}`, `
+    <h4>Personal information</h4><table>${info}</table>
+    <h4>Attendance (last 60 days)</h4>
+    <p class="hint">P: ${cnt.P} | A: ${cnt.A} | L: ${cnt.L} | T: ${cnt.T} | ${pct}%</p>
+    ${total ? `<table><tr><th>Date</th><th>Status</th></tr>${rows.map(r => `<tr><td>${prettyDate(r.date)}</td><td>${statusLabelOf(r.status)}</td></tr>`).join('')}</table>` : '<p class="hint">No attendance records yet</p>'}
+    <h4>Exit / re-admission history</h4>
+    ${(exits && exits.length) ? `<table><tr><th>Action</th><th>Date</th><th>Reason</th><th>Note</th></tr>${exits.map(x => `<tr><td>${x.action === 'exit' ? '🚪 Exit' : '♻️ Reactivated'}</td><td>${esc(x.action_date)}</td><td>${esc(x.reason || '—')}</td><td>${esc(x.note || '—')}</td></tr>`).join('')}</table>` : '<p class="hint">No exit records</p>'}
+    <h4>Attendance changes (audit)</h4>
+    ${(audit && audit.length) ? `<table><tr><th>Change</th><th>When</th></tr>${audit.map(a => `<tr><td>${esc(a.old_status)} → ${esc(a.new_status)}</td><td>${new Date(a.changed_at).toLocaleString()}</td></tr>`).join('')}</table>` : '<p class="hint">No changes recorded yet</p>'}`);
+}
+
+/* ---------- کال ---------- */
+function openCallChoice(s) {
+  openModal(`📞 ${s.name}`, `
+    <div class="actions" style="justify-content:center;margin:10px 0">
+      <button class="btn b-wa" data-cwa="${s.id}">📱 WhatsApp call</button>
+      <button class="btn b-sms" data-csim="${s.id}">📞 SIM call</button>
+    </div>
+    <p class="hint">WhatsApp chat opens. Tap the phone icon in WhatsApp to call.</p>`);
+}
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-cwa],[data-csim]');
+  if (!k) return;
+  const s = state.students.find(x => x.id === Number(k.dataset.cwa || k.dataset.csim));
+  if (s) callStudent(s, k.dataset.cwa ? 'wa' : 'sim');
+});
+
+/* ---------- چہرہ ---------- */
+function distanceM(lat1, lon1, lat2, lon2) {
+  const R = 6371000, toR = d => d * Math.PI / 180;
+  const dLat = toR(lat2 - lat1), dLon = toR(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toR(lat1)) * Math.cos(toR(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+function checkLocation() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('Location not supported'));
+    navigator.geolocation.getCurrentPosition(p => {
+      const d = distanceM(p.coords.latitude, p.coords.longitude, SCHOOL_LAT, SCHOOL_LNG);
+      d <= SCHOOL_RADIUS_M ? res(d) : rej(new Error(`You are outside the school area (${Math.round(d)} m)`));
+    }, () => rej(new Error('Location permission denied')), { enableHighAccuracy: true, timeout: 15000 });
+  });
+}
+let faceReady = null;
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    if (document.querySelector(`script[src="${src}"]`)) return res();
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error('library load failed'));
+    document.head.appendChild(s);
+  });
+}
+function ensureFace() {
+  if (!faceReady) {
+    faceReady = (async () => {
+      await loadScript(FACE_LIB);
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODELS),
+        faceapi.nets.faceLandmark68Net.loadFromUri(FACE_MODELS),
+        faceapi.nets.faceRecognitionNet.loadFromUri(FACE_MODELS)
+      ]);
+    })().catch(e => { faceReady = null; throw e; });
+  }
+  return faceReady;
+}
+async function startCam(video) {
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+  video.srcObject = stream;
+  await video.play();
+  return stream;
+}
+async function openFaceRegister(s) {
+  openModal(`📸 ${s.name}`, `
+    <p class="hint" id="faceMsg">⏳ Please wait...</p>
+    <div class="cam"><video id="camV" playsinline muted></video></div>
+    <div class="ma"><button class="btn b-green" id="capBtn">📸 Capture</button></div>`);
+  let stream = null;
+  const stop = () => { if (stream) stream.getTracks().forEach(tr => tr.stop()); stream = null; faceStop = null; };
+  faceStop = stop;
+  try {
+    await ensureFace();
+    stream = await startCam($('camV'));
+    $('faceMsg').textContent = 'Look at the camera, one face only, good light. Then press Capture.';
+  } catch (e) { $('faceMsg').textContent = 'Error: ' + e.message; return; }
+  $('capBtn').onclick = async () => {
+    try {
+      const det = await faceapi.detectSingleFace($('camV'), new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+      if (!det) return toast('No single face found. Try again.', true);
+      const desc = Array.from(det.descriptor);
       const { error } = await sb.from('students').update({ face_descriptor: desc }).eq('id', s.id);
       if (error) return toast(error.message, true);
       s.face_descriptor = desc;
@@ -108,7 +1312,36 @@ async function sendHwToParents(channel) {
       stop(); closeModal(); toast('✅ Face saved');
     } catch (e) { toast('Error: ' + e.message, true); }
   };
-@@ -1329,6 +1345,7 @@ <h4>Attendance changes (audit)</h4>
+}
+async function openFaceCheckin() {
+  if (!state.students.length) return toast('Add students to this class first', true);
+  const enrolled = state.students.filter(s => Array.isArray(s.face_descriptor) && s.face_descriptor.length);
+  if (!enrolled.length) return toast('No student in this class has a registered face yet', true);
+  openModal('📷 Face check-in', `
+    <p class="hint" id="faceMsg">⏳ Please wait...</p>
+    <div class="cam"><video id="camV" playsinline muted></video></div>
+    <div id="checked" class="actions"></div>`);
+  let stream = null, timer = null, busy = false;
+  const done = new Set();
+  const stop = () => { clearInterval(timer); if (stream) stream.getTracks().forEach(tr => tr.stop()); stream = null; faceStop = null; };
+  faceStop = stop;
+  try {
+    await checkLocation();
+    await ensureFace();
+    const matcher = new faceapi.FaceMatcher(
+      enrolled.map(s => new faceapi.LabeledFaceDescriptors(String(s.id), [new Float32Array(s.face_descriptor)])), FACE_THRESHOLD);
+    stream = await startCam($('camV'));
+    $('faceMsg').textContent = '👀 Look at the camera...';
+    timer = setInterval(async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        const det = await faceapi.detectSingleFace($('camV'), new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+        if (det) {
+          const m = matcher.findBestMatch(det.descriptor);
+          if (m.label !== 'unknown') {
+            const id = Number(m.label);
+            const s = state.students.find(x => x.id === id);
             if (s && !done.has(id)) {
               done.add(id);
               await setStatus(id, 'P', true);
@@ -116,7 +1349,106 @@ async function sendHwToParents(channel) {
               $('checked').insertAdjacentHTML('beforeend', `<span class="chip P">✅ ${esc(s.name)}</span>`);
               $('faceMsg').textContent = `✅ ${s.name}`;
             }
-@@ -1435,6 +1452,7 @@ <h4>Attendance changes (audit)</h4>
+          }
+        }
+      } catch (e) { /* skip frame */ }
+      busy = false;
+    }, 1000);
+  } catch (e) { $('faceMsg').textContent = 'Error: ' + e.message; stop(); }
+}
+$('faceCheckBtn').onclick = openFaceCheckin;
+
+/* ---------- طالب علم کا فارم ---------- */
+function optList(list, sel, noneLabel) {
+  return (noneLabel !== undefined ? `<option value="">${noneLabel}</option>` : '') +
+    list.map(c => `<option value="${c.id}" ${String(c.id) === String(sel ?? '') ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+}
+function openStudentForm(s = null) {
+  const defClass = s ? s.class_id : (state.classId !== 'all' ? Number(state.classId) : (state.classes[0] || {}).id);
+  const v = k => esc(s?.[k] ?? '');
+  const isNew = !s;
+  const defFee = isNew ? classBase(Number(defClass)) : (s?.monthly_fee ?? '');
+  state.photoData = s?.photo_url || null;
+  openModal(s ? '✏️ Edit student' : '➕ New student', `
+    <form id="sForm" class="form" dir="ltr">
+      <div class="sec">Class</div>
+      <div class="grid2">
+        <label>Class<select name="class_id" required id="fClass">${optList(state.classes, defClass)}</select></label>
+        <label>Section<select name="section">
+          <option value="">— none —</option>
+          <option value="Green" ${s?.section === 'Green' ? 'selected' : ''}>Green</option>
+          <option value="Yellow" ${s?.section === 'Yellow' ? 'selected' : ''}>Yellow</option>
+        </select></label>
+      </div>
+      <div class="sec">Student</div>
+      <div class="grid2">
+        <label>Student name (required)<input name="name" required value="${v('name')}"></label>
+        <label>Admission No (required)<input name="admission_no" required value="${v('admission_no')}"></label>
+        <label>Roll number<input name="roll_number" value="${v('roll_number')}"></label>
+        <label>Gender<select name="gender">
+          <option value="">— none —</option>
+          <option value="Male" ${(s ? s.gender === 'Male' : true) ? 'selected' : ''}>Male</option>
+          <option value="Female" ${s?.gender === 'Female' ? 'selected' : ''}>Female</option>
+        </select></label>
+        <label>Date of birth<input name="date_of_birth" type="date" value="${v('date_of_birth')}"></label>
+        <label>Admission date<input name="admission_date" type="date" value="${s?.admission_date || todayStr()}"></label>
+      </div>
+      <div class="sec">Photo (passport size)</div>
+      <div class="grid2">
+        <label>Choose photo<input id="fPhoto" type="file" accept="image/*"></label>
+        <div><img id="photoPrev" src="${state.photoData || ''}" style="width:35mm;height:45mm;object-fit:cover;border:2px solid #333;${state.photoData ? '' : 'display:none'}"></div>
+      </div>
+      <div class="sec">Father / Guardian</div>
+      <div class="grid2">
+        <label>Father's name<input name="father_name" value="${v('father_name')}"></label>
+        <label>Father's CNIC<input name="father_cnic" value="${v('father_cnic')}"></label>
+        <label>Father WhatsApp mobile (required)<input name="mobile" type="tel" required value="${v('mobile')}"></label>
+        <label>Father SIM number (optional)<input name="sim_number" type="tel" value="${v('sim_number')}"></label>
+      </div>
+      <div class="sec">Fees</div>
+      <div class="grid2">
+        <label>Monthly fee (auto from class, editable)<input name="monthly_fee" id="fFee" type="number" min="0" value="${defFee}"></label>
+        <label>Expected next class<select name="expected_class_id">${optList(state.classes, s?.expected_class_id, '— none —')}</select></label>
+        <label>Exam fee<input name="exam_fee" type="number" min="0" value="${s?.exam_fee ?? 0}"></label>
+        <label>Sports fee<input name="sports_fee" type="number" min="0" value="${s?.sports_fee ?? 0}"></label>
+        <label>Admission fee<input name="admission_fee" type="number" min="0" value="${s?.admission_fee ?? 0}"></label>
+      </div>
+      <div class="chk">
+        <button class="btn b-dark" type="button" data-fpct="100">100%</button>
+        <button class="btn b-dark" type="button" data-fpct="80">80%</button>
+        <button class="btn b-dark" type="button" data-fpct="50">50%</button>
+        <button class="btn b-dark" type="button" data-fpct="30">30%</button>
+      </div>
+      <div class="sec">Other</div>
+      <div class="grid2">
+        <label>Address<input name="address" value="${s?.address ?? DEFAULT_ADDRESS}"></label>
+        <label>Previous school<input name="previous_school" value="${v('previous_school')}"></label>
+      </div>
+      <div class="ma">
+        <button class="btn b-indigo" type="button" id="prtA4">🖨 Print A4 (blank form)</button>
+        <button class="btn b-indigo" type="button" id="prtLegal">🖨 Print Legal (blank form)</button>
+        <button class="btn b-green" type="submit">💾 Save</button>
+      </div>
+    </form>`);
+  $('fClass').onchange = () => { if (isNew) $('fFee').value = classBase(Number($('fClass').value)); };
+  document.querySelectorAll('[data-fpct]').forEach(b => b.onclick = () => {
+    $('fFee').value = Math.round(classBase(Number($('fClass').value)) * Number(b.dataset.fpct) / 100);
+  });
+  $('fPhoto').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const data = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+    state.photoData = data;
+    $('photoPrev').src = data;
+    $('photoPrev').style.display = 'block';
+  };
+  $('prtA4').onclick = () => printAdmission(readStudentForm(), 'A4');
+  $('prtLegal').onclick = () => printAdmission(readStudentForm(), 'Legal');
+  $('sForm').onsubmit = async e => {
+    e.preventDefault();
+    const row = readStudentForm();
+    if (!row.name || !row.admission_no) return toast('Name and admission no are required', true);
+    if (!isValidMobile(row.mobile)) return toast(t('errPhone'), true);
     if (row.sim_number && !isValidMobile(row.sim_number)) return toast(t('errPhone'), true);
     const res = s ? await sb.from('students').update(row).eq('id', s.id) : await sb.from('students').insert(row);
     if (res.error) return toast(res.error.code === '23505' ? t('dupAdm') : res.error.message, true);
@@ -124,7 +1456,114 @@ async function sendHwToParents(channel) {
     closeModal();
     toast(t('saved'));
     loadDay();
-@@ -1549,6 +1567,7 @@ <h4>Instructions</h4>
+  };
+}
+function readStudentForm() {
+  const f = $('sForm');
+  const g = n => (f.elements[n]?.value ?? '').trim();
+  const num = n => g(n) === '' ? null : Number(g(n));
+  return {
+    class_id: Number(g('class_id')),
+    section: g('section') || null,
+    name: g('name'),
+    admission_no: g('admission_no'),
+    roll_number: g('roll_number') || null,
+    gender: g('gender') || null,
+    date_of_birth: g('date_of_birth') || null,
+    admission_date: g('admission_date') || null,
+    father_name: g('father_name') || null,
+    father_cnic: g('father_cnic') || null,
+    mobile: g('mobile'),
+    sim_number: g('sim_number') || null,
+    monthly_fee: num('monthly_fee'),
+    expected_class_id: g('expected_class_id') ? Number(g('expected_class_id')) : null,
+    exam_fee: Number(g('exam_fee') || 0),
+    sports_fee: Number(g('sports_fee') || 0),
+    admission_fee: Number(g('admission_fee') || 0),
+    address: g('address') || null,
+    previous_school: g('previous_school') || null,
+    photo_url: state.photoData || null
+  };
+}
+function admissionBody(d) {
+  const row = (a, b) => `<tr><td class="k">${a}</td><td>${esc(b || '')}</td></tr>`;
+  const ins = [
+    "Photocopy of the B-Form and two passport-size photographs of the student.",
+    "Photocopy of the father's CNIC.",
+    "If the student studied elsewhere before, the original SLC or previous school certificate.",
+    "Fee is collected in advance every month. If not paid in advance, it can be paid by the last date of the month.",
+    "Fee for all types of holidays will also be charged.",
+    "The student may be expelled from school for any misconduct.",
+    "The student may be expelled from school for continuous absence.",
+    "Any financial loss caused by the student must be paid by the parents.",
+    "Parents are responsible for bringing the student to school and taking them back home.",
+    "Avoid bringing non-curricular books to school.",
+    "Bringing a mobile phone to school is strictly prohibited. If brought for any reason, it must be deposited at the office.",
+    "If a mobile phone is confiscated, it will be kept at the office for three days and returned only on the father's recommendation."
+  ];
+  const photo = d.photo_url ? `<img src="${d.photo_url}" class="pimg">` : `<div class="pbox">Passport<br>photo</div>`;
+  return `<div class="head">AL SUFFAH PUBLIC HIGH SCHOOL</div>
+    <div class="sub">Daraban Kalan, District D.I. Khan</div>
+    <div class="title">ADMISSION FORM</div>
+    <div class="top">
+      <table class="info">
+        ${row('Student name', d.name)}
+        ${row('Admission No', d.admission_no)}
+        ${row('Roll No', d.roll_number)}
+        ${row('Class', '')}
+        ${row('Section', '')}
+        ${row('Gender', d.gender)}
+        ${row('Date of birth', d.date_of_birth ? prettyDate(d.date_of_birth) : '')}
+        ${row('Admission date', d.admission_date ? prettyDate(d.admission_date) : '')}
+        ${row('Previous school', d.previous_school)}
+      </table>
+      <div class="photoWrap">${photo}</div>
+    </div>
+    <table class="info">
+      ${row("Father's name", d.father_name)}
+      ${row("Father's CNIC", d.father_cnic)}
+      ${row('Father WhatsApp', d.mobile)}
+      ${row('Father SIM', d.sim_number)}
+      ${row('Address', d.address)}
+    </table>
+    <h4>Instructions</h4>
+    <ol class="ins">${ins.map(x => `<li>${x}</li>`).join('')}</ol>
+    <div class="sigs">
+      <div>Parent's signature<br><br>______________</div>
+      <div>Guardian's signature<br><br>______________</div>
+      <div>Principal's signature<br><br>______________</div>
+    </div>`;
+}
+function printAdmission(d, size) {
+  const w = window.open('', '_blank');
+  if (!w) return toast('Please allow pop-ups for this site', true);
+  w.document.open();
+  w.document.write(`<!DOCTYPE html><html dir="ltr"><head><meta charset="UTF-8"><title>Admission Form</title>
+  <style>
+    @page{size:${size === 'Legal' ? 'legal' : 'A4'} portrait;margin:10mm}
+    body{font-family:Tahoma,Arial,sans-serif;color:#111;margin:0}
+    .head{text-align:center;font-size:24px;font-weight:900;color:#fff;background:linear-gradient(90deg,#4c1d95,#1d4ed8,#0891b2);padding:8px;border-radius:6px;letter-spacing:1px}
+    .sub{text-align:center;font-size:12px;margin:4px 0;color:#1d4ed8;font-weight:bold}
+    .title{text-align:center;font-size:18px;font-weight:bold;background:#fde68a;border:2px solid #b45309;margin:8px 0;padding:4px;color:#7c2d12}
+    .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .top table.info{flex:1}
+    table.info{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
+    table.info td{border:1px solid #1d4ed8;padding:6px}
+    td.k{width:34%;font-weight:bold;background:#dbeafe;color:#1e3a8a}
+    .photoWrap{flex:none}
+    .pimg{width:35mm;height:45mm;object-fit:cover;border:2px solid #1d4ed8}
+    .pbox{width:35mm;height:45mm;border:2px dashed #1d4ed8;display:flex;align-items:center;justify-content:center;font-size:12px;color:#1d4ed8;text-align:center}
+    h4{margin:10px 0 4px;color:#4c1d95}
+    ol.ins{font-size:12px;line-height:1.6;padding-left:20px;margin:0}
+    .sigs{display:flex;justify-content:space-between;margin-top:18mm;font-size:13px;text-align:center}
+    .sigs>div{width:30%;border-top:1px solid #111;padding-top:4px}
+  </style></head><body>${admissionBody(d)}</body></html>`);
+  w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 500);
+}
+
+/* ---------- حذف ---------- */
+async function deleteStudent(s) {
   if (!confirm(`Remove ${s.name} from the list? Past records will be kept.`)) return;
   const { error } = await sb.from('students').update({ is_active: false }).eq('id', s.id);
   if (error) return toast(error.message, true);
@@ -132,7 +1571,429 @@ async function sendHwToParents(channel) {
   toast('🗑️ Removed from the list');
   loadDay();
 }
-@@ -1978,6 +1997,7 @@ <h4>Instructions</h4>
+$('addBtn').onclick = () => openStudentForm();
+
+/* ================= امپورٹ: CSV، تصویر اور PDF ================= */
+const HEAD_KEYS = [
+  ['sno', n => /^(sr|s no|sno|serial)( no)?$/.test(n)],
+  ['admission_date', n => /adm/.test(n) && /date/.test(n)],
+  ['admission_no', n => /^adm/.test(n) && !/class|date|admitted/.test(n)],
+  ['sim_number', n => /\bsim\b/.test(n)],
+  ['father_name', n => /father|fathers|guardian|parent/.test(n)],
+  ['mobile', n => /whatsapp|mobile|phone|cell|contact/.test(n)],
+  ['date_of_birth', n => /birth|dob/.test(n)],
+  ['age', n => /^age$/.test(n)],
+  ['name', n => /name|student/.test(n)],
+  ['class', n => /class/.test(n)],
+  ['section', n => /section|^sec$/.test(n)],
+  ['address', n => /addr/.test(n)],
+  ['gender', n => /gender|sex/.test(n)]
+];
+function headKey(h) {
+  const n = String(h || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!n) return null;
+  const hit = HEAD_KEYS.find(([, f]) => f(n));
+  return hit ? hit[0] : null;
+}
+function mapHeaders(headers) {
+  const out = {};
+  headers.forEach((h, idx) => {
+    const k = headKey(h);
+    if (k && out[k] === undefined) out[k] = idx;
+  });
+  return out;
+}
+const GUESS = {
+  admission_no: v => /^\d{2,6}$/.test(v),
+  name: v => /^[A-Za-z][A-Za-z .'-]{2,}$/.test(v),
+  father_name: v => /^[A-Za-z][A-Za-z .'-]{2,}$/.test(v),
+  class: v => /^(class\s*)?\d{1,2}\s*(st|nd|rd|th)?$/i.test(v) || /^class/i.test(v),
+  mobile: v => /^(\+?92|0)?3\d{9}$/.test(v.replace(/[\s\-]/g, '')),
+  sim_number: v => /^(\+?92|0)?3\d{9}$/.test(v.replace(/[\s\-]/g, '')),
+  date_of_birth: v => /\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{2,4}/.test(v) || /\d{1,2}\s*[A-Za-z]{3,}\.?\s*\d{2,4}/.test(v),
+  admission_date: v => /\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{2,4}/.test(v) || /\d{1,2}\s*[A-Za-z]{3,}\.?\s*\d{2,4}/.test(v),
+  gender: v => /^(m|f|male|female)$/i.test(v),
+  section: v => /^(green|yellow)$/i.test(v)
+};
+const GUESS_ORDER = ['admission_no', 'name', 'class', 'date_of_birth', 'mobile', 'father_name', 'admission_date', 'gender', 'section', 'sim_number'];
+function guessMissing(map, body) {
+  const used = new Set(Object.values(map));
+  const ncol = Math.max(0, ...body.map(r => r.length));
+  for (const key of GUESS_ORDER) {
+    if (map[key] !== undefined) continue;
+    let best = -1, bs = 0.5;
+    for (let c = 0; c < ncol; c++) {
+      if (used.has(c)) continue;
+      const vals = body.map(r => String(r[c] ?? '').trim()).filter(v => v !== '');
+      if (!vals.length) continue;
+      const frac = vals.filter(v => GUESS[key](v)).length / vals.length;
+      const avgLen = vals.reduce((a, v) => a + v.length, 0) / vals.length;
+      const sc = frac + avgLen / 1000;
+      if (frac >= 0.5 && sc > bs) { bs = sc; best = c; }
+    }
+    if (best >= 0) { map[key] = best; used.add(best); }
+  }
+}
+function normClassKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function matchClass(raw) {
+  const r = String(raw || '').trim();
+  if (!r) return null;
+  const exact = state.classes.find(c => normClassKey(c.name) === normClassKey(r));
+  if (exact) return exact;
+  const d = (r.match(/\d+/) || [])[0];
+  if (d) {
+    const hits = state.classes.filter(c => ((c.name.match(/\d+/) || [])[0]) === d);
+    if (hits.length === 1) return hits[0];
+  }
+  return null;
+}
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else {
+      if (c === '"') q = true;
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cur); cur = '';
+        rows.push(row); row = [];
+      } else cur += c;
+    }
+  }
+  if (cur.length || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ''));
+}
+function parseDate(v) {
+  const s = String(v || '').trim();
+  if (!s) return null;
+  const MON = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+  const yr = y => { let n = +y; if (String(y).length === 2) n = n <= 30 ? 2000 + n : 1900 + n; return n; };
+  const ymd = (y, mo, d) => (mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && y >= 1900 && y <= 2100) ? `${y}-${pad(mo)}-${pad(d)}` : null;
+  if (/^\d{5}$/.test(s)) return new Date(Date.UTC(1899, 11, 30) + (+s) * 864e5).toISOString().slice(0, 10);
+  let m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+  if (m) return ymd(+m[1], +m[2], +m[3]);
+  m = s.match(/(\d{1,2})[\s\-\/.]+([A-Za-z]{3,})\.?[\s\-\/.,]+(\d{2,4})/);
+  if (m && MON[m[2].slice(0, 3).toLowerCase()]) return ymd(yr(m[3]), MON[m[2].slice(0, 3).toLowerCase()], +m[1]);
+  m = s.match(/([A-Za-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{2,4})/);
+  if (m && MON[m[1].slice(0, 3).toLowerCase()]) return ymd(yr(m[3]), MON[m[1].slice(0, 3).toLowerCase()], +m[2]);
+  m = s.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+  if (m) {
+    let d = +m[1], mo = +m[2];
+    if (mo > 12 && d <= 12) [d, mo] = [mo, d];
+    return ymd(yr(m[3]), mo, d);
+  }
+  return null;
+}
+function parseGender(v) {
+  const s = String(v || '').trim().toLowerCase();
+  if (s.startsWith('f')) return 'Female';
+  if (s.startsWith('m')) return 'Male';
+  return null;
+}
+function normSec(v) {
+  const s = String(v || '').trim();
+  return /^green$/i.test(s) ? 'Green' : /^yellow$/i.test(s) ? 'Yellow' : '';
+}
+function rowsFromTable(table, fileName) {
+  table = (table || []).filter(r => r.some(c => String(c).trim() !== ''));
+  if (!table.length) return { err: `${fileName}: فائل خالی ہے / File empty` };
+  let body = table.slice(1), map = mapHeaders(table[0]);
+  if (['admission_no', 'name', 'class'].filter(k => map[k] !== undefined).length < 2) {
+    body = table; map = {};
+  }
+  guessMissing(map, body);
+  if (map.admission_no === undefined || map.name === undefined) {
+    return { err: `${fileName}: ایڈمیشن نمبر یا نام کا کالم نہیں ملا / Adm or Name column not found` };
+  }
+  const out = [];
+  body.forEach((r, i) => {
+    const get = k => (map[k] !== undefined ? String(r[map[k]] ?? '').trim() : '');
+    const adm = get('admission_no').replace(/\.0$/, '').replace(/\s+/g, '');
+    const name = get('name');
+    if (!adm && !name) return;
+    const clsRaw = get('class');
+    const cls = matchClass(clsRaw);
+    out.push({
+      file: fileName, line: body === table ? i + 1 : i + 2,
+      adm, name,
+      clsId: cls ? String(cls.id) : '', clsRaw,
+      sec: normSec(get('section')),
+      father: get('father_name'), mobile: get('mobile'), sim: get('sim_number'),
+      dob: get('date_of_birth'), adate: get('admission_date'),
+      gender: get('gender'), address: get('address')
+    });
+  });
+  return { rows: out };
+}
+
+/* ---------- تصویر / PDF کا OCR → جدول ---------- */
+function photoWords(data) {
+  const src = (data && data.words) ? data.words : [];
+  return src.filter(w => w.text && w.text.trim() && w.bbox).map(w => {
+    const t = w.text.trim();
+    return {
+      t, low: t.toLowerCase().replace(/[^a-z]/g, ''),
+      x0: w.bbox.x0, x1: w.bbox.x1,
+      xc: (w.bbox.x0 + w.bbox.x1) / 2,
+      yc: (w.bbox.y0 + w.bbox.y1) / 2,
+      h: Math.max(8, w.bbox.y1 - w.bbox.y0)
+    };
+  }).sort((a, b) => a.yc - b.yc);
+}
+function photoLines(ws) {
+  const lines = [];
+  ws.forEach(w => {
+    const L = lines[lines.length - 1];
+    if (L && Math.abs(w.yc - L.yc) < L.h * 0.6) {
+      L.words.push(w);
+      L.yc = L.words.reduce((s, x) => s + x.yc, 0) / L.words.length;
+      L.h = L.words.reduce((s, x) => s + x.h, 0) / L.words.length;
+    } else lines.push({ words: [w], yc: w.yc, h: w.h });
+  });
+  lines.forEach(L => L.words.sort((a, b) => a.xc - b.xc));
+  return lines;
+}
+const OCR_HDR = /^(adm|admiss|admission|date|name|students|student|birth|dob|father|fathers|whatsap|whatsapp|phone|mobile|sim|address|gender|class|admitted|section|sno|serial|no|sr|age)/;
+function photoHeaderLine(lines) {
+  let best = null, bestScore = 0;
+  lines.forEach(L => {
+    const sc = L.words.filter(w => OCR_HDR.test(w.low)).length;
+    if (sc > bestScore) { bestScore = sc; best = L; }
+  });
+  return bestScore >= 3 ? best : null;
+}
+function clusterCells(words) {
+  const ws = [...words].sort((a, b) => a.x0 - b.x0);
+  if (!ws.length) return [];
+  const avgH = ws.reduce((s, w) => s + w.h, 0) / ws.length;
+  const thr = avgH * 1.2;
+  const cells = [];
+  let cur = null;
+  for (const w of ws) {
+    if (cur && w.x0 - cur.x1 < thr) { cur.words.push(w); cur.x1 = Math.max(cur.x1, w.x1); }
+    else { cur = { words: [w], x0: w.x0, x1: w.x1 }; cells.push(cur); }
+  }
+  return cells.map(c => {
+    const sorted = [...c.words].sort((a, b) => (Math.abs(a.yc - b.yc) > a.h * 0.5 ? a.yc - b.yc : a.xc - b.xc));
+    return { x0: c.x0, x1: c.x1, xc: (c.x0 + c.x1) / 2, text: sorted.map(w => w.t).join(' ') };
+  });
+}
+function nearestIdx(centers, x) {
+  let best = 0, bd = Infinity;
+  centers.forEach((c, i) => { const d = Math.abs(c - x); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+function ocrTable(data) {
+  const ws = photoWords(data);
+  if (!ws.length) return [];
+  const lines = photoLines(ws);
+  const hl = photoHeaderLine(lines);
+  if (!hl) return lines.map(L => clusterCells(L.words).map(c => c.text));
+  const i = lines.indexOf(hl);
+  const band = [hl];
+  const nx = lines[i + 1];
+  if (nx && !nx.words.some(w => /\d/.test(w.t)) && nx.yc - hl.yc < hl.h * 2.5) band.push(nx);
+  const bot = band[band.length - 1];
+  const hdrCells = clusterCells(band.flatMap(L => L.words));
+  const centers = hdrCells.map(c => c.xc);
+  const table = [hdrCells.map(c => c.text)];
+  for (const L of lines.filter(L => L.yc > bot.yc + bot.h * 0.5)) {
+    if (/total|principal|signature/i.test(L.words.map(w => w.t).join(' '))) break;
+    const cells = centers.map(() => []);
+    L.words.forEach(w => cells[nearestIdx(centers, w.xc)].push(w.t));
+    table.push(cells.map(a => a.join(' ')));
+  }
+  return table;
+}
+const isPdfFile = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+const isImgFile = f => (f.type || '').startsWith('image/') || /\.(png|jpe?g|webp|bmp)$/i.test(f.name);
+async function ocrFile(f, onProg) {
+  if (typeof Tesseract === 'undefined') throw new Error('OCR library not loaded. Check internet.');
+  let pages = [];
+  if (isPdfFile(f)) {
+    if (typeof pdfjsLib === 'undefined') throw new Error('PDF library not loaded. Check internet.');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER;
+    const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+    for (let i = 1; i <= pdf.numPages; i++) {
+      onProg(`PDF صفحہ ${i} / ${pdf.numPages} تیار`);
+      const page = await pdf.getPage(i);
+      const vp = page.getViewport({ scale: 2.5 });
+      const cv = document.createElement('canvas');
+      cv.width = vp.width; cv.height = vp.height;
+      await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      pages.push(cv);
+    }
+  } else pages.push(f);
+  const hdrHits = row => row.filter(c => headKey(c)).length;
+  let table = [];
+  for (let i = 0; i < pages.length; i++) {
+    onProg(`صفحہ ${i + 1} / ${pages.length} کا متن`);
+    const { data } = await Tesseract.recognize(pages[i], 'eng');
+    let rows = ocrTable(data);
+    if (i > 0 && rows.length && hdrHits(rows[0]) >= 3) rows = rows.slice(1);
+    table = table.concat(rows);
+  }
+  return table;
+}
+
+/* ---------- امپورٹ UI ---------- */
+let IMP = { rows: [], issues: [], plan: null, imported: 0 };
+const impMode = () => (document.querySelector('input[name="impMode"]:checked') || {}).value || 'all';
+
+function impSync() {
+  document.querySelectorAll('#impPreview [data-i][data-f]').forEach(el => {
+    const r = IMP.rows[Number(el.dataset.i)];
+    if (r) r[el.dataset.f] = el.value;
+  });
+}
+function impApplyOverrides() {
+  const c = $('impCls') ? $('impCls').value : 'file';
+  const s = $('impSec') ? $('impSec').value : 'file';
+  IMP.rows.forEach(r => {
+    if (c !== 'file') r.clsId = c;
+    if (s !== 'file') r.sec = s;
+  });
+}
+function impRenderPreview() {
+  const box = $('impPreview');
+  if (!box) return;
+  if (!IMP.rows.length) { box.innerHTML = '<p class="hint">ابھی کوئی قطار نہیں۔ فائل، تصویر، PDF یا متن لوڈ کریں۔</p>'; return; }
+  const opt = (list, val) => list.map(([v, l]) => `<option value="${v}" ${String(v) === String(val) ? 'selected' : ''}>${l}</option>`).join('');
+  const secOpts = [['', '—'], ['Green', 'Green'], ['Yellow', 'Yellow']];
+  const genOpts = [['', '—'], ['Male', 'Male'], ['Female', 'Female']];
+  box.innerHTML = `<p class="hint">✏️ ہر خانہ قابلِ ترمیم ہے۔ خالی خانے خالی ہی رہیں گے۔ تبدیلی کے بعد <b>🔍 Dry run</b> دبائیں۔ لال قطار میں مسئلہ لکھا ہے۔</p>
+  <div class="tw" style="max-height:420px;overflow:auto"><table>
+  <tr><th>#</th><th>Adm</th><th>Name</th><th>Class</th><th>Section</th><th>Father</th><th>WhatsApp</th><th>SIM</th><th>DOB</th><th>Adm date</th><th>Gender</th><th>Address</th><th>✖</th></tr>
+  ${IMP.rows.map((r, i) => {
+    const bad = IMP.issues[i];
+    const inp = (f, w) => `<input data-i="${i}" data-f="${f}" value="${esc(r[f] ?? '')}" style="width:${w}px">`;
+    return `<tr style="${bad ? 'background:#fee2e2' : ''}" title="${esc(bad || '')}">
+      <td>${i + 1}</td>
+      <td>${inp('adm', 80)}</td>
+      <td>${inp('name', 150)}</td>
+      <td><select data-i="${i}" data-f="clsId" style="width:130px"><option value="">— منتخب کریں —</option>${state.classes.map(c => `<option value="${c.id}" ${String(c.id) === String(r.clsId) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>${r.clsRaw ? `<div class="hint">فائل: ${esc(r.clsRaw)}</div>` : ''}</td>
+      <td><select data-i="${i}" data-f="sec">${opt(secOpts, r.sec || '')}</select></td>
+      <td>${inp('father', 130)}</td>
+      <td>${inp('mobile', 120)}</td>
+      <td>${inp('sim', 120)}</td>
+      <td>${inp('dob', 100)}</td>
+      <td>${inp('adate', 100)}</td>
+      <td><select data-i="${i}" data-f="gender">${opt(genOpts, r.gender || '')}</select></td>
+      <td>${inp('address', 160)}</td>
+      <td><button class="btn sm" style="background:#dc2626" data-del="${i}">✖</button></td>
+    </tr>`;
+  }).join('')}
+  </table></div>`;
+}
+function impSetRows(rows, msgs) {
+  IMP.rows = rows;
+  IMP.issues = [];
+  IMP.plan = null;
+  impApplyOverrides();
+  if ($('impGo')) $('impGo').disabled = true;
+  $('impReport').innerHTML = msgs.map(m => `<p class="hint">${esc(m)}</p>`).join('');
+  impRenderPreview();
+}
+async function impLoadFiles() {
+  const files = [...$('impFiles').files];
+  if (!files.length) return toast('پہلے فائل چنیں', true);
+  const picked = impMode() === 'one' ? [files[0]] : files;
+  const rows = [], msgs = [];
+  for (const f of picked) {
+    try {
+      let table;
+      if (isImgFile(f) || isPdfFile(f)) {
+        table = await ocrFile(f, m => { $('impReport').innerHTML = `<p class="hint">⏳ ${esc(f.name)} — ${esc(m)} ...</p>`; });
+      } else {
+        table = parseCSV(await f.text());
+      }
+      const res = rowsFromTable(table, f.name);
+      if (res.err) msgs.push(res.err); else rows.push(...res.rows);
+    } catch (err) {
+      msgs.push(`${f.name}: ${err.message}`);
+    }
+  }
+  impSetRows(rows, msgs.length ? msgs : [`✅ ${rows.length} قطاریں لوڈ ہوئیں۔ کالم خودکار پہچانے گئے۔ نیچے دیکھ کر درست کریں۔`]);
+}
+function impLoadText() {
+  const txt = $('impText').value.trim();
+  if (!txt) return toast('پہلے متن چسپاں کریں', true);
+  const res = rowsFromTable(parseCSV(txt), 'text');
+  if (res.err) return impSetRows([], [res.err]);
+  impSetRows(res.rows, [`✅ ${res.rows.length} قطاریں لوڈ ہوئیں۔`]);
+}
+function checkRow(r) {
+  const base = { file: r.file, line: r.line, admission_no: r.adm, name: r.name };
+  if (!r.adm) return { ...base, ok: false, reason: 'ایڈمیشن نمبر خالی / Adm empty' };
+  if (!r.name) return { ...base, ok: false, reason: 'نام خالی / Name empty' };
+  if (!r.clsId) return { ...base, ok: false, reason: `کلاس منتخب کریں / Select class (فائل میں: "${r.clsRaw || ''}")` };
+  return {
+    ...base, ok: true,
+    row: {
+      admission_no: r.adm,
+      name: r.name,
+      class_id: Number(r.clsId),
+      mobile: r.mobile ? normalizePK(r.mobile) : '',
+      sim_number: r.sim ? normalizePK(r.sim) : null,
+      father_name: r.father || null,
+      address: r.address || null,
+      gender: parseGender(r.gender),
+      section: normSec(r.sec) || null,
+      date_of_birth: parseDate(r.dob),
+      admission_date: parseDate(r.adate),
+      is_active: true,
+      status: 'active'
+    }
+  };
+}
+async function impDryRun() {
+  impSync();
+  if (!IMP.rows.length) return toast('پہلے فائل، تصویر، PDF یا متن لوڈ کریں', true);
+  const res = IMP.rows.map(checkRow);
+  const seen = new Map();
+  res.forEach(x => {
+    if (!x.ok) return;
+    const k = String(x.row.admission_no);
+    if (seen.has(k)) { x.ok = false; x.reason = `Duplicate (line ${seen.get(k).line} of ${seen.get(k).file})`; }
+    else seen.set(k, x);
+  });
+  const { data: existing, error } = await sb.from('students').select('admission_no');
+  if (error) return toast(error.message, true);
+  const exist = new Set((existing || []).map(x => String(x.admission_no)));
+  let nNew = 0, nUpd = 0;
+  res.forEach(x => { if (x.ok) (exist.has(String(x.row.admission_no)) ? nUpd++ : nNew++); });
+  const bad = res.filter(x => !x.ok);
+  IMP.issues = res.map(x => x.ok ? '' : x.reason);
+  IMP.plan = res.filter(x => x.ok).map(x => x.row);
+  $('impGo').disabled = !IMP.plan.length;
+  $('impReport').innerHTML = `
+    <div class="actions">
+      <span class="chip total">Lines: ${IMP.rows.length}</span>
+      <span class="chip P">New: ${nNew}</span>
+      <span class="chip L">Update: ${nUpd}</span>
+      <span class="chip A">Errors: ${bad.length}</span>
+    </div>
+    ${bad.length ? `<div class="tw" style="max-height:220px;overflow:auto;margin-top:8px"><table>
+      <tr><th>File</th><th>Line</th><th>Adm</th><th>Name</th><th>Reason</th></tr>
+      ${bad.map(r => `<tr><td>${esc(r.file)}</td><td>${r.line}</td><td>${esc(r.admission_no || '')}</td><td>${esc(r.name || '')}</td><td class="warn">${esc(r.reason)}</td></tr>`).join('')}
+    </table></div>` : '<p class="ok">✅ کوئی غلطی نہیں / No errors</p>'}`;
+  impRenderPreview();
+}
+async function impImportNow() {
+  if (!IMP.plan || !IMP.plan.length) return toast('پہلے Dry run دبائیں', true);
+  if (!confirm(`${IMP.plan.length} درست لائنیں امپورٹ کریں؟ موجودہ ایڈمیشن نمبر اپڈیٹ ہوں گے۔`)) return;
+  $('impGo').disabled = true;
+  try {
+    const rows = IMP.plan;
+    for (let i = 0; i < rows.length; i += 500) {
+      const { error } = await sb.from('students').upsert(rows.slice(i, i + 500), { onConflict: 'admission_no' });
+      if (error) throw error;
+    }
     const n = rows.length;
     IMP.imported += n;
     IMP.plan = null;
@@ -140,13 +2001,198 @@ async function sendHwToParents(channel) {
     toast(`✅ ${n} students imported`);
     loadDay();
     if (impMode() === 'one') {
-@@ -2173,9 +2193,12 @@ <h4>Instructions</h4>
+      IMP.rows = []; IMP.issues = [];
+      $('impFiles').value = '';
+      impRenderPreview();
+      $('impReport').innerHTML = `<p class="ok">✅ اب تک ${IMP.imported} بچے امپورٹ ہوئے۔ اگلی فائل چنیں۔</p>`;
+    } else closeModal();
+  } catch (err) {
+    toast('Import failed: ' + err.message, true);
+    $('impGo').disabled = false;
+  }
+}
+function openImport() {
+  if (!state.classes.length) return toast('Classes not loaded yet', true);
+  IMP = { rows: [], issues: [], plan: null, imported: 0 };
+  const clsOpts = `<option value="file">فائل کے مطابق / From file</option>` +
+    state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  openModal('📥 Import (CSV / تصویر / PDF / متن)', `
+    <div class="hint">📌 پہلے کلاس اور سیکشن چنیں (یا فائل کے مطابق رہنے دیں)، پھر CSV، تصویر یا PDF لوڈ کریں۔ تینوں کی ہیڈنگ خود پہچانی جائے گی۔ ہر خانہ بدل سکتے ہیں، پھر <b>Dry run</b> اور <b>Import</b>۔ Backup پہلے لے لیں۔</div>
+    <div class="grid2" style="margin-top:8px">
+      <label>🎓 کلاس / Class
+        <select id="impCls">${clsOpts}</select>
+      </label>
+      <label>🔰 سیکشن / Section
+        <select id="impSec">
+          <option value="file">فائل کے مطابق / From file</option>
+          <option value="Green">Green</option>
+          <option value="Yellow">Yellow</option>
+        </select>
+      </label>
+    </div>
+    <div class="sec">فائل / File (CSV، تصویر یا PDF)</div>
+    <div class="chk">
+      <label><input type="radio" name="impMode" value="all" checked> 📦 سب فائلیں اکٹھی</label>
+      <label><input type="radio" name="impMode" value="one"> 1️⃣ ایک ایک فائل</label>
+    </div>
+    <div class="row2">
+      <input type="file" id="impFiles" accept=".csv,text/csv,image/*,application/pdf" multiple>
+      <button class="btn b-teal" id="impLoad">📂 فائل لوڈ کریں / Load</button>
+    </div>
+    <div class="sec">یا متن چسپاں کریں (CSV) / Or paste CSV text</div>
+    <textarea id="impText" class="ocrBox" placeholder="پہلی لائن کالم کے نام، باقی لائنیں بچوں کا ڈیٹا"></textarea>
+    <div class="row2"><button class="btn b-indigo" id="impLoadText">📝 متن سے لوڈ کریں</button></div>
+    <div id="impPreview" style="margin-top:10px"></div>
+    <div class="ma">
+      <button class="btn b-indigo" id="impDry">🔍 Dry run</button>
+      <button class="btn b-green" id="impGo" disabled>💾 Import</button>
+    </div>
+    <div id="impReport" style="margin-top:10px"></div>`);
+  document.querySelectorAll('input[name="impMode"]').forEach(r => r.addEventListener('change', () => {
+    $('impFiles').multiple = impMode() === 'all';
+    $('impFiles').value = '';
+  }));
+  $('impFiles').multiple = impMode() === 'all';
+  const reapply = () => { impSync(); impApplyOverrides(); impRenderPreview(); };
+  $('impCls').addEventListener('change', reapply);
+  $('impSec').addEventListener('change', reapply);
+  $('impLoad').onclick = impLoadFiles;
+  $('impLoadText').onclick = impLoadText;
+  $('impDry').onclick = impDryRun;
+  $('impGo').onclick = impImportNow;
+  impRenderPreview();
+}
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (!d) return;
+  impSync();
+  IMP.rows.splice(Number(d.dataset.del), 1);
+  IMP.issues = []; IMP.plan = null;
+  if ($('impGo')) $('impGo').disabled = true;
+  impRenderPreview();
+});
+$('importBtn').onclick = openImport;
+
+/* ---------- غیر حاضر اور پیغامات ---------- */
+function absentList() { return state.students.filter(s => ['A', 'L', 'T'].includes(state.att.get(s.id))); }
+$('showAbsentBtn').onclick = renderAbsentModal;
+function renderAbsentModal() {
+  const list = absentList();
+  openModal(`🚫 Absent / Leave / Late (${list.length})`, list.length ? `
+    <table>
+      <tr><th>#</th><th>Name</th><th>Class</th><th>Status</th><th>Mobile</th><th>Message</th><th>✔</th></tr>
+      ${list.map((s, i) => `<tr>
+        <td>${i + 1}</td><td>${esc(s.name)}</td>
+        <td>${esc(classNameOf(s.class_id))}${sectionName(s.section) ? ' · ' + sectionName(s.section) : ''}</td>
+        <td>${statusLabelOf(state.att.get(s.id))}</td>
+        <td>${esc(s.mobile)}${s.sim_number ? '<br><small>SIM: ' + esc(s.sim_number) + '</small>' : ''}</td>
+        <td class="nowrap">
+          <button class="btn sm wa" data-mwa="${s.id}">WA</button>
+          <button class="btn sm sms" data-msms="${s.id}">SMS</button>
+        </td>
+        <td><button class="btn sm b-green" data-present="${s.id}">✅ Present</button></td>
+      </tr>`).join('')}
+    </table>` : `<p>${t('noAbsent')}</p>`);
+}
+$('sendAbsentBtn').onclick = () => {
+  const list = absentList();
+  if (!list.length) return toast(t('noAbsent'));
+  state.queue = list.map(s => s.id);
+  state.queueDone = new Set();
+  state.lastWa = 0;
+  openModal(`📩 Parents of absent students (${list.length})`, '');
+  renderQueue();
+};
+function renderQueue() {
+  const list = state.queue.map(id => state.students.find(x => x.id === id)).filter(Boolean);
+  const next = list.find(s => !state.queueDone.has(s.id));
+  const remaining = state.lastWa + COOLDOWN_MS - Date.now();
+  clearTimeout(state.cooldown);
+  if (next && remaining > 0) state.cooldown = setTimeout(renderQueue, remaining + 50);
+  const label = !next ? '✅ All messages sent' : remaining > 0 ? `Wait ${Math.ceil(remaining / 1000)} sec...` : `▶ Next: ${next.name}`;
+  $('modalBody').innerHTML = `
+    <p class="hint">Each click opens WhatsApp with the message ready. Press Send there.</p>
+    <div class="actions" style="margin:10px 0">
+      <button class="btn b-wa" id="queueNext" ${(!next || remaining > 0) ? 'disabled' : ''}>${label}</button>
+    </div>
+    <table>
+      <tr><th>#</th><th>Name</th><th>Mobile</th><th>Status</th><th>✔</th></tr>
+      ${list.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.mobile)}</td>
+        <td>${statusLabelOf(state.att.get(s.id))}</td><td>${state.queueDone.has(s.id) ? '✅' : ''}</td></tr>`).join('')}
+    </table>`;
+  const btn = $('queueNext');
+  if (btn && next) btn.onclick = () => {
+    if (!isValidMobile(next.mobile)) return toast(`${next.name}: invalid mobile`, true);
+    state.lastWa = Date.now();
+    state.queueDone.add(next.id);
+    sendMessage(next, 'wa');
+    renderQueue();
+  };
+}
+$('modalBody').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.mwa || d.msms) {
+    const s = state.students.find(x => x.id === Number(d.mwa || d.msms));
+    if (s) sendMessage(s, d.mwa ? 'wa' : 'sms');
+    return;
+  }
+  if (d.present) { setStatus(Number(d.present), 'P').then(renderAbsentModal); return; }
+  if (d.rwa !== undefined || d.rsms !== undefined) {
+    const x = repRows[Number(d.rwa !== undefined ? d.rwa : d.rsms)];
+    if (x) sendRaw(x.s, d.rwa !== undefined ? 'wa' : 'sms', reportText(x, repKind, repStart, repEnd));
+  }
+});
+
+/* ---------- رپورٹس ---------- */
+async function fetchRange(start, end) {
+  const ids = state.students.map(s => s.id);
+  let out = [], from = 0;
+  if (!ids.length) return out;
+  while (true) {
+    const { data, error } = await sb.from('attendance').select('student_id,date,status')
+      .in('student_id', ids).gte('date', start).lte('date', end).order('id').range(from, from + 999);
+    if (error) throw error;
+    out = out.concat(data || []);
+    if (!data || data.length < 1000) break;
+    from += 1000;
+  }
+  return out;
+}
+async function openReport(kind) {
+  if (!state.students.length) return toast('Add students to this class first', true);
+  const end = state.date;
+  let start = end, title = '📊 Daily report';
+  if (kind === 'weekly') { start = addDays(end, -6); title = '📈 Weekly report'; }
+  if (kind === 'monthly') { start = addDays(end, -29); title = '📉 Monthly report'; }
+  try {
+    const rows = await fetchRange(start, end);
+    const stats = new Map(state.students.map(s => [s.id, { s, name: s.name, adm: s.admission_no, P: 0, A: 0, L: 0, T: 0 }]));
+    rows.forEach(r => { const st = stats.get(r.student_id); if (st) st[r.status]++; });
+    repRows = [...stats.values()].sort((a, b) => byAdm(a.s, b.s)).map(x => {
+      const total = x.P + x.A + x.L + x.T;
+      return { ...x, total, pct: total ? Math.round(x.P / total * 100) : 0 };
+    });
+    repKind = kind; repStart = start; repEnd = end;
+    openModal(`${title} (${prettyDate(start)} – ${prettyDate(end)})`, `
+      <div class="actions" style="margin-bottom:10px">
+        <button class="btn b-blue" id="repPrint">🖨 Print / PDF</button>
+        <button class="btn b-yellow" id="repCsv">📥 Download CSV</button>
+      </div>
+      <table>
+        <tr><th>#</th><th>Admission No</th><th>Name</th><th>Present</th><th>Absent</th><th>Leave</th><th>Late</th><th>Records</th><th>%</th><th>Message</th></tr>
+        ${repRows.map((x, i) => `<tr>
+          <td>${i + 1}</td><td>${esc(x.adm)}</td>
+          <td>${esc(x.name)}${x.A > 7 ? ' <span class="warn">⚠️</span>' : ''}</td>
+          <td>${x.P}</td><td class="${x.A > 7 ? 'warn' : ''}">${x.A}</td>
+          <td>${x.L}</td><td>${x.T}</td><td>${x.total}</td><td>${x.pct}%</td>
+          <td class="nowrap">
+            <button class="btn sm wa" data-rwa="${i}">WA</button>
+            <button class="btn sm sms" data-rsms="${i}">SMS</button>
           </td></tr>`).join('')}
       </table>`);
     $('repPrint').onclick = () => { document.body.classList.add('print-modal'); window.print(); };
-    $('repCsv').onclick = () => downloadCSV(`report_${start}_${end}.csv`,
-      ['Admission No', 'Name', 'Present', 'Absent', 'Leave', 'Late', 'Records', 'Attendance %'],
-      repRows.map(x => [x.adm, x.name, x.P, x.A, x.L, x.T, x.total, x.pct + '%']));
     $('repCsv').onclick = () => {
       plog('reports', `رپورٹ CSV: ${kind} · ${prettyDate(start)} – ${prettyDate(end)}`);
       downloadCSV(`report_${start}_${end}.csv`,
@@ -156,7 +2202,9 @@ async function sendHwToParents(channel) {
   } catch (err) { toast('Report failed: ' + err.message, true); }
 }
 window.addEventListener('afterprint', () => document.body.classList.remove('print-modal'));
-@@ -2185,6 +2208,7 @@ <h4>Instructions</h4>
+$('dailyBtn').onclick = () => openReport('daily');
+$('weeklyBtn').onclick = () => openReport('weekly');
+$('monthlyBtn').onclick = () => openReport('monthly');
 
 $('csvBtn').onclick = () => {
   if (!state.students.length) return toast('No data to export.', true);
@@ -164,7 +2212,54 @@ $('csvBtn').onclick = () => {
   downloadCSV(`attendance_${state.date}.csv`, ['Admission No', 'Name', 'Mobile', 'Status'],
     state.students.map(s => [s.admission_no, s.name, s.mobile, statusLabelOf(state.att.get(s.id) || 'P')]));
 };
-@@ -2239,6 +2263,7 @@ <h4>Instructions</h4>
+$('printBtn').onclick = () => window.print();
+$('refreshBtn').onclick = async () => {
+  toast(t('working'));
+  await loadClasses();
+  await loadDay();
+  toast(t('refreshed'));
+};
+
+$('fileInput').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  const s = pendingFile;
+  pendingFile = null;
+  if (!file || !s) return;
+  if (!isValidMobile(s.mobile)) return toast(`${s.name}: invalid mobile`, true);
+  const text = messageText(s.name, state.att.get(s.id) || 'A', state.date);
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text }); logMessage(s, 'wa'); return; }
+    catch (err) { if (err.name === 'AbortError') return; }
+  }
+  downloadBlob(file.name, file);
+  window.open(`https://wa.me/${normalizePK(s.mobile)}?text=${encodeURIComponent(text)}`, '_blank');
+  logMessage(s, 'wa');
+  toast(t('fileFallback'));
+};
+
+/* ---------- بیک اپ اور بحالی ---------- */
+$('backupBtn').onclick = async () => {
+  try {
+    toast(t('working'));
+    const [classes, students, attendance, message_logs, audit, fv, fp, fa, fs, ex, exits, remarks, hw] = await Promise.all([
+      fetchAll('classes', 'id,name,sort_order,base_fee'),
+      fetchAll('students', '*'),
+      fetchAll('attendance', 'id,student_id,date,status'),
+      fetchAll('message_logs', 'id,student_id,date,channel'),
+      fetchAll('attendance_audit_logs', '*'),
+      fetchAll('fee_vouchers', '*'),
+      fetchAll('fee_payments', '*'),
+      fetchAll('fee_payment_allocations', '*'),
+      fetchAll('fee_settings', '*'),
+      fetchAll('expenses', '*'),
+      fetchAll('student_exits', '*'),
+      fetchAll('student_remarks', '*'),
+      fetchAll('homework', '*')
+    ]);
+    const payload = {
+      version: 8, created_at: new Date().toISOString(),
+      classes, students, attendance, message_logs, attendance_audit_logs: audit,
       fee_vouchers: fv, fee_payments: fp, fee_payment_allocations: fa, fee_settings: fs, expenses: ex,
       student_exits: exits, student_remarks: remarks, homework: hw
     };
@@ -172,7 +2267,13 @@ $('csvBtn').onclick = () => {
     downloadBlob(`backup_${todayStr()}.json`, new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     toast(t('backupDone'));
   } catch (err) { toast(err.message, true); }
-@@ -2252,6 +2277,7 @@ <h4>Instructions</h4>
+};
+$('restoreBtn').onclick = () => $('restoreFile').click();
+$('restoreFile').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if (!confirm('Restore data from this backup? Matching records will be updated.')) return;
   try {
     toast(t('working'));
     await restoreData(JSON.parse(await file.text()));
@@ -180,3 +2281,142 @@ $('csvBtn').onclick = () => {
     toast(t('restored'));
     await loadClasses();
     await loadDay();
+  } catch (err) { toast('Restore failed: ' + err.message, true); }
+};
+async function restoreData(p) {
+  if (!p || !Array.isArray(p.classes) || !Array.isArray(p.students)) throw new Error('Invalid backup file');
+
+  const savedClasses = await upsertChunks('classes',
+    p.classes.map(c => ({ name: c.name, sort_order: c.sort_order ?? 0, base_fee: c.base_fee ?? 0 })), { onConflict: 'name' });
+  const classByName = new Map(savedClasses.map(c => [c.name, c.id]));
+  const oldClassToNew = new Map(p.classes.map(c => [c.id, classByName.get(c.name)]));
+
+  const savedStudents = await upsertChunks('students',
+    p.students.map(s => ({
+      name: s.name, admission_no: String(s.admission_no), mobile: String(s.mobile),
+      section: s.section ?? null, sim_number: s.sim_number ?? null, father_name: s.father_name ?? null,
+      father_cnic: s.father_cnic ?? null, address: s.address ?? null, face_descriptor: s.face_descriptor ?? null,
+      roll_number: s.roll_number ?? null, date_of_birth: s.date_of_birth ?? null, gender: s.gender ?? null,
+      monthly_fee: s.monthly_fee ?? null, admission_date: s.admission_date ?? null,
+      previous_school: s.previous_school ?? null, exam_fee: s.exam_fee ?? 0, sports_fee: s.sports_fee ?? 0,
+      admission_fee: s.admission_fee ?? 0, fee_concession_pct: s.fee_concession_pct ?? 0, credit: s.credit ?? 0,
+      status: s.status ?? 'active', exit_date: s.exit_date ?? null, exit_reason: s.exit_reason ?? null, exit_note: s.exit_note ?? null,
+      photo_url: s.photo_url ?? null, barcode: s.barcode ?? null,
+      class_id: oldClassToNew.get(s.class_id) ?? null,
+      expected_class_id: s.expected_class_id ? (oldClassToNew.get(s.expected_class_id) ?? null) : null,
+      is_active: s.is_active !== false
+    })),
+    { onConflict: 'admission_no' });
+  const studentByAdm = new Map(savedStudents.map(s => [String(s.admission_no), s.id]));
+  const oldStudentToNew = new Map(p.students.map(s => [s.id, studentByAdm.get(String(s.admission_no))]));
+
+  const attRows = (p.attendance || [])
+    .map(a => ({ student_id: oldStudentToNew.get(a.student_id), date: a.date, status: a.status, updated_by: null }))
+    .filter(r => r.student_id);
+  await upsertChunks('attendance', attRows, { onConflict: 'student_id,date' });
+
+  const logRows = (p.message_logs || [])
+    .map(m => ({ student_id: oldStudentToNew.get(m.student_id), date: m.date, channel: m.channel, sent_by: null }))
+    .filter(r => r.student_id);
+  if (logRows.length) await insertChunks('message_logs', logRows);
+
+  const oldVoucherToNew = new Map();
+  if (Array.isArray(p.fee_vouchers) && p.fee_vouchers.length) {
+    const vRows = p.fee_vouchers.map(v => ({
+      old: v.id,
+      row: {
+        student_id: oldStudentToNew.get(v.student_id), fee_year: v.fee_year, fee_month: v.fee_month,
+        base_fee: v.base_fee ?? 0, one_time_fee: v.one_time_fee ?? 0, sibling_discount: v.sibling_discount ?? 0,
+        concession: v.concession ?? 0, fine: v.fine ?? 0, credit_applied: v.credit_applied ?? 0
+      }
+    })).filter(x => x.row.student_id);
+    const saved = await upsertChunks('fee_vouchers', vRows.map(x => x.row), { onConflict: 'student_id,fee_year,fee_month' });
+    const byKey = new Map(saved.map(v => [`${v.student_id}-${v.fee_year}-${v.fee_month}`, v.id]));
+    vRows.forEach(x => {
+      const nid = byKey.get(`${x.row.student_id}-${x.row.fee_year}-${x.row.fee_month}`);
+      if (nid) oldVoucherToNew.set(x.old, nid);
+    });
+  }
+
+  const oldPaymentToNew = new Map();
+  if (Array.isArray(p.fee_payments) && p.fee_payments.length) {
+    const pRows = p.fee_payments.map(x => ({
+      old: x.id,
+      row: {
+        student_id: oldStudentToNew.get(x.student_id), amount: x.amount, method: x.method, note: x.note ?? null,
+        receipt_no: x.receipt_no, paid_at: x.paid_at, unallocated: x.unallocated ?? 0
+      }
+    })).filter(x => x.row.student_id && x.row.receipt_no);
+    const saved = await upsertChunks('fee_payments', pRows.map(x => x.row), { onConflict: 'receipt_no' });
+    const byRc = new Map(saved.map(x => [x.receipt_no, x.id]));
+    pRows.forEach(x => {
+      const nid = byRc.get(x.row.receipt_no);
+      if (nid) oldPaymentToNew.set(x.old, nid);
+    });
+  }
+  if (Array.isArray(p.fee_payment_allocations) && p.fee_payment_allocations.length) {
+    const newPayIds = [...new Set([...oldPaymentToNew.values()])];
+    if (newPayIds.length) await sb.from('fee_payment_allocations').delete().in('payment_id', newPayIds);
+    const aRows = p.fee_payment_allocations.map(a => ({
+      payment_id: oldPaymentToNew.get(a.payment_id), voucher_id: oldVoucherToNew.get(a.voucher_id), amount: a.amount
+    })).filter(r => r.payment_id && r.voucher_id);
+    if (aRows.length) await insertChunks('fee_payment_allocations', aRows);
+  }
+
+  if (Array.isArray(p.fee_settings) && p.fee_settings[0]) {
+    const s = p.fee_settings[0];
+    await sb.from('fee_settings').upsert({
+      id: 1, bill_note_ur: s.bill_note_ur ?? '', bill_note_en: s.bill_note_en ?? '',
+      accountant_name: s.accountant_name ?? '', bill_show_breakdown: s.bill_show_breakdown ?? true,
+      reminder_tpl_ur: s.reminder_tpl_ur ?? '', reminder_tpl_en: s.reminder_tpl_en ?? ''
+    });
+  }
+
+  if (Array.isArray(p.expenses) && p.expenses.length) {
+    const { data: existing } = await sb.from('expenses').select('expense_date,category,amount,note');
+    const keys = new Set((existing || []).map(x => `${x.expense_date}|${x.category}|${x.amount}|${x.note ?? ''}`));
+    const missing = p.expenses
+      .filter(x => !keys.has(`${x.expense_date}|${x.category}|${x.amount}|${x.note ?? ''}`))
+      .map(x => ({ kind: x.kind || 'expense', expense_date: x.expense_date, category: x.category, amount: x.amount, note: x.note ?? null }));
+    if (missing.length) await insertChunks('expenses', missing);
+  }
+
+  if (Array.isArray(p.student_exits) && p.student_exits.length) {
+    const exitRows = p.student_exits.map(x => ({
+      student_id: oldStudentToNew.get(x.student_id), action: x.action, reason: x.reason ?? null,
+      note: x.note ?? null, action_date: x.action_date ?? null
+    })).filter(r => r.student_id);
+    if (exitRows.length) await insertChunks('student_exits', exitRows);
+  }
+
+  if (Array.isArray(p.student_remarks) && p.student_remarks.length) {
+    const remRows = p.student_remarks.map(r => ({
+      student_id: oldStudentToNew.get(r.student_id), remark_date: r.remark_date, category: r.category,
+      subject: r.subject ?? null, detail: r.detail ?? null
+    })).filter(r => r.student_id);
+    if (remRows.length) await insertChunks('student_remarks', remRows);
+  }
+
+  if (Array.isArray(p.homework) && p.homework.length) {
+    const hwRows = p.homework.map(h => ({
+      class_id: oldClassToNew.get(h.class_id), subject: h.subject, hw_date: h.hw_date, task: h.task
+    })).filter(h => h.class_id);
+    if (hwRows.length) await insertChunks('homework', hwRows);
+  }
+}
+
+/* ---------- شروع ---------- */
+function start() {
+  applyLang();
+  applyFmt();
+  $('datePick').value = todayStr();
+  sb.auth.getSession().then(({ data }) => handleSession(data.session));
+  sb.auth.onAuthStateChange((_e, session) => handleSession(session));
+}
+start();
+</script>
+<script src="perm.js"></script>
+<script>initPerms(sb);</script>
+<script src="nav.js"></script>
+</body>
+</html>

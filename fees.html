@@ -303,7 +303,6 @@ const DOMAIN = '@suffah.com';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = id => document.getElementById(id);
-const $$ = id => document.getElementById(id);
 const setT = (id, h) => { const el = $(id); if (el) el.innerHTML = h; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -379,11 +378,6 @@ function beep() {
     o.connect(g); g.connect(ctx.destination);
     o.start(); o.stop(ctx.currentTime + 0.25);
   } catch (e) {}
-}
-function blockAlert(msg, el) {
-  beep();
-  if (el) { el.classList.add('lock'); setTimeout(() => el.classList.remove('lock'), 900); }
-  alert('⚠️ ' + msg);
 }
 
 function pushUndo(label, fn) {
@@ -647,7 +641,6 @@ function printBills(bills) {
   printDoc(html, p.size, p.orient, state.bl !== 'en');
 }
 
-/* ---------- بل کی تصویر (صرف طالب علم کی کاپی) ---------- */
 function billImageHTML(b) {
   return `<div class="page" style="width:560px;background:#fff;padding:10px;font-size:13px">${billCopy('stuCopy', b)}</div>`;
 }
@@ -660,7 +653,6 @@ async function makeBlobFromHTML(html) {
     return await new Promise(r => cv.toBlob(r, 'image/png'));
   } finally { box.innerHTML = ''; }
 }
-// Share فوراً کھلنے کے لیے تصویر پہلے سے تیار ہونی چاہیے
 function shareReady(blob, fileName, text, s) {
   const file = new File([blob], fileName, { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -675,10 +667,10 @@ function shareReady(blob, fileName, text, s) {
   toast('تصویر ڈاؤن لوڈ ہو گئی۔ واٹس ایپ چیٹ میں خود منسلک کریں۔');
 }
 
-// بل کی تصویر کا پریویو: ماڈل کے عناصر کو استعمال سے پہلے جانچا جاتا ہے
+// بل کی تصویر کا پریویو: ووچر نہ ہو تو واضح پیغام، ماڈل کے بٹن ماڈل کے اندر سے
 function openBillPreview(s, note) {
   const b0 = billFor(s);
-  if (!b0) { toast('No voucher for this month', true); return false; }
+  if (!b0) { toast(`${s.name}: اس مہینے کا ووچر نہیں بنا / No voucher for this month`, true); return false; }
   const fn = `fee_${s.admission_no}_${b0.m}_${b0.y}.png`;
   openM('📷 بل کا پریویو / Bill preview', `
     <div class="help">📌 تصویر میں طالب علم کی کاپی ہے۔ نوٹ جو بھی لکھیں گے وہ تصویر اور پیغام دونوں میں جائے گا۔</div>
@@ -699,8 +691,8 @@ function openBillPreview(s, note) {
 
   let blob = null, gen = 0, timer = null;
   const setReady = ok => {
-    if (shareBtn) { shareBtn.disabled = !ok; shareBtn.textContent = ok ? '📷 Share picture + message' : '⏳ تصویر تیار ہو رہی ہے'; }
-    if (dlBtn) dlBtn.disabled = !ok;
+    shareBtn.disabled = !ok; dlBtn.disabled = !ok;
+    shareBtn.textContent = ok ? '📷 Share picture + message' : '⏳ تصویر تیار ہو رہی ہے';
   };
   const build = async () => {
     const id = ++gen;
@@ -1063,8 +1055,6 @@ $('plSendAll').onclick = () => {
   startQueue('Send receipts (one by one)', list);
 };
 
-/* ---------- ایک ایک کر کے بھیجنے کی قطار (مشترک) ---------- */
-// ہر آئٹم: { s, run } ۔ run کو کلک پر کال کیا جاتا ہے۔ قطار دوبارہ شروع ہونے پر صاف ہوتی ہے۔
 function startQueue(title, list) {
   clearTimeout(qTimer);
   qList = list; qIdx = 0; qLast = 0; state.queueTitle = title;
@@ -1084,7 +1074,6 @@ function drawQueue() {
     const item = qList[qIdx];
     qLast = Date.now();
     qIdx++;
-    // پہلے قطار آگے بڑھے، پھر آئٹم چلے، تاکہ ماڈل دوبارہ کھلنے پر حالت درست رہے
     drawQueue();
     try { item.run(); } catch (e) { toast('Failed: ' + e.message, true); }
   };
@@ -1125,6 +1114,7 @@ async function savePay(id, oldAmt) {
   loadAll(); refreshPayList();
 }
 
+// بل کی ترمیم: ہر کالم بدلا جا سکتا ہے، پچھلا بقایا صفر یا کم بھی
 function openBillEdit(s) {
   const b = billFor(s);
   if (!b) return toast('No voucher for this month', true);
@@ -1133,7 +1123,7 @@ function openBillEdit(s) {
     <label>Sibling discount<input id="eSib" type="number" min="0" value="${b.v.sibling_discount}"></label>
     <label>Concession<input id="eCon" type="number" min="0" value="${b.v.concession}"></label>
     <label>Fine<input id="eFine" type="number" min="0" value="${b.v.fine}"></label>
-    <label>${bi('pastDue', 'both')} (total) <span class="hint">Previous due / پچھلا بقایا</span>
+    <label>${bi('pastDue', 'both')} (total) <span class="hint">Previous due / پچھلا بقایا — کم یا صفر کیا جا سکتا ہے</span>
       <input id="ePrev" type="number" min="0" value="${b.prevAmt}"></label>
     </div>
     <div class="ma"><button class="btn b-green" data-act="saveBill" data-vid="${b.v.id}" data-sid="${s.id}">💾 Save</button></div>`);
@@ -1154,35 +1144,75 @@ async function saveBill(vid, sid) {
   });
 
   const s = state.students.find(x => x.id === sid);
-  const b = s ? billFor(s) : null;
-  if (b && $('ePrev')) {
-    const want = Number($('ePrev').value || 0);
-    const opening = vsOf(sid).find(isOpen);
-    const curOpen = Number(opening?.base_fee || 0);
-    const openPaid = Number(opening?.paid || 0);
-    const other = b.older.filter(x => !isOpen(x)).reduce((a, x) => a + Number(x.outstanding || 0), 0);
-    const target = want - other + openPaid;
-    if (target < 0) return toast('پچھلا بقایا اس سے کم نہیں ہو سکتا', true);
-    if (Math.abs(target - curOpen) > 0.001) {
-      const { error: e3 } = await sb.from('fee_vouchers').upsert({
-        student_id: sid, fee_year: OPEN_Y, fee_month: OPEN_M, base_fee: target,
-        one_time_fee: 0, sibling_discount: 0, concession: 0, fine: 0, credit_applied: 0
-      }, { onConflict: 'student_id,fee_year,fee_month' });
-      if (e3) return toast('Previous due failed: ' + e3.message, true);
-      pushUndo('پچھلا بقایا / previous due', async () => {
-        const { error: e4 } = await sb.from('fee_vouchers').upsert({
-          student_id: sid, fee_year: OPEN_Y, fee_month: OPEN_M, base_fee: curOpen,
-          one_time_fee: 0, sibling_discount: 0, concession: 0, fine: 0, credit_applied: 0
-        }, { onConflict: 'student_id,fee_year,fee_month' });
-        if (e4) throw e4;
-      });
-      plog('previous-due', `${s.name} (${s.admission_no}) پچھلا بقایا: Rs. ${money(want)}`);
+  if (s && $('ePrev')) {
+    const want = Math.max(0, Number($('ePrev').value || 0));
+    const curPrev = billFor(s) ? billFor(s).prevAmt : 0;
+    if (Math.abs(want - curPrev) > 0.001) {
+      const pre = await applyPrevDue(sid, want, curPrev);
+      if (pre.error) return toast('Previous due failed: ' + pre.error, true);
+      pushUndo('پچھلا بقایا / previous due', pre.undo);
+      plog('previous-due', `${s.name} (${s.admission_no}) پچھلا بقایا: Rs. ${money(curPrev)} → Rs. ${money(want)}`);
     }
   }
   plog('bill-edit', `بل ترمیم: ${s ? s.name + ' (' + s.admission_no + ')' : vid}`);
   toast('✅ Saved');
   $('modal').hidden = true;
   loadAll();
+}
+
+// پچھلا بقایا (کل) نئی رقم پر لانا: پہلے افتتاحی ووچر، پھر پرانے مہینوں سے سب سے پرانا پہلے کم
+async function applyPrevDue(sid, want, curPrev) {
+  const vs = vsOf(sid);
+  const opening = vs.find(isOpen);
+  const older = vs.filter(x => !isOpen(x) && Number(x.outstanding) > 0)
+    .sort((a, b) => pKey(a.fee_year, a.fee_month) - pKey(b.fee_year, b.fee_month));
+  const oldOpenBase = Number(opening?.base_fee || 0);
+  const oldRows = {};
+  if (opening) oldRows.open = { id: opening.id, base_fee: opening.base_fee };
+  older.forEach(x => oldRows[x.id] = { id: x.id, base_fee: x.base_fee, outstanding: x.outstanding });
+  const oldPrev = curPrev;
+  // اگر رقم بڑھانی ہو تو افتتاحی میں شامل کریں؛ کم کرنی ہو تو پہلے افتتاحی، پھر پرانے مہینے
+  let delta = want - oldPrev;
+  let openPaid = Number(opening?.paid || 0);
+  let openNew = oldOpenBase;
+  if (delta >= 0) {
+    openNew = oldOpenBase + delta;
+  } else {
+    let cut = -delta;
+    const fromOpen = Math.min(cut, oldOpenBase);
+    openNew = oldOpenBase - fromOpen;
+    cut -= fromOpen;
+    for (const x of older) {
+      if (cut <= 0) break;
+      const dec = Math.min(cut, Number(x.outstanding || 0));
+      if (dec > 0) {
+        const { error } = await sb.from('fee_vouchers').update({ base_fee: Math.max(0, Number(x.base_fee) - dec) }).eq('id', x.id);
+        if (error) return { error: error.message };
+        cut -= dec;
+      }
+    }
+  }
+  const { error: e3 } = await sb.from('fee_vouchers').upsert({
+    student_id: sid, fee_year: OPEN_Y, fee_month: OPEN_M, base_fee: Math.max(0, openNew),
+    one_time_fee: 0, sibling_discount: 0, concession: 0, fine: 0, credit_applied: 0
+  }, { onConflict: 'student_id,fee_year,fee_month' });
+  if (e3) return { error: e3.message };
+  const undo = async () => {
+    for (const k of Object.keys(oldRows)) {
+      const r = oldRows[k];
+      if (k === 'open') {
+        const { error } = await sb.from('fee_vouchers').upsert({
+          student_id: sid, fee_year: OPEN_Y, fee_month: OPEN_M, base_fee: r.base_fee,
+          one_time_fee: 0, sibling_discount: 0, concession: 0, fine: 0, credit_applied: 0
+        }, { onConflict: 'student_id,fee_year,fee_month' });
+        if (error) throw error;
+      } else {
+        const { error } = await sb.from('fee_vouchers').update({ base_fee: r.base_fee }).eq('id', r.id);
+        if (error) throw error;
+      }
+    }
+  };
+  return { error: null, undo };
 }
 
 function registerRows(classId) {

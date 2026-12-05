@@ -334,7 +334,7 @@ function blockAlert(msg, el) {
 const state = {
   user: null, inited: false, classes: [], students: [], att: new Map(),
   classId: 'all', date: '', seq: 0, msgLang: store.get('msgLang') || 'ur',
-  alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueDone: new Set(), lastWa: 0, cooldown: null,
+  alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueObjs: [], queueDone: new Set(), lastWa: 0, cooldown: null,
   remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null, hwText: '', hwChannel: 'wa',
   hwChk: new Set(), hwStudents: []
 };
@@ -475,7 +475,6 @@ function callStudent(s, mode) {
   }
 }
 
-/* ---------- لاگ اِن ---------- */
 $('loginBtn').onclick = async () => {
   $('loginMsg').textContent = '';
   const phone = normalizePK($('loginPhone').value.trim());
@@ -943,7 +942,6 @@ async function openRemarks(preS = null) {
   await loadStudents();
 }
 
-/* ---------- ہوم ورک (ٹک کے ساتھ) ---------- */
 async function openHomework() {
   const cid = state.classId !== 'all' ? state.classId : (state.classes[0] || {}).id;
   const clsOpts = state.classes.map(c => `<option value="${c.id}" ${String(c.id) === String(cid) ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
@@ -1035,6 +1033,8 @@ document.addEventListener('click', async e => {
   plog('homework', `ہوم ورک حذف (id ${d.dataset.hwdel})`);
   loadHwList();
 });
+
+// ہوم ورک کا پیغام: ہر کلک پر ایک بچہ، پہلے موبائل کی جانچ
 async function sendHwToParents(channel) {
   const cid = Number($('hwCls').value);
   const cname = classNameOf(cid);
@@ -1042,7 +1042,6 @@ async function sendHwToParents(channel) {
   const { data: hw } = await sb.from('homework').select('*').eq('class_id', cid).eq('hw_date', hwDate).order('subject');
   const rows = (hw || []).map(h => `${h.subject} | ${h.task}`).join('\n');
   if (!rows) return toast('No homework found for this date', true);
-  // طلباء ڈیٹابیس سے براہ راست، صرف ٹک شدہ
   const { data: stuAll, error } = await sb.from('students').select('id,name,admission_no,mobile,sim_number,section')
     .eq('class_id', cid).eq('is_active', true).eq('status', 'active');
   if (error) return toast(error.message, true);
@@ -1051,7 +1050,6 @@ async function sendHwToParents(channel) {
   const text = state.msgLang === 'ur'
     ? `السلام علیکم!\nکلاس: ${cname}\nہوم ورک (${prettyDate(hwDate)}):\nمضمون | کام\n${rows}\n\nالصفہ پبلک ہائی اسکول`
     : `Assalam o Alaikum!\nClass: ${cname}\nHomework (${prettyDate(hwDate)}):\nSubject | Task\n${rows}\n\nAl Suffah High School`;
-  state.queue = students.map(s => s.id);
   state.queueObjs = students;
   state.queueDone = new Set();
   state.lastWa = 0;
@@ -1073,13 +1071,14 @@ function renderHwQueue() {
       <button class="btn b-wa" id="queueNext" ${(!next || remaining > 0) ? 'disabled' : ''}>${label}</button>
     </div>
     <table><tr><th>#</th><th>Name</th><th>Mobile</th><th>✔</th></tr>
-      ${list.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.mobile)}</td>
+      ${list.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.mobile)}${isValidMobile(s.mobile) ? '' : ' <span class="warn">❌ موبائل درست نہیں</span>'}</td>
         <td>${state.queueDone.has(s.id) ? '✅' : ''}</td></tr>`).join('')}
     </table>`;
   const btn = $('queueNext');
   if (btn && next) btn.onclick = () => {
     state.lastWa = Date.now();
     state.queueDone.add(next.id);
+    if (!isValidMobile(next.mobile)) { toast(`${next.name}: موبائل درست نہیں`, true); renderHwQueue(); return; }
     sendRaw(next, state.hwChannel, state.hwText);
     renderHwQueue();
   };
@@ -1103,7 +1102,7 @@ document.addEventListener('click', e => {
   }
   if (e.target.closest('[data-dashall]')) {
     if (!state.dash.length) return toast('No dashboard records', true);
-    state.queue = state.dash.map(d => d.s.id);
+    state.queueObjs = state.dash.map(d => d.s);
     state.queueDone = new Set();
     state.lastWa = 0;
     openModal(`📨 Dashboard messages (${state.dash.length})`, '');
@@ -1111,7 +1110,7 @@ document.addEventListener('click', e => {
   }
 });
 function renderDashQueue() {
-  const list = state.queue.map(id => state.dash.find(x => x.s.id === id)).filter(Boolean);
+  const list = state.queueObjs.map(s => state.dash.find(x => x.s.id === s.id)).filter(Boolean);
   const next = list.find(d => !state.queueDone.has(d.s.id));
   const remaining = state.lastWa + COOLDOWN_MS - Date.now();
   clearTimeout(state.cooldown);
@@ -1599,7 +1598,6 @@ async function deleteStudent(s) {
 }
 $('addBtn').onclick = () => openStudentForm();
 
-/* ================= امپورٹ: CSV، تصویر اور PDF ================= */
 const HEAD_KEYS = [
   ['sno', n => /^(sr|s no|sno|serial)( no)?$/.test(n)],
   ['admission_date', n => /adm/.test(n) && /date/.test(n)],
@@ -2120,7 +2118,6 @@ function renderAbsentModal() {
 $('sendAbsentBtn').onclick = () => {
   const list = absentList();
   if (!list.length) return toast(t('noAbsent'));
-  state.queue = list.map(s => s.id);
   state.queueObjs = list;
   state.queueDone = new Set();
   state.lastWa = 0;
@@ -2128,7 +2125,7 @@ $('sendAbsentBtn').onclick = () => {
   renderQueue();
 };
 function renderQueue() {
-  const list = (state.queueObjs || []).filter(Boolean);
+  const list = state.queueObjs || [];
   const next = list.find(s => !state.queueDone.has(s.id));
   const remaining = state.lastWa + COOLDOWN_MS - Date.now();
   clearTimeout(state.cooldown);
@@ -2146,9 +2143,9 @@ function renderQueue() {
     </table>`;
   const btn = $('queueNext');
   if (btn && next) btn.onclick = () => {
-    if (!isValidMobile(next.mobile)) return toast(`${next.name}: invalid mobile`, true);
     state.lastWa = Date.now();
     state.queueDone.add(next.id);
+    if (!isValidMobile(next.mobile)) { toast(`${next.name}: invalid mobile`, true); renderQueue(); return; }
     sendMessage(next, 'wa');
     renderQueue();
   };
@@ -2243,7 +2240,6 @@ $('refreshBtn').onclick = async () => {
   toast(t('refreshed'));
 };
 
-/* ---------- 📎 File: تصویر / فائل والد کو واٹس ایپ پر ---------- */
 $('fileInput').onchange = e => {
   const file = e.target.files[0];
   e.target.value = '';
@@ -2252,7 +2248,6 @@ $('fileInput').onchange = e => {
   if (!file || !s) return;
   if (!isValidMobile(s.mobile)) return toast(`${s.name}: invalid mobile`, true);
   const text = messageText(s.name, state.att.get(s.id) || 'A', state.date);
-  // Share فوراً کھلنا چاہیے (کلک کی اجازت برقرار رہے)، اس لیے کوئی await پہلے نہیں
   const shareFile = new File([file], file.name, { type: file.type || 'application/octet-stream' });
   if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
     navigator.share({ files: [shareFile], text })

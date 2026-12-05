@@ -285,7 +285,6 @@ const smsNum = s => isValidMobile(s.sim_number || '') ? s.sim_number : s.mobile;
 const sectionName = sec => (sec === 'Green' || sec === 'Yellow') ? sec : '';
 const DEFAULT_ADDR = DEFAULT_ADDRESS;
 
-// سرگرمی کا ریکارڈ (perm.js کا permLog)
 function plog(action, detail) { if (window.permLog) window.permLog('attendance', action, detail); }
 
 const TX = {
@@ -316,7 +315,6 @@ function toast(msg, err = false) {
   toast.timer = setTimeout(() => el.className = '', 3000);
 }
 
-/* ---------- آواز اور الرٹ (اجازت نہ ہونے والی انٹری پر) ---------- */
 function beep() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -337,11 +335,11 @@ const state = {
   user: null, inited: false, classes: [], students: [], att: new Map(),
   classId: 'all', date: '', seq: 0, msgLang: store.get('msgLang') || 'ur',
   alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueDone: new Set(), lastWa: 0, cooldown: null,
-  remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null, hwText: '', hwChannel: 'wa'
+  remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null, hwText: '', hwChannel: 'wa',
+  hwChk: new Set(), hwStudents: []
 };
 let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '', barStop = null, recList = [];
 
-/* ---------- فارمیٹ (فانٹ، بولڈ، رنگ) ---------- */
 const FMT_DEF = { tbl: { size: 13, bold: false, color: '' }, head: { size: 14, bold: false, color: '' }, all: { size: 15, bold: false, color: '' } };
 let FMT = JSON.parse(JSON.stringify(FMT_DEF));
 (() => { const s = JSON.parse(store.get('fmt') || '{}'); Object.keys(FMT).forEach(k => Object.assign(FMT[k], s[k] || {})); })();
@@ -501,7 +499,6 @@ function handleSession(session) {
   if (!state.inited) { state.inited = true; init(); }
 }
 
-/* ---------- زبان ---------- */
 function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
@@ -521,7 +518,6 @@ $('fmtC').oninput = e => { FMT[$('fmtT').value].color = e.target.value; fmtSave(
 $('fmtNoColor').onclick = () => { FMT[$('fmtT').value].color = ''; fmtSave(); };
 $('fmtReset').onclick = () => { FMT = JSON.parse(JSON.stringify(FMT_DEF)); fmtSave(); };
 
-/* ---------- شروع اور لوڈ ---------- */
 async function init() {
   state.date = todayStr();
   $('datePick').value = state.date;
@@ -596,7 +592,6 @@ async function loadDay() {
   render();
 }
 
-/* ---------- الرٹ اور ڈیش بورڈ ---------- */
 async function loadRecentAtt() {
   const ids = state.students.map(s => s.id);
   if (!ids.length) return null;
@@ -733,7 +728,6 @@ function render() {
 function renderAll() { render(); }
 $('search').addEventListener('input', render);
 
-/* ---------- جدول کے بٹن (مرکزی ہینڈلر) ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b) return;
@@ -756,7 +750,6 @@ document.addEventListener('click', e => {
   }
 });
 
-/* ---------- حاضری ---------- */
 async function saveAtt(items) {
   return sb.from('attendance').upsert(
     items.map(i => ({ student_id: i.student_id, date: state.date, status: i.status, updated_by: state.user.id })),
@@ -797,7 +790,6 @@ $('resetDayBtn').onclick = async () => {
   loadDay();
 };
 
-/* ---------- بار کوڈ حاضری ---------- */
 async function openBarcodeScan() {
   if (!state.students.length) return toast('Add students to this class first', true);
   if (typeof ZXing === 'undefined') return toast('Barcode library not loaded. Check internet.', true);
@@ -838,7 +830,6 @@ async function openBarcodeScan() {
 }
 $('barcodeBtn').onclick = openBarcodeScan;
 
-/* ---------- ریمارکس: کلاس، سیکشن، طالب علم، مضمون، پیغام، پریویو ---------- */
 const REMARK_SUBJECTS = ['اردو', 'انگلش', 'ریاضی', 'سائنس', 'اسلامیات', 'مطالعہ پاکستان', 'کمپیوٹر', 'جنرل سائنس', 'قرآن پاک', 'دیگر / Other'];
 const REMARK_MSG = {
   homework: 'محترم والدین!\nآپ کو مطلع کیا جاتا ہے کہ آپ کے بچے {name} نے آج {subject} کا ہوم ورک مکمل نہیں کیا۔ گزارش ہے کہ گھر پر اس کی تعلیمی سرگرمیوں پر توجہ دیں اور اسے روزانہ ہوم ورک مکمل کرنے کا پابند بنائیں۔ شکریہ!\nالصفہ ہائی سکول',
@@ -952,7 +943,7 @@ async function openRemarks(preS = null) {
   await loadStudents();
 }
 
-/* ---------- ہوم ورک ---------- */
+/* ---------- ہوم ورک (ٹک کے ساتھ) ---------- */
 async function openHomework() {
   const cid = state.classId !== 'all' ? state.classId : (state.classes[0] || {}).id;
   const clsOpts = state.classes.map(c => `<option value="${c.id}" ${String(c.id) === String(cid) ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
@@ -967,13 +958,50 @@ async function openHomework() {
     <div class="ma"><button class="btn b-green" id="hwSave">💾 Save homework</button></div>
     <div class="sec">Homework list</div>
     <div id="hwList" class="tw"></div>
-    <div class="ma"><button class="btn b-wa" id="hwWa">📲 WhatsApp (table)</button><button class="btn b-sms" id="hwSms">📱 SMS (table)</button></div>`);
-  $('hwCls').onchange = loadHwList;
+    <div class="sec">طلباء کو پیغام / Send to students (ٹک = بھیجنا)</div>
+    <div class="row2">
+      <button class="btn b-dark" id="hwAll">✔ سب چنیں / All</button>
+      <button class="btn b-dark" id="hwNone">✖ ہٹائیں / None</button>
+      <span class="hint" id="hwCount"></span>
+    </div>
+    <div id="hwStuList" class="tw" style="max-height:260px;overflow:auto"></div>
+    <div class="ma"><button class="btn b-wa" id="hwWa">📲 WhatsApp (ٹک شدہ)</button><button class="btn b-sms" id="hwSms">📱 SMS (ٹک شدہ)</button></div>`);
+  $('hwCls').onchange = () => { loadHwList(); loadHwStudents(); };
   $('hwSave').onclick = saveHomework;
   $('hwWa').onclick = () => sendHwToParents('wa');
   $('hwSms').onclick = () => sendHwToParents('sms');
+  $('hwAll').onclick = () => { state.hwStudents.forEach(s => state.hwChk.add(s.id)); renderHwStudents(); };
+  $('hwNone').onclick = () => { state.hwChk.clear(); renderHwStudents(); };
   loadHwList();
+  loadHwStudents();
 }
+async function loadHwStudents() {
+  const cid = Number($('hwCls').value);
+  const { data, error } = await sb.from('students').select('id,name,admission_no,mobile,sim_number,section,class_id')
+    .eq('class_id', cid).eq('is_active', true).eq('status', 'active');
+  if (error) return toast(error.message, true);
+  state.hwStudents = (data || []).sort(byAdm);
+  state.hwChk = new Set(state.hwStudents.map(s => s.id));
+  renderHwStudents();
+}
+function renderHwStudents() {
+  const list = state.hwStudents;
+  $('hwCount').textContent = `${state.hwChk.size} / ${list.length} ٹک`;
+  $('hwStuList').innerHTML = list.length ? `<table>
+    <tr><th>✔</th><th>#</th><th>Adm</th><th>Name</th><th>Section</th><th>Mobile</th></tr>
+    ${list.map((s, i) => `<tr>
+      <td><input type="checkbox" data-hwchk="${s.id}" ${state.hwChk.has(s.id) ? 'checked' : ''}></td>
+      <td>${i + 1}</td><td>${esc(s.admission_no)}</td><td>${esc(s.name)}</td>
+      <td>${esc(sectionName(s.section) || '—')}</td><td>${esc(s.mobile)}</td></tr>`).join('')}
+  </table>` : '<p class="hint">اس کلاس میں کوئی فعال طالب علم نہیں</p>';
+}
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-hwchk]');
+  if (!c) return;
+  const id = Number(c.dataset.hwchk);
+  c.checked ? state.hwChk.add(id) : state.hwChk.delete(id);
+  $('hwCount').textContent = `${state.hwChk.size} / ${state.hwStudents.length} ٹک`;
+});
 async function loadHwList() {
   const cid = Number($('hwCls').value);
   const { data, error } = await sb.from('homework').select('*').eq('class_id', cid)
@@ -1011,15 +1039,20 @@ async function sendHwToParents(channel) {
   const cid = Number($('hwCls').value);
   const cname = classNameOf(cid);
   const hwDate = $('hwDate').value || state.date;
-  const { data } = await sb.from('homework').select('*').eq('class_id', cid).eq('hw_date', hwDate).order('subject');
-  const rows = (data || []).map(h => `${h.subject} | ${h.task}`).join('\n');
-  const students = state.students.filter(s => s.class_id === cid);
-  if (!students.length) return toast('No students in this class', true);
+  const { data: hw } = await sb.from('homework').select('*').eq('class_id', cid).eq('hw_date', hwDate).order('subject');
+  const rows = (hw || []).map(h => `${h.subject} | ${h.task}`).join('\n');
   if (!rows) return toast('No homework found for this date', true);
+  // طلباء ڈیٹابیس سے براہ راست، صرف ٹک شدہ
+  const { data: stuAll, error } = await sb.from('students').select('id,name,admission_no,mobile,sim_number,section')
+    .eq('class_id', cid).eq('is_active', true).eq('status', 'active');
+  if (error) return toast(error.message, true);
+  const students = (stuAll || []).filter(s => state.hwChk.has(s.id)).sort(byAdm);
+  if (!students.length) return toast('پہلے طلباء پر ٹک لگائیں', true);
   const text = state.msgLang === 'ur'
     ? `السلام علیکم!\nکلاس: ${cname}\nہوم ورک (${prettyDate(hwDate)}):\nمضمون | کام\n${rows}\n\nالصفہ پبلک ہائی اسکول`
     : `Assalam o Alaikum!\nClass: ${cname}\nHomework (${prettyDate(hwDate)}):\nSubject | Task\n${rows}\n\nAl Suffah High School`;
   state.queue = students.map(s => s.id);
+  state.queueObjs = students;
   state.queueDone = new Set();
   state.lastWa = 0;
   state.hwText = text;
@@ -1028,7 +1061,7 @@ async function sendHwToParents(channel) {
   renderHwQueue();
 }
 function renderHwQueue() {
-  const list = state.queue.map(id => state.students.find(x => x.id === id)).filter(Boolean);
+  const list = state.queueObjs || [];
   const next = list.find(s => !state.queueDone.has(s.id));
   const remaining = state.lastWa + COOLDOWN_MS - Date.now();
   clearTimeout(state.cooldown);
@@ -1053,7 +1086,6 @@ function renderHwQueue() {
 }
 $('hwBtn').onclick = openHomework;
 
-/* ---------- ڈیش بورڈ کے پیغامات ---------- */
 function dashMessageText(d) {
   const rows = `Date: ${prettyDate(state.date)}\nAbsent: ${d.kinds.A} | Leave: ${d.kinds.L} | Late: ${d.kinds.T} | Consecutive days: ${d.days}`;
   if (state.msgLang === 'en') {
@@ -1103,7 +1135,6 @@ function renderDashQueue() {
   };
 }
 
-/* ---------- خارج اور دوبارہ داخلہ ---------- */
 function openExitForm(s) {
   openModal(`🚪 Exit: ${s.name} (${s.admission_no})`, `
     <div class="form">
@@ -1194,7 +1225,6 @@ document.addEventListener('click', async e => {
 });
 $('recordsBtn').onclick = openRecords;
 
-/* ---------- پروفائل ---------- */
 async function openProfile(s) {
   const from = addDays(state.date, -59);
   const [{ data: att }, { data: audit }, { data: exits }] = await Promise.all([
@@ -1227,7 +1257,6 @@ async function openProfile(s) {
     ${(audit && audit.length) ? `<table><tr><th>Change</th><th>When</th></tr>${audit.map(a => `<tr><td>${esc(a.old_status)} → ${esc(a.new_status)}</td><td>${new Date(a.changed_at).toLocaleString()}</td></tr>`).join('')}</table>` : '<p class="hint">No changes recorded yet</p>'}`);
 }
 
-/* ---------- کال ---------- */
 function openCallChoice(s) {
   openModal(`📞 ${s.name}`, `
     <div class="actions" style="justify-content:center;margin:10px 0">
@@ -1243,7 +1272,6 @@ document.addEventListener('click', e => {
   if (s) callStudent(s, k.dataset.cwa ? 'wa' : 'sim');
 });
 
-/* ---------- چہرہ ---------- */
 function distanceM(lat1, lon1, lat2, lon2) {
   const R = 6371000, toR = d => d * Math.PI / 180;
   const dLat = toR(lat2 - lat1), dLon = toR(lon2 - lon1);
@@ -1351,14 +1379,13 @@ async function openFaceCheckin() {
             }
           }
         }
-      } catch (e) { /* skip frame */ }
+      } catch (e) { }
       busy = false;
     }, 1000);
   } catch (e) { $('faceMsg').textContent = 'Error: ' + e.message; stop(); }
 }
 $('faceCheckBtn').onclick = openFaceCheckin;
 
-/* ---------- طالب علم کا فارم ---------- */
 function optList(list, sel, noneLabel) {
   return (noneLabel !== undefined ? `<option value="">${noneLabel}</option>` : '') +
     list.map(c => `<option value="${c.id}" ${String(c.id) === String(sel ?? '') ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
@@ -1562,7 +1589,6 @@ function printAdmission(d, size) {
   setTimeout(() => { w.focus(); w.print(); }, 500);
 }
 
-/* ---------- حذف ---------- */
 async function deleteStudent(s) {
   if (!confirm(`Remove ${s.name} from the list? Past records will be kept.`)) return;
   const { error } = await sb.from('students').update({ is_active: false }).eq('id', s.id);
@@ -1731,7 +1757,6 @@ function rowsFromTable(table, fileName) {
   return { rows: out };
 }
 
-/* ---------- تصویر / PDF کا OCR → جدول ---------- */
 function photoWords(data) {
   const src = (data && data.words) ? data.words : [];
   return src.filter(w => w.text && w.text.trim() && w.bbox).map(w => {
@@ -1841,7 +1866,6 @@ async function ocrFile(f, onProg) {
   return table;
 }
 
-/* ---------- امپورٹ UI ---------- */
 let IMP = { rows: [], issues: [], plan: null, imported: 0 };
 const impMode = () => (document.querySelector('input[name="impMode"]:checked') || {}).value || 'all';
 
@@ -2073,7 +2097,6 @@ document.addEventListener('click', e => {
 });
 $('importBtn').onclick = openImport;
 
-/* ---------- غیر حاضر اور پیغامات ---------- */
 function absentList() { return state.students.filter(s => ['A', 'L', 'T'].includes(state.att.get(s.id))); }
 $('showAbsentBtn').onclick = renderAbsentModal;
 function renderAbsentModal() {
@@ -2098,13 +2121,14 @@ $('sendAbsentBtn').onclick = () => {
   const list = absentList();
   if (!list.length) return toast(t('noAbsent'));
   state.queue = list.map(s => s.id);
+  state.queueObjs = list;
   state.queueDone = new Set();
   state.lastWa = 0;
   openModal(`📩 Parents of absent students (${list.length})`, '');
   renderQueue();
 };
 function renderQueue() {
-  const list = state.queue.map(id => state.students.find(x => x.id === id)).filter(Boolean);
+  const list = (state.queueObjs || []).filter(Boolean);
   const next = list.find(s => !state.queueDone.has(s.id));
   const remaining = state.lastWa + COOLDOWN_MS - Date.now();
   clearTimeout(state.cooldown);
@@ -2145,7 +2169,6 @@ $('modalBody').addEventListener('click', e => {
   }
 });
 
-/* ---------- رپورٹس ---------- */
 async function fetchRange(start, end) {
   const ids = state.students.map(s => s.id);
   let out = [], from = 0;
@@ -2220,7 +2243,8 @@ $('refreshBtn').onclick = async () => {
   toast(t('refreshed'));
 };
 
-$('fileInput').onchange = async e => {
+/* ---------- 📎 File: تصویر / فائل والد کو واٹس ایپ پر ---------- */
+$('fileInput').onchange = e => {
   const file = e.target.files[0];
   e.target.value = '';
   const s = pendingFile;
@@ -2228,17 +2252,21 @@ $('fileInput').onchange = async e => {
   if (!file || !s) return;
   if (!isValidMobile(s.mobile)) return toast(`${s.name}: invalid mobile`, true);
   const text = messageText(s.name, state.att.get(s.id) || 'A', state.date);
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], text }); logMessage(s, 'wa'); return; }
-    catch (err) { if (err.name === 'AbortError') return; }
+  // Share فوراً کھلنا چاہیے (کلک کی اجازت برقرار رہے)، اس لیے کوئی await پہلے نہیں
+  const shareFile = new File([file], file.name, { type: file.type || 'application/octet-stream' });
+  if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+    navigator.share({ files: [shareFile], text })
+      .then(() => { logMessage(s, 'wa'); plog('attendance-file', `${s.name} (${s.admission_no}) · ${file.name}`); })
+      .catch(err => { if (err.name !== 'AbortError') toast('Share failed: ' + err.message, true); });
+    return;
   }
   downloadBlob(file.name, file);
   window.open(`https://wa.me/${normalizePK(s.mobile)}?text=${encodeURIComponent(text)}`, '_blank');
   logMessage(s, 'wa');
+  plog('attendance-file', `${s.name} (${s.admission_no}) · ${file.name} (ڈاؤن لوڈ)`);
   toast(t('fileFallback'));
 };
 
-/* ---------- بیک اپ اور بحالی ---------- */
 $('backupBtn').onclick = async () => {
   try {
     toast(t('working'));
@@ -2405,7 +2433,6 @@ async function restoreData(p) {
   }
 }
 
-/* ---------- شروع ---------- */
 function start() {
   applyLang();
   applyFmt();

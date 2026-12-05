@@ -303,6 +303,7 @@ const DOMAIN = '@suffah.com';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = id => document.getElementById(id);
+const $$ = id => document.getElementById(id);
 const setT = (id, h) => { const el = $(id); if (el) el.innerHTML = h; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -325,7 +326,6 @@ const DEFAULT_REMIND = 'محترم والدین، السلام علیکم! {name
 
 function plog(action, detail) { if (window.permLog) window.permLog('fees', action, detail); }
 
-/* ---------- ترجمہ ---------- */
 const TX = {
   schoolName: ['AL SUFFAH PUBLIC HIGH SCHOOL', 'الصفہ پبلک ہائی اسکول'],
   addr: ['Daraban Kalan, District D.I. Khan', 'داربن کلاں، ضلع ڈیرہ اسماعیل خان'],
@@ -350,11 +350,9 @@ const tx = (k, mode) => {
   if (mode === 'ur') return `<span class="ur">${u}</span>`;
   return `<span class="ur">${u}</span> / ${e}`;
 };
-// انگریزی موڈ میں بھی یہ لیبل اردو کے ساتھ دکھائے جاتے ہیں
 const bi = (k, mode) => tx(k, mode === 'en' ? 'both' : mode);
 const lab = k => tx(k, state.bl);
 
-/* ---------- حالت ---------- */
 const state = {
   user: null, inited: false, classes: [], students: [], vouchers: [], settings: {},
   setSel: null, qSel: null, rcpt: null, checked: new Set(), bChk: new Set(), dChk: new Set(),
@@ -371,7 +369,6 @@ try {
 let qList = [], qIdx = 0, qLast = 0, qTimer = null;
 const COOL = 10000;
 
-/* ---------- آواز اور الرٹ ---------- */
 function beep() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -389,7 +386,6 @@ function blockAlert(msg, el) {
   alert('⚠️ ' + msg);
 }
 
-/* ---------- Undo ---------- */
 function pushUndo(label, fn) {
   state.undo.push({ label, fn });
   if (state.undo.length > 30) state.undo.shift();
@@ -412,7 +408,6 @@ async function doUndo() {
 }
 $('undoBtn').onclick = doUndo;
 
-/* ---------- عام مددگار ---------- */
 function toast(msg, err = false) {
   const el = $('toast');
   el.textContent = msg;
@@ -508,7 +503,6 @@ function callSim(s) {
   location.href = 'tel:+' + normalizePK(num);
 }
 
-/* ---------- متن ---------- */
 function billText(b) {
   const note = b.note ? `\n\n${b.note}` : '';
   if (state.ml === 'en') {
@@ -528,7 +522,6 @@ function recordText(s) {
 function defaultRemText(s) { return (state.settings.reminder_tpl_ur || DEFAULT_REMIND).replace('{name}', s.name).replace('{amount}', money(owedOf(s.id))); }
 function manualRemText(s) { return (localStorage.getItem('remTplCustom') || DEFAULT_REMIND).replace('{name}', s.name).replace('{amount}', money(owedOf(s.id))); }
 
-/* ---------- بل کی بنیاد ---------- */
 function makeBill(s, y, m) {
   const vs = vsOf(s.id);
   const v = vs.find(x => x.fee_year === y && x.fee_month === m);
@@ -540,7 +533,6 @@ function makeBill(s, y, m) {
   const total = prevAmt + Number(v.amount_due || 0);
   const rem = prevAmt + Number(v.outstanding || 0);
   const paid = Math.max(0, total - rem);
-  // ادائیگی کی تفصیل: ہر مہینے کی رقم اور تاریخ
   const payLines = vs
     .filter(x => (state.allocBy.get(x.id) || []).length)
     .sort((a, b) => pKey(a.fee_year, a.fee_month) - pKey(b.fee_year, b.fee_month))
@@ -560,7 +552,6 @@ function statusTxt(b, mode) {
   return tx(key, mode);
 }
 
-/* ---------- بل کا ڈیزائن ---------- */
 function billCopy(labelKey, b) {
   const s = b.s, v = b.v, mode = state.bl;
   const row = (a, val, c = '') => `<tr class="${c}"><td>${a}</td><td class="r">${val}</td></tr>`;
@@ -612,7 +603,6 @@ function billCopy(labelKey, b) {
 }
 const pairRow = b => `<div style="display:flex;gap:4mm;flex:1;min-height:0">${billCopy('schoolCopy', b)}${billCopy('stuCopy', b)}</div>`;
 
-/* ---------- پرنٹ ---------- */
 function printDoc(body, size, orient, dirRtl) {
   const w = window.open('', '_blank');
   if (!w) return toast('Please allow pop-ups', true);
@@ -670,7 +660,7 @@ async function makeBlobFromHTML(html) {
     return await new Promise(r => cv.toBlob(r, 'image/png'));
   } finally { box.innerHTML = ''; }
 }
-// تصویر پہلے سے تیار ہو، پھر بٹن کے کلک پر فوراً Share کھلے (موبائل کی اجازت برقرار رہتی ہے)
+// Share فوراً کھلنے کے لیے تصویر پہلے سے تیار ہونی چاہیے
 function shareReady(blob, fileName, text, s) {
   const file = new File([blob], fileName, { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -685,10 +675,10 @@ function shareReady(blob, fileName, text, s) {
   toast('تصویر ڈاؤن لوڈ ہو گئی۔ واٹس ایپ چیٹ میں خود منسلک کریں۔');
 }
 
-// بل کی تصویر، نوٹ اور پیغام کا پریویو
+// بل کی تصویر کا پریویو: ماڈل کے عناصر کو استعمال سے پہلے جانچا جاتا ہے
 function openBillPreview(s, note) {
   const b0 = billFor(s);
-  if (!b0) return toast('No voucher for this month', true);
+  if (!b0) { toast('No voucher for this month', true); return false; }
   const fn = `fee_${s.admission_no}_${b0.m}_${b0.y}.png`;
   openM('📷 بل کا پریویو / Bill preview', `
     <div class="help">📌 تصویر میں طالب علم کی کاپی ہے۔ نوٹ جو بھی لکھیں گے وہ تصویر اور پیغام دونوں میں جائے گا۔</div>
@@ -702,38 +692,40 @@ function openBillPreview(s, note) {
       <button class="btn b-wa" id="bpText">💬 Message only</button>
       <button class="btn b-dark" id="bpDl" disabled>⬇ Download picture</button>
     </div>`);
+  const el = id => document.getElementById(id);
+  const shareBtn = el('bpShare'), dlBtn = el('bpDl'), noteEl = el('bpNote'),
+        msgEl = el('bpMsg'), boxEl = el('bpBox'), textBtn = el('bpText');
+  if (!shareBtn || !dlBtn || !noteEl || !msgEl || !boxEl) return false;
+
   let blob = null, gen = 0, timer = null;
   const setReady = ok => {
-    $('bpShare').disabled = !ok; $('bpDl').disabled = !ok;
-    $('bpShare').textContent = ok ? '📷 Share picture + message' : '⏳ تصویر تیار ہو رہی ہے';
+    if (shareBtn) { shareBtn.disabled = !ok; shareBtn.textContent = ok ? '📷 Share picture + message' : '⏳ تصویر تیار ہو رہی ہے'; }
+    if (dlBtn) dlBtn.disabled = !ok;
   };
   const build = async () => {
     const id = ++gen;
-    const b = { ...b0, note: $('bpNote').value.trim() };
+    const b = { ...b0, note: (noteEl.value || '').trim() };
     setReady(false);
     try {
       const bl = await makeBlobFromHTML(billImageHTML(b));
       if (id === gen) { blob = bl; setReady(true); }
     } catch (e) { toast('Image failed: ' + e.message, true); }
   };
-  $('bpNote').addEventListener('input', () => {
-    const b = { ...b0, note: $('bpNote').value.trim() };
-    $('bpMsg').value = billText(b);
-    $('bpBox').innerHTML = billImageHTML(b);
+  noteEl.addEventListener('input', () => {
+    const b = { ...b0, note: noteEl.value.trim() };
+    msgEl.value = billText(b);
+    boxEl.innerHTML = billImageHTML(b);
     setReady(false);
     clearTimeout(timer);
     timer = setTimeout(build, 500);
   });
+  shareBtn.onclick = () => { if (blob) shareReady(blob, fn, msgEl.value, b0.s); };
+  textBtn.onclick = () => sendWa(b0.s, msgEl.value);
+  dlBtn.onclick = () => { if (blob) downloadBlob(fn, blob); };
   build();
-  $('bpShare').onclick = () => {
-    if (!blob) return;
-    shareReady(blob, fn, $('bpMsg').value, b0.s);
-  };
-  $('bpText').onclick = () => sendWa(b0.s, $('bpMsg').value);
-  $('bpDl').onclick = () => { if (blob) downloadBlob(fn, blob); };
+  return true;
 }
 
-/* ---------- رسید ---------- */
 function receiptHTML(r, s) {
   const owed = owedOf(s.id), dt = new Date().toLocaleDateString('en-GB');
   if (r.method && r.method !== 'cash') {
@@ -762,7 +754,6 @@ function receiptHTML(r, s) {
   </div>`;
 }
 
-/* ---------- ڈیٹا ---------- */
 async function loadAll() {
   const [c1, c2, c3, c4] = await Promise.all([
     sb.from('classes').select('id,name,base_fee,sort_order').order('sort_order'),
@@ -777,7 +768,6 @@ async function loadAll() {
   state.settings = (c3 && c3.data) || {};
   const ids = state.students.map(s => s.id);
   state.vouchers = ids.length ? await fetchAllBy(() => sb.from('fee_voucher_status').select('*').in('student_id', ids)) : [];
-  // ادائیگیوں کی تاریخیں اور تقسیم (بل کی تفصیل کے لیے)
   const [pays, alloc] = await Promise.all([
     fetchAllBy(() => sb.from('fee_payments').select('id,paid_at')),
     fetchAllBy(() => sb.from('fee_payment_allocations').select('payment_id,voucher_id,amount'))
@@ -877,7 +867,6 @@ $('genBtn').onclick = async () => {
   loadAll();
 };
 
-/* ---------- ادائیگی ---------- */
 function renderPayPanel() {
   const s = state.qSel;
   if (!s) { setT('payPanel', '<p class="hint">Type admission no and press Enter.</p>'); return; }
@@ -930,7 +919,6 @@ function renderRcptArea() {
   $('rSms').onclick = () => sendSms(s, rcptText(s, r.amount, r.receipt, owedOf(s.id)));
 }
 
-/* ---------- پیمنٹ ریکارڈ ---------- */
 function renderPayRecordList() {
   const q = $('prQ') ? $('prQ').value : '';
   const list = findStudents(q, [...state.students, ...state.exitedAll]);
@@ -981,9 +969,9 @@ async function openRecord(s) {
       <button class="btn b-teal" id="recImg" disabled>⏳ تصویر تیار ہو رہی ہے</button>
     </div>
     <div class="tw" id="recBody" style="border:1px solid #ccc;padding:8px;background:#fff">${recordHTML(s, d, 'view')}</div>`);
-  $('recPrev').onclick = () => openRecordPreview(s, d);
-  $('recPrint').onclick = () => { const p = paper(); printDoc(recordHTML(s, d, 'print'), p.size, p.orient, state.bl !== 'en'); plog('record-print', `پیمنٹ ریکارڈ پرنٹ: ${s.name} (${s.admission_no})`); };
-  // تصویر پہلے سے تیار کی جاتی ہے تاکہ بٹن کلک پر فوراً Share کھلے
+  const pv = $('recPrev'), pr = $('recPrint'), im = $('recImg');
+  if (pv) pv.onclick = () => openRecordPreview(s, d);
+  if (pr) pr.onclick = () => { const p = paper(); printDoc(recordHTML(s, d, 'print'), p.size, p.orient, state.bl !== 'en'); plog('record-print', `پیمنٹ ریکارڈ پرنٹ: ${s.name} (${s.admission_no})`); };
   let recBlob = null;
   makeBlobFromHTML(`<div class="page" style="width:794px;background:#fff;padding:14px;font-size:12px">${recordHTML(s, d, 'img')}</div>`)
     .then(bl => {
@@ -992,7 +980,7 @@ async function openRecord(s) {
       if (b) { b.disabled = false; b.textContent = '📷 Send picture to parent (WhatsApp)'; }
     })
     .catch(e => toast('Image failed: ' + e.message, true));
-  $('recImg').onclick = () => { if (recBlob) shareReady(recBlob, `record_${s.admission_no}.png`, recordText(s), s); };
+  if (im) im.onclick = () => { if (recBlob) shareReady(recBlob, `record_${s.admission_no}.png`, recordText(s), s); };
 }
 function openRecordPreview(s, d) {
   const p = paper();
@@ -1075,7 +1063,10 @@ $('plSendAll').onclick = () => {
   startQueue('Send receipts (one by one)', list);
 };
 
+/* ---------- ایک ایک کر کے بھیجنے کی قطار (مشترک) ---------- */
+// ہر آئٹم: { s, run } ۔ run کو کلک پر کال کیا جاتا ہے۔ قطار دوبارہ شروع ہونے پر صاف ہوتی ہے۔
 function startQueue(title, list) {
+  clearTimeout(qTimer);
   qList = list; qIdx = 0; qLast = 0; state.queueTitle = title;
   drawQueue();
 }
@@ -1089,7 +1080,14 @@ function drawQueue() {
     <span class="hint">${qIdx} / ${qList.length}</span></div>`);
   if (cur && left > 0) qTimer = setTimeout(drawQueue, left + 50);
   const btn = $('qNextBtn');
-  if (btn && cur) btn.onclick = () => { cur.run(); qLast = Date.now(); qIdx++; drawQueue(); };
+  if (btn && cur) btn.onclick = () => {
+    const item = qList[qIdx];
+    qLast = Date.now();
+    qIdx++;
+    // پہلے قطار آگے بڑھے، پھر آئٹم چلے، تاکہ ماڈل دوبارہ کھلنے پر حالت درست رہے
+    drawQueue();
+    try { item.run(); } catch (e) { toast('Failed: ' + e.message, true); }
+  };
 }
 
 async function paymentById(id) {
@@ -1109,7 +1107,6 @@ function printPaymentDetail(s) {
     <tr class="tot"><td colspan="3">Total due</td><td>${money(owedOf(s.id))}</td></tr></table>`, p.size, p.orient, false);
 }
 
-/* ---------- ترمیم (Undo کے ساتھ) ---------- */
 function openPayEdit(id, amt) {
   openM('✏️ Edit payment', `<label>Amount<input id="pNew" type="number" min="1" value="${amt}"></label>
     <div class="ma"><button class="btn b-green" data-act="savePay" data-id="${id}" data-amt="${amt}">💾 Save</button></div>`);
@@ -1128,7 +1125,6 @@ async function savePay(id, oldAmt) {
   loadAll(); refreshPayList();
 }
 
-// بل کی ترمیم: ماہانہ فیس، رعایت، جرمانہ کے ساتھ اب "پچھلا بقایا" بھی
 function openBillEdit(s) {
   const b = billFor(s);
   if (!b) return toast('No voucher for this month', true);
@@ -1157,7 +1153,6 @@ async function saveBill(vid, sid) {
     if (e2) throw e2;
   });
 
-  // پچھلا بقایا: افتتاحی ووچر (2000/1) میں درج ہوتا ہے، دوسرے مہینے جوں کے توں
   const s = state.students.find(x => x.id === sid);
   const b = s ? billFor(s) : null;
   if (b && $('ePrev')) {
@@ -1190,7 +1185,6 @@ async function saveBill(vid, sid) {
   loadAll();
 }
 
-/* ---------- فی رجسٹر ---------- */
 function registerRows(classId) {
   const p = period();
   const list = state.students.filter(s => String(s.class_id) === String(classId) && secOk(s)).sort(byAdm);
@@ -1229,7 +1223,6 @@ function openRegister() {
   draw();
 }
 
-/* ---------- بل ---------- */
 function renderBills() {
   const q = $('bQ').value.trim().toLowerCase();
   const list = filt().filter(s => !q || s.name.toLowerCase().includes(q) || String(s.admission_no).toLowerCase().includes(q) || String(s.mobile || '').includes(q))
@@ -1251,7 +1244,6 @@ function renderBills() {
   }).join('') || '<tr><td colspan="10">No students</td></tr>');
 }
 
-/* ---------- ڈیفالٹرز ---------- */
 function rowColor(o) {
   if (!state.colorOn) return '';
   if (o >= 8000) return 'rowR';
@@ -1277,7 +1269,6 @@ function renderDef() {
   }).join('') || '<tr><td colspan="9">No defaulters</td></tr>');
 }
 
-/* ---------- ترتیب ---------- */
 function renderSet() {
   setT('clsFees', `<table><tr><th>Class</th><th>Monthly fee (default for new students)</th><th></th></tr>
     ${state.classes.map(c => `<tr><td>${esc(c.name)}</td>
@@ -1359,7 +1350,6 @@ async function applyBulkPct(pct) {
   loadAll();
 }
 
-/* ---------- آمدن اور اخراجات ---------- */
 async function loadExp() {
   const p = period();
   const start = `${p.y}-${pad(p.m)}-01`;
@@ -1387,7 +1377,6 @@ function renderExp() {
       <td><button class="btn sm b-red" data-act="eDel" data-id="${x.id}">🗑️ Delete</button></td></tr>`).join(''));
 }
 
-/* ---------- ایونٹس ---------- */
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-tab],[data-act],[data-dst],[data-k],[data-chk],[data-bchk],[data-dchk]');
   if (!t) return;

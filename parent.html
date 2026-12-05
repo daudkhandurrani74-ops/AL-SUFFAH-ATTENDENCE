@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4c1d95">
+<title>پیرنٹ ایپ – AL SUFFAH PUBLIC HIGH SCHOOL</title>
+<link rel="manifest" href="data:application/manifest+json,{}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function (OneSignal) {
+  await OneSignal.init({ appId: "325f30a2-a066-4e1b-978b-486de34a01dc", allowLocalhostAsSecureOrigin: true });
+  window.OS = OneSignal;
+  if (window.pendingLoginUid) OneSignal.login(window.pendingLoginUid);
+});
+</script>
+<style>
+:root{--p:#4f46e5;--p2:#7c3aed;--bg:#f4f6ff;--card:#fff;--txt:#0f172a;--mut:#64748b;--line:#e2e8f0;--ok:#059669;--bad:#dc2626;--r:16px}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#151c33;--txt:#e5e7eb;--mut:#94a3b8;--line:#263252}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;padding-bottom:84px}
+header{background:linear-gradient(135deg,#4c1d95,#1d4ed8,#0891b2);color:#fff;padding:16px 16px 22px;border-radius:0 0 24px 24px;box-shadow:0 10px 30px rgba(76,29,149,.35)}
+.hd-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.school{font-weight:800;font-size:17px;letter-spacing:.5px}
+.who{font-size:12px;opacity:.9}
+.btn{border:none;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 4px 12px rgba(79,70,229,.35)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn.ok{background:linear-gradient(135deg,#10b981,#047857)}
+.btn.bad{background:linear-gradient(135deg,#ef4444,#991b1b)}
+.btn.dark{background:linear-gradient(135deg,#475569,#1e293b)}
+.bell{position:relative;background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer}
+.bell .b{position:absolute;top:-4px;left:-4px;background:#ef4444;color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;font-weight:800}
+.bell.ring{animation:ring .8s}
+@keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}
+main{max-width:920px;margin:-14px auto 0;padding:0 12px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(15,23,42,.06);border:1px solid var(--line)}
+h2{margin:0;font-size:20px}h3{margin:0 0 10px;font-size:17px}
+.sub{color:var(--mut);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;background:var(--card);color:var(--txt);font-family:inherit;margin-bottom:8px}
+label{font-size:13px;color:var(--mut);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.avatar{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;background:linear-gradient(135deg,#f59e0b,#ec4899)}
+.hero{display:flex;gap:12px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.kpi{background:linear-gradient(135deg,rgba(79,70,229,.08),rgba(8,145,178,.08));border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:20px}.kpi span{font-size:12px;color:var(--mut)}
+.kpi.danger{background:rgba(220,38,38,.08)}.kpi.ok{background:rgba(5,150,105,.08)}
+.notice{background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.3);color:var(--bad);padding:10px 12px;border-radius:12px;font-weight:700;margin:10px 0}
+.item{border-right:4px solid var(--p);padding:10px 12px;background:var(--bg);border-radius:12px;margin-bottom:8px}
+.item .t{font-weight:700}.item .d{font-size:12px;color:var(--mut)}
+.chip{display:inline-block;background:rgba(79,70,229,.12);color:var(--p);padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+th{color:var(--mut);font-weight:700}
+.danger-t{color:var(--bad)}.ok-t{color:var(--ok)}
+.week,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.week div{font-size:11px;color:var(--mut);font-weight:700}
+.cell{aspect-ratio:1/1;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px;border:1px solid var(--line)}
+.cell.blank{background:transparent;border:none}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-left:4px;vertical-align:middle}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -6px 20px rgba(15,23,42,.08)}
+nav button{flex:0 0 auto;min-width:64px;background:none;border:none;color:var(--mut);font-size:12px;font-weight:700;padding:6px 8px;border-radius:12px;cursor:pointer}
+nav button .i{display:block;font-size:20px}
+nav button.on{color:var(--p);background:rgba(79,70,229,.1)}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#6f42c1,#0d6efd,#0dcaf0)}
+.lc{width:min(380px,100%);background:var(--card);border-radius:22px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.msg{color:var(--bad);font-weight:700;min-height:18px}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#toast.show{opacity:1}#toast.err{background:var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:12px;z-index:50}
+.mbox{background:var(--card);color:var(--txt);border-radius:18px;padding:18px;width:min(560px,100%);max-height:88vh;overflow:auto}
+.stuBar{background:var(--card);border-radius:14px;padding:10px;margin:-6px 0 12px;box-shadow:0 6px 20px rgba(15,23,42,.06)}
+</style>
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+  <div class="lc">
+    <h2 style="text-align:center;color:#4c1d95">🏫 AL SUFFAH</h2>
+    <p class="sub" style="text-align:center">والدین کی ایپ میں خوش آمدید</p>
+    <label>موبائل نمبر / Mobile</label>
+    <input id="lPhone" type="tel" placeholder="03001234567">
+    <label>پاس ورڈ / Password</label>
+    <input id="lPass" type="password" placeholder="••••••">
+    <button class="btn" id="lBtn" style="width:100%">🔐 لاگ اِن / Login</button>
+    <p id="lMsg" class="msg"></p>
+  </div>
+</div>
+
+<div id="denied" class="login" hidden>
+  <div class="lc" style="text-align:center">
+    <p class="msg">اس اکاؤنٹ کو اجازت نہیں۔ اسکول سے رابطہ کریں۔</p>
+    <button class="btn dark" id="dOut">لاگ آؤٹ</button>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="hd-top">
+      <div>
+        <div class="school">🏫 AL SUFFAH PUBLIC HIGH SCHOOL</div>
+        <div class="who" id="who"></div>
+      </div>
+      <div class="row" style="gap:8px">
+        <button class="bell" id="bell" title="اطلاعات / Notifications">🔔<span class="b" id="badge" hidden>0</span></button>
+        <button class="btn sm dark" id="logout">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stuBar" id="stuBar" hidden>
+      <label>بچہ منتخب کریں / Select child</label>
+      <select id="stuSel"></select>
+    </div>
+    <div class="card" id="empty" hidden>
+      <h3>کوئی بچہ منسلک نہیں</h3>
+      <p class="sub">آپ کے موبائل نمبر سے کوئی طالب علم نہیں ملا۔ براہ کرم اسکول کے دفتر سے رابطہ کریں۔</p>
+    </div>
+    <div id="view"></div>
+  </main>
+
+  <nav>
+    <button data-tab="home" data-parent class="on"><span class="i">🏠</span>ہوم</button>
+    <button data-tab="att" data-parent><span class="i">📅</span>حاضری</button>
+    <button data-tab="fee" data-parent><span class="i">💰</span>فیس</button>
+    <button data-tab="hw" data-parent><span class="i">📚</span>ہوم ورک</button>
+    <button data-tab="rem" data-parent><span class="i">📝</span>ریمارکس</button>
+    <button data-tab="res" data-parent><span class="i">🏆</span>رزلٹ</button>
+    <button data-tab="ann" data-parent><span class="i">📢</span>اعلانات</button>
+    <button data-tab="staff" data-staff hidden><span class="i">⚙️</span>اسٹاف</button>
+  </nav>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="mbox"><div id="mB"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn dark" id="mC">بند کریں</button></div></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://mjwnyvaofwyhrhkrmifz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_sXLOkuE5Bzpdx2HNQnzQ-Q_PFeiaVW4';
+const DOMAIN = '@suffah.com';
+const SUFFIX = 'suffah';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayISO = () => iso(new Date());
+const money = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const fd = s => { if (!s) return '—'; const [y, m, d] = String(s).slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
+const fdt = s => { if (!s) return '—'; const d = new Date(s); return `${fd(iso(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const MU = ['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'];
+const ME = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const isOpen = v => Number(v.fee_year) === 2000 && Number(v.fee_month) === 1;
+const monthLabel = v => isOpen(v) ? 'پچھلا بقایا (افتتاحی) / Previous due' : `${MU[v.fee_month-1]} ${v.fee_year} (${ME[v.fee_month-1]})`;
+const normalizePK = num => { let d = String(num ?? '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '92' + d.slice(1); else if (d.length === 10 && d.startsWith('3')) d = '92' + d; return d; };
+const ST = { P: ['حاضر', '#059669'], A: ['غیر حاضر', '#dc2626'], L: ['چھٹی', '#d97706'], T: ['لیٹ', '#ea580c'] };
+const CAT = { homework: 'ہوم ورک نہیں', copy: 'کاپی نامکمل', book: 'کتاب / کاپی نہیں لایا', uniform: 'وردی نہیں', shoes: 'مقررہ جوتے نہیں', cleanliness: 'صفائی', property: 'املاک کو نقصان', other: 'دیگر' };
+const grade = p => p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B' : p >= 60 ? 'C' : p >= 50 ? 'D' : 'F';
+const EMPTY = { att: [], fee: [], pay: [], al: [], hw: [], rem: [], res: [], ann: [] };
+
+const state = { me: null, students: [], cur: null, tab: 'home', data: { ...EMPTY }, month: null, staffData: null, badge: 0 };
+const curStu = () => state.students.find(s => s.id === state.cur) || {};
+
+function toast(msg, err = false) {
+  const el = $('toast'); el.textContent = msg; el.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 3000);
+}
+function beep() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; const ctx = new AC();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 740; g.gain.value = 0.15;
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.35);
+  } catch (e) {}
+}
+function show(id) { ['login', 'denied', 'app'].forEach(x => $(x).hidden = x !== id); }
+
+/* ---------- لاگ اِن ---------- */
+$('lBtn').onclick = async () => {
+  $('lMsg').textContent = '';
+  const phone = normalizePK($('lPhone').value.trim());
+  if (!/^92\d{10}$/.test(phone)) { $('lMsg').textContent = 'موبائل نمبر درست نہیں'; return; }
+  const email = phone + DOMAIN, pass = $('lPass').value;
+  let { error } = await sb.auth.signInWithPassword({ email, password: pass + SUFFIX });
+  if (error) ({ error } = await sb.auth.signInWithPassword({ email, password: pass }));
+  if (error) $('lMsg').textContent = 'موبائل نمبر یا پاس ورڈ غلط ہے';
+};
+$('lPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('lBtn').click(); });
+$('logout').onclick = () => sb.auth.signOut();
+$('dOut').onclick = () => sb.auth.signOut();
+
+let bootSeq = 0;
+sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => handle(session), 0); });
+async function handle(session) {
+  const my = ++bootSeq;
+  if (!session) { show('login'); return; }
+  const { data: p, error } = await sb.from('user_profiles').select('role,full_name,phone,is_active')
+    .eq('user_id', session.user.id).maybeSingle();
+  if (my !== bootSeq) return;
+  if (error || !p || !p.is_active || !['parent', 'admin', 'teacher'].includes(p.role)) { show('denied'); return; }
+  state.me = { uid: session.user.id, name: p.full_name || '', phone: p.phone, role: p.role };
+  state.staffData = null;
+  $('who').textContent = '👤 ' + (p.full_name || p.phone) + (p.role === 'parent' ? ' · والد / Parent' : ' · اسٹاف');
+  show('app');
+  const isParent = p.role === 'parent';
+  document.querySelectorAll('[data-parent]').forEach(b => b.hidden = !isParent);
+  document.querySelectorAll('[data-staff]').forEach(b => b.hidden = isParent);
+  $('stuBar').hidden = !isParent;
+  setTab(isParent ? 'home' : 'staff');
+  if (isParent) {
+    registerPush(session.user.id);
+    await loadStudents();
+    startPoll();
+  }
+}
+
+/* ---------- OneSignal: والد کی شناخت اور اطلاع کی اجازت ---------- */
+function registerPush(uid) {
+  window.pendingLoginUid = uid;
+  if (window.OS) {
+    window.OS.login(uid);
+    if (!window.OS.Notifications.permission) window.OS.Slidedown.promptPush();
+  }
+}
+
+/* ---------- ڈیٹا لوڈ ---------- */
+async function loadStudents() {
+  const { data, error } = await sb.rpc('parent_students');
+  if (error) { toast(error.message, true); return; }
+  state.students = data || [];
+  $('empty').hidden = state.students.length > 0;
+  $('stuSel').innerHTML = state.students.map(s => `<option value="${s.id}">${esc(s.name)} — ${esc(s.class_name || '')}${s.section ? ' · ' + esc(s.section) : ''}</option>`).join('');
+  const saved = Number(localStorage.getItem('pCur'));
+  state.cur = state.students.some(s => s.id === saved) ? saved : (state.students[0] ? state.students[0].id : null);
+  if (state.cur) $('stuSel').value = String(state.cur);
+  await loadStudentData();
+  render();
+}
+async function loadStudentData() {
+  if (!state.cur) { state.data = { ...EMPTY }; return; }
+  const id = state.cur, to = todayISO();
+  const f = new Date(); f.setMonth(f.getMonth() - 5); f.setDate(1);
+  const [att, fee, pay, al, hw, rem, res, ann] = await Promise.all([
+    sb.rpc('parent_attendance', { p_student: id, p_from: iso(f), p_to: to }),
+    sb.rpc('parent_fee', { p_student: id }),
+    sb.rpc('parent_payments', { p_student: id }),
+    sb.rpc('parent_allocs', { p_student: id }),
+    sb.rpc('parent_homework', { p_student: id }),
+    sb.rpc('parent_remarks', { p_student: id }),
+    sb.rpc('parent_results', { p_student: id }),
+    sb.rpc('parent_announcements')
+  ]);
+  const err = [att, fee, pay, al, hw, rem, res, ann].find(x => x.error);
+  if (err) toast(err.error.message, true);
+  state.data = {
+    att: att.data || [],
+    fee: (fee.data || []).sort((a, b) => (a.fee_year * 100 + a.fee_month) - (b.fee_year * 100 + b.fee_month)),
+    pay: pay.data || [], al: al.data || [],
+    hw: hw.data || [], rem: rem.data || [], res: res.data || [], ann: ann.data || []
+  };
+}
+$('stuSel').onchange = async e => {
+  state.cur = Number(e.target.value); localStorage.setItem('pCur', state.cur);
+  state.month = null; await loadStudentData(); render();
+};
+
+/* ---------- ٹیبز ---------- */
+function setTab(t) {
+  state.tab = t;
+  document.querySelectorAll('nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  if (t === 'ann') { state.badge = 0; updBell(); }
+  render();
+}
+document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+function render() {
+  const map = { home: renderHome, att: renderAtt, fee: renderFee, hw: renderHw, rem: renderRem, res: renderRes, ann: renderAnn, staff: renderStaff };
+  (map[state.tab] || renderHome)();
+}
+function listHw(rows) {
+  return rows.length ? rows.map(h => `<div class="item"><div class="t">${esc(h.subject)} <span class="chip">${fd(h.hw_date)}</span></div><div>${esc(h.task)}</div></div>`).join('')
+    : '<p class="sub">کوئی ہوم ورک نہیں</p>';
+}
+function listAnn(rows) {
+  return rows.length ? rows.map(a => `<div class="item"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div><div class="d">${fdt(a.created_at)}</div></div>`).join('')
+    : '<p class="sub">کوئی اعلان نہیں</p>';
+}
+
+/* ---------- ہوم ---------- */
+function renderHome() {
+  const s = curStu();
+  if (!s.id) { $('view').innerHTML = ''; return; }
+  const d = state.data, mk = todayISO().slice(0, 7);
+  const m = d.att.filter(a => String(a.att_date).startsWith(mk));
+  const c = { P: 0, A: 0, L: 0, T: 0 }; m.forEach(a => { if (c[a.status] != null) c[a.status]++; });
+  const pct = m.length ? Math.round(c.P / m.length * 100) : 0;
+  const due = d.fee.reduce((a, v) => a + Number(v.outstanding || 0), 0);
+  const todayHw = d.hw.filter(h => String(h.hw_date).slice(0, 10) === todayISO()).length;
+  $('view').innerHTML = `
+    <div class="card">
+      <div class="hero">
+        <div class="avatar">${esc((s.name || '?')[0])}</div>
+        <div><h2>${esc(s.name)}</h2><div class="sub">${esc(s.class_name || '')}${s.section ? ' · ' + esc(s.section) : ''} · ${esc(s.admission_no)}${s.roll_number ? ' · رول ' + esc(s.roll_number) : ''}</div></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b>${pct}%</b><span>حاضری (اس مہینے)</span></div>
+        <div class="kpi"><b>${c.A}</b><span>غیر حاضر (اس مہینے)</span></div>
+        <div class="kpi ${due > 0 ? 'danger' : 'ok'}"><b>${money(due)}</b><span>کل بقایا / Balance</span></div>
+        <div class="kpi"><b>${todayHw}</b><span>آج کا ہوم ورک</span></div>
+      </div>
+      ${due > 0 ? `<div class="notice">⚠️ بقایا ${money(due)} روپے ہے۔ براہ کرم جلد ادائیگی کریں۔</div>` : ''}
+    </div>
+    <div class="card"><h3>📚 تازہ ہوم ورک</h3>${listHw(d.hw.slice(0, 3))}</div>
+    <div class="card"><h3>📢 تازہ اعلانات</h3>${listAnn(d.ann.slice(0, 3))}</div>`;
+}
+
+/* ---------- حاضری ---------- */
+function renderAtt() {
+  const now = new Date(), months = [];
+  for (let i = 0; i < 6; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(`${d.getFullYear()}-${pad(d.getMonth()+1)}`); }
+  if (!state.month) state.month = months[0];
+  const [y, m] = state.month.split('-').map(Number);
+  const map = new Map(state.data.att.map(a => [String(a.att_date).slice(0, 10), a.status]));
+  const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+  let cells = ''; for (let i = 0; i < first; i++) cells += '<div class="cell blank"></div>';
+  for (let d = 1; d <= days; d++) {
+    const k = `${y}-${pad(m)}-${pad(d)}`, st = map.get(k);
+    cells += `<div class="cell" style="${st ? `background:${ST[st][1]};color:#fff;border-color:transparent` : ''}" title="${st ? ST[st][0] : ''}">${d}</div>`;
+  }
+  const rows = state.data.att.filter(a => String(a.att_date).startsWith(state.month));
+  const c = { P: 0, A: 0, L: 0, T: 0 }; rows.forEach(a => { if (c[a.status] != null) c[a.status]++; });
+  const pct = rows.length ? Math.round(c.P / rows.length * 100) : 0;
+  $('view').innerHTML = `<div class="card">
+    <div class="row"><h3>📅 حاضری / Attendance</h3>
+      <select id="mSel" style="width:auto">${months.map(x => `<option value="${x}" ${x === state.month ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+    <div class="week">${['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'].map(w => `<div>${w}</div>`).join('')}</div>
+    <div class="grid" style="margin-top:6px">${cells}</div>
+    <div class="legend">${Object.keys(ST).map(k => `<span><i style="background:${ST[k][1]}"></i>${ST[k][0]}</span>`).join('')}</div>
+    <div class="kpis">
+      <div class="kpi"><b>${c.P}</b><span>حاضر</span></div>
+      <div class="kpi"><b>${c.A}</b><span>غیر حاضر</span></div>
+      <div class="kpi"><b>${c.L}</b><span>چھٹی</span></div>
+      <div class="kpi"><b>${c.T}</b><span>لیٹ</span></div>
+      <div class="kpi"><b>${pct}%</b><span>حاضری کی شرح</span></div>
+    </div></div>`;
+  $('mSel').onchange = e => { state.month = e.target.value; renderAtt(); };
+}
+
+/* ---------- فیس ---------- */
+function renderFee() {
+  const rows = state.data.fee, pays = state.data.pay, al = state.data.al;
+  const billed = rows.filter(v => !isOpen(v)).reduce((a, v) => a + Number(v.amount_due || 0), 0);
+  const paid = pays.reduce((a, p) => a + Number(p.amount || 0), 0);
+  const due = rows.reduce((a, v) => a + Number(v.outstanding || 0), 0);
+  const vRows = rows.map(v => `<tr>
+    <td style="text-align:start">${monthLabel(v)}</td><td>${money(v.base_fee)}</td>
+    <td>${money(Number(v.sibling_discount || 0) + Number(v.concession || 0))}</td><td>${money(v.fine)}</td>
+    <td>${money(v.credit_applied)}</td><td><b>${money(v.amount_due)}</b></td><td>${money(v.paid)}</td>
+    <td class="${Number(v.outstanding) > 0 ? 'danger-t' : 'ok-t'}"><b>${money(v.outstanding)}</b></td>
+    <td><button class="btn sm" data-bill="${v.id}">🖨 بل / PDF</button></td></tr>`).join('');
+  const pRows = pays.map(p => {
+    const parts = al.filter(a => a.payment_id === p.id).map(a => {
+      const v = rows.find(x => x.id === a.voucher_id);
+      return `${v ? monthLabel(v) : '—'}: ${money(a.amount)}`;
+    }).join('<br>');
+    return `<tr><td>${fdt(p.paid_at)}</td><td>${money(p.amount)}</td><td>${esc(p.method || '')}</td>
+      <td>${esc(p.receipt_no || '')}</td><td style="text-align:start;font-size:12px">${parts || '—'}</td></tr>`;
+  }).join('');
+  $('view').innerHTML = `
+    <div class="card">
+      <h3>💰 فیس کا حال / Fee status</h3>
+      <div class="kpis">
+        <div class="kpi"><b>${money(billed)}</b><span>اس سال کا واجب</span></div>
+        <div class="kpi ok"><b>${money(paid)}</b><span>ادا شدہ</span></div>
+        <div class="kpi ${due > 0 ? 'danger' : 'ok'}"><b>${money(due)}</b><span>باقی بقایا</span></div>
+      </div>
+      <div class="tw"><table>
+        <tr><th>مہینہ / Month</th><th>فیس</th><th>رعایت</th><th>جرمانہ</th><th>ایڈوانس</th><th>واجب</th><th>ادا</th><th>باقی</th><th>بل</th></tr>
+        ${vRows || '<tr><td colspan="9">کوئی ووچر نہیں</td></tr>'}
+      </table></div>
+    </div>
+    <div class="card"><h3>🧾 ادائیگیاں / Payments</h3>
+      <div class="tw"><table>
+        <tr><th>تاریخ اور وقت</th><th>رقم</th><th>طریقہ</th><th>رسید</th><th>کن مہینوں میں</th></tr>
+        ${pRows || '<tr><td colspan="5">ابھی کوئی ادائیگی نہیں</td></tr>'}
+      </table></div>
+    </div>`;
+}
+function printBill(id) {
+  const v = state.data.fee.find(x => x.id === id); if (!v) return;
+  const s = curStu();
+  const pays = state.data.al.filter(a => a.voucher_id === v.id).map(a => {
+    const p = state.data.pay.find(x => x.id === a.payment_id);
+    return `<tr><td>${p ? fdt(p.paid_at) : '—'}</td><td>${p ? esc(p.receipt_no) : '—'}</td><td>${money(a.amount)}</td></tr>`;
+  }).join('');
+  const w = window.open('', '_blank');
+  if (!w) return toast('پاپ اپ کی اجازت دیں', true);
+  w.document.write(`<!DOCTYPE html><html dir="rtl" lang="ur"><head><meta charset="UTF-8"><title>Fee Bill</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+  <style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;color:#111}h2{text-align:center;margin:0}
+  .sub{text-align:center;font-size:12px}table{width:100%;border-collapse:collapse;margin:10px 0}
+  td,th{border:1px solid #888;padding:6px;text-align:center;font-size:13px}.tot td{font-weight:bold;background:#eee}
+  @page{size:A4;margin:10mm}</style></head><body>
+  <h2>AL SUFFAH PUBLIC HIGH SCHOOL / الصفہ پبلک ہائی اسکول</h2>
+  <div class="sub">Daraban Kalan, District D.I. Khan · اسٹوڈنٹ کاپی / Student copy</div>
+  <table><tr><td>نام / Name</td><td>${esc(s.name)}</td><td>ایڈمیشن / Adm</td><td>${esc(s.admission_no)}</td></tr>
+  <tr><td>کلاس / Class</td><td>${esc(s.class_name || '')}</td><td>مہینہ / Month</td><td>${esc(monthLabel(v))}</td></tr></table>
+  <table>
+    <tr><td>ماہانہ فیس / Monthly fee</td><td>${money(v.base_fee)}</td></tr>
+    <tr><td>بہن/بھائی رعایت / Sibling</td><td>- ${money(v.sibling_discount)}</td></tr>
+    <tr><td>خصوصی رعایت / Concession</td><td>- ${money(v.concession)}</td></tr>
+    <tr><td>جرمانہ / Fine</td><td>+ ${money(v.fine)}</td></tr>
+    <tr><td>ایڈوانس ایڈجسٹ / Advance</td><td>- ${money(v.credit_applied)}</td></tr>
+    <tr class="tot"><td>کل واجب / Payable</td><td>${money(v.amount_due)}</td></tr>
+    <tr><td>ادا شدہ / Paid</td><td>${money(v.paid)}</td></tr>
+    <tr class="tot"><td>باقی بقایا / Balance</td><td>${money(v.outstanding)}</td></tr>
+  </table>
+  <table><tr><th>ادائیگی کا وقت / Date</th><th>رسید / Receipt</th><th>رقم / Amount</th></tr>${pays || '<tr><td colspan="3">—</td></tr>'}</table>
+  <p style="font-size:12px">چھپائی کی تاریخ: ${fd(todayISO())}</p>
+  </body></html>`);
+  w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 500);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-bill]'); if (b) printBill(Number(b.dataset.bill));
+});
+
+/* ---------- ہوم ورک ---------- */
+function renderHw() {
+  const groups = {};
+  state.data.hw.forEach(h => { const k = String(h.hw_date).slice(0, 10); (groups[k] = groups[k] || []).push(h); });
+  const html = Object.keys(groups).sort().reverse().map(k => `
+    <h3 style="margin-top:14px">${fd(k)}</h3>
+    ${groups[k].map(h => `<div class="item"><div class="t">${esc(h.subject)}</div><div>${esc(h.task)}</div></div>`).join('')}`).join('');
+  $('view').innerHTML = `<div class="card"><h3>📚 ہوم ورک / Homework</h3>${html || '<p class="sub">ابھی کوئی ہوم ورک نہیں</p>'}</div>`;
+}
+
+/* ---------- ریمارکس ---------- */
+function renderRem() {
+  const rows = state.data.rem;
+  $('view').innerHTML = `<div class="card"><h3>📝 ریمارکس / Remarks</h3>${rows.length ? rows.map(r => `
+    <div class="item"><div class="t">${esc(CAT[r.category] || r.category)} ${r.subject ? `<span class="chip">${esc(r.subject)}</span>` : ''}</div>
+    ${r.detail ? `<div>${esc(r.detail)}</div>` : ''}<div class="d">${fd(r.remark_date)}</div></div>`).join('') : '<p class="sub">کوئی ریمارک نہیں</p>'}</div>`;
+}
+
+/* ---------- رزلٹ ---------- */
+function renderRes() {
+  const byExam = {};
+  state.data.res.forEach(r => { (byExam[r.exam] = byExam[r.exam] || []).push(r); });
+  const html = Object.keys(byExam).map(ex => {
+    const list = byExam[ex];
+    const tot = list.reduce((a, r) => a + Number(r.total_marks || 0), 0);
+    const ob = list.reduce((a, r) => a + Number(r.obtained || 0), 0);
+    const p = tot ? Math.round(ob / tot * 100) : 0;
+    return `<div class="card" style="margin:0 0 12px"><div class="row"><h3>${esc(ex)}</h3><span class="chip">${money(ob)} / ${money(tot)} · ${p}% · ${grade(p)}</span></div>
+      <div class="tw"><table><tr><th style="text-align:start">مضمون</th><th>حاصل</th><th>کل</th><th>%</th><th>گریڈ</th><th>تاریخ</th></tr>
+      ${list.map(r => { const pp = Number(r.total_marks) ? Math.round(r.obtained / r.total_marks * 100) : 0;
+        return `<tr><td style="text-align:start">${esc(r.subject)}</td><td>${money(r.obtained)}</td><td>${money(r.total_marks)}</td><td>${pp}%</td><td><b>${grade(pp)}</b></td><td>${fd(r.exam_date)}</td></tr>`; }).join('')}
+      </table></div></div>`;
+  }).join('');
+  $('view').innerHTML = `<h3 style="margin:4px 4px 10px">🏆 رزلٹ / Results</h3>${html || '<div class="card"><p class="sub">ابھی کوئی رزلٹ جاری نہیں ہوا</p></div>'}`;
+}
+
+/* ---------- اعلانات ---------- */
+function renderAnn() {
+  $('view').innerHTML = `<div class="card"><h3>📢 اعلانات / Announcements</h3>${listAnn(state.data.ann)}</div>`;
+}
+
+/* ---------- اسٹاف ---------- */
+async function renderStaff() {
+  if (!state.staffData) {
+    const [c, s] = await Promise.all([
+      sb.from('classes').select('id,name').order('sort_order'),
+      sb.from('students').select('id,name,admission_no,class_id').eq('is_active', true)
+    ]);
+    state.staffData = { classes: c.data || [], students: (s.data || []).sort((a, b) => String(a.admission_no).localeCompare(String(b.admission_no))) };
+  }
+  const { classes, students } = state.staffData;
+  const isAdmin = state.me.role === 'admin';
+  $('view').innerHTML = `
+  <div class="card"><h3>📢 نیا اعلان / Publish announcement</h3>
+    <input id="aTitle" placeholder="عنوان / Title">
+    <textarea id="aBody" rows="3" placeholder="تفصیل / Details"></textarea>
+    <div class="grid2">
+      <div><label>کسے بھیجنا ہے / Audience</label>
+        <select id="aScope"><option value="all">تمام والدین / All parents</option><option value="class">ایک کلاس / One class</option><option value="student">ایک طالب علم / One student</option></select></div>
+      <div><label>کلاس / Class</label>
+        <select id="aClass" disabled>${classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+    </div>
+    <label>طالب علم / Student</label>
+    <select id="aStu" disabled>${students.map(s => `<option value="${s.id}">${esc(s.admission_no)} — ${esc(s.name)}</option>`).join('')}</select>
+    <button class="btn" id="aSend" style="margin-top:6px">📨 شائع کریں / Publish</button>
+  </div>
+  <div class="card"><h3>🏆 رزلٹ درج کریں / Enter result</h3>
+    <div class="grid2">
+      <input id="rAdm" placeholder="ایڈمیشن نمبر / Adm no">
+      <input id="rExam" placeholder="امتحان / Exam (مثلاً First Term)">
+      <input id="rSub" placeholder="مضمون / Subject">
+      <input id="rDate" type="date" value="${todayISO()}">
+      <input id="rTot" type="number" min="1" value="100" placeholder="کل نمبر">
+      <input id="rObt" type="number" min="0" placeholder="حاصل نمبر">
+    </div>
+    <button class="btn ok" id="rSave">💾 محفوظ کریں / Save result</button>
+  </div>
+  ${isAdmin ? `
+  <div class="card"><h3>👨‍👩‍👧 والد جوڑیں / Link parent</h3>
+    <p class="sub">پہلے Supabase Authentication میں والد کا اکاؤنٹ بنائیں (Email: 92XXXXXXXXXX@suffah.com)۔</p>
+    <div class="grid2"><input id="lpPhone" placeholder="والد کا موبائل 03..."><input id="lpName" placeholder="والد کا نام"></div>
+    <button class="btn" id="lpSave">🔗 والد جوڑیں</button>
+  </div>
+  <div class="card"><h3>🧒 بچہ جوڑیں / Link child</h3>
+    <p class="sub">عام طور پر بچہ خودکار جڑ جاتا ہے اگر والد کا WhatsApp نمبر وہی ہو۔ مختلف نمبر کے لیے یہاں جوڑیں۔</p>
+    <div class="grid2"><input id="lsPhone" placeholder="والد کا موبائل 03..."><input id="lsAdm" placeholder="ایڈمیشن نمبر"></div>
+    <button class="btn" id="lsSave">🔗 بچہ جوڑیں</button>
+  </div>` : ''}`;
+
+  $('aScope').onchange = () => {
+    const v = $('aScope').value;
+    $('aClass').disabled = v !== 'class'; $('aStu').disabled = v !== 'student';
+  };
+  $('aSend').onclick = async () => {
+    const title = $('aTitle').value.trim(), body = $('aBody').value.trim(), scope = $('aScope').value;
+    if (!title) return toast('عنوان لکھیں', true);
+    const row = { title, body, created_by: state.me.uid,
+      class_id: scope === 'class' ? Number($('aClass').value) : null,
+      student_id: scope === 'student' ? Number($('aStu').value) : null };
+    const { error } = await sb.from('announcements').insert(row);
+    if (error) return toast('ناکام: ' + error.message, true);
+    $('aTitle').value = ''; $('aBody').value = '';
+    toast('✅ اعلان شائع ہو گیا۔');
+  };
+  $('rSave').onclick = async () => {
+    const st = students.find(x => String(x.admission_no) === $('rAdm').value.trim());
+    if (!st) return toast('یہ ایڈمیشن نمبر نہیں ملا', true);
+    const obt = Number($('rObt').value), tot = Number($('rTot').value);
+    if (!$('rExam').value.trim() || !$('rSub').value.trim()) return toast('امتحان اور مضمون لکھیں', true);
+    if (!(tot > 0) || obt < 0 || obt > tot) return toast('نمبر درست نہیں', true);
+    const { error } = await sb.from('results').insert({
+      student_id: st.id, exam: $('rExam').value.trim(), subject: $('rSub').value.trim(),
+      exam_date: $('rDate').value || todayISO(), total_marks: tot, obtained: obt, created_by: state.me.uid });
+    if (error) return toast('ناکام: ' + error.message, true);
+    $('rObt').value = ''; $('rSub').value = '';
+    toast('✅ رزلٹ محفوظ ہو گیا');
+  };
+  if (isAdmin) {
+    $('lpSave').onclick = async () => {
+      const { error } = await sb.rpc('admin_link_parent', { p_phone: $('lpPhone').value.trim(), p_name: $('lpName').value.trim() });
+      if (error) return toast(error.message, true);
+      toast('✅ والد جڑ گیا');
+    };
+    $('lsSave').onclick = async () => {
+      const { error } = await sb.rpc('admin_link_parent_student', { p_phone: $('lsPhone').value.trim(), p_adm: $('lsAdm').value.trim() });
+      if (error) return toast(error.message, true);
+      toast('✅ بچہ جڑ گیا');
+    };
+  }
+}
+
+/* ---------- نئی اطلاعات (ایپ کھلی ہو تو، ہر 30 سیکنڈ) ---------- */
+let pollTimer = null;
+function updBell() { const b = $('badge'); b.hidden = !state.badge; b.textContent = state.badge; }
+async function checkUpdates() {
+  if (!state.me || state.me.role !== 'parent') return;
+  const since = localStorage.getItem('pSince') || new Date(Date.now() - 864e5).toISOString();
+  const { data, error } = await sb.rpc('parent_updates', { p_since: since });
+  if (error || !data) return;
+  localStorage.setItem('pSince', new Date().toISOString());
+  if (data > 0) {
+    state.badge += data; updBell();
+    $('bell').classList.remove('ring'); void $('bell').offsetWidth; $('bell').classList.add('ring');
+    beep();
+    toast(`🔔 ${data} نیا پیغام / ${data} new update`);
+    await loadStudentData(); render();
+  }
+}
+function startPoll() {
+  if (pollTimer) return;
+  if (!localStorage.getItem('pSince')) localStorage.setItem('pSince', new Date().toISOString());
+  pollTimer = setInterval(checkUpdates, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdates(); });
+}
+$('bell').onclick = () => {
+  if (window.OS) {
+    window.OS.Slidedown.promptPush();
+    toast('اطلاعات کی اجازت کی درخواست کھل گئی');
+  } else toast('اطلاعات کی سہولت ابھی لوڈ ہو رہی ہے');
+};
+</script>
+</body>
+</html>

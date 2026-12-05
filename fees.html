@@ -74,7 +74,7 @@ tr.rowR td{background:#fecaca!important}
 .copy .pd{font-size:10px;border-top:1px dashed #666;margin-top:3px;padding-top:2px;line-height:1.5;text-align:right}
 .adv{text-align:center;color:#065f46;font-weight:bold;font-size:11px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:10px;z-index:50}
-.mbox{background:#fff;border-radius:14px;padding:16px;width:min(900px,100%);max-height:90vh;overflow:auto}
+.mbox{background:#fff;border-radius:14px;padding:16px;width:min(1000px,100%);max-height:90vh;overflow:auto}
 .ma{display:flex;justify-content:flex-end;margin-top:10px;gap:8px;flex-wrap:wrap}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#198754;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.3s;z-index:60;font-weight:bold;max-width:90vw;text-align:center}
 #toast.show{opacity:1}#toast.err{background:#dc2626}
@@ -84,6 +84,8 @@ tr.rowR td{background:#fecaca!important}
 @media print{.noprint{display:none!important}}
 .lock{outline:3px solid #dc2626;animation:shake .3s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.bedit input{width:95px;padding:4px;font-size:13px}
+.bedit td.chg{background:#fef9c3}
 </style>
 </head>
 <body>
@@ -194,6 +196,7 @@ tr.rowR td{background:#fecaca!important}
         <button class="btn b-indigo" id="regBtn">🗂 فی رجسٹر / Class register</button>
         <button class="btn b-teal" id="bulkImgBtn">📷 کلاس کے بل ایک ایک کر کے بھیجیں</button>
         <button class="btn b-gold" id="noteBtn">📝 Bill note</button>
+        <button class="btn b-pink" id="massEditBtn">📝 کلاس کی تمام بل ایڈٹ / Edit all bills of class</button>
       </div>
       <div class="row2">
         <label>Dues detail<select id="dueMode"><option value="full">Month-wise</option><option value="total">Total only</option></select></label>
@@ -358,7 +361,7 @@ const state = {
   ml: 'en', bl: 'en', uiLang: 'en',
   defFilter: 'unpaid', defMin: '', defMax: '', payMode: 'today', payList: [],
   feeIncome: 0, colorOn: true, curTab: 'gen', exitedAll: [], undo: [],
-  allocBy: new Map(), payDate: new Map(), queueTitle: ''
+  allocBy: new Map(), payDate: new Map(), queueTitle: '', massRows: []
 };
 try {
   state.ml = localStorage.getItem('mlang') || 'en';
@@ -667,7 +670,6 @@ function shareReady(blob, fileName, text, s) {
   toast('تصویر ڈاؤن لوڈ ہو گئی۔ واٹس ایپ چیٹ میں خود منسلک کریں۔');
 }
 
-// بل کی تصویر کا پریویو: ووچر نہ ہو تو واضح پیغام، ماڈل کے بٹن ماڈل کے اندر سے
 function openBillPreview(s, note) {
   const b0 = billFor(s);
   if (!b0) { toast(`${s.name}: اس مہینے کا ووچر نہیں بنا / No voucher for this month`, true); return false; }
@@ -1114,7 +1116,6 @@ async function savePay(id, oldAmt) {
   loadAll(); refreshPayList();
 }
 
-// بل کی ترمیم: ہر کالم بدلا جا سکتا ہے، پچھلا بقایا صفر یا کم بھی
 function openBillEdit(s) {
   const b = billFor(s);
   if (!b) return toast('No voucher for this month', true);
@@ -1160,7 +1161,6 @@ async function saveBill(vid, sid) {
   loadAll();
 }
 
-// پچھلا بقایا (کل) نئی رقم پر لانا: پہلے افتتاحی ووچر، پھر پرانے مہینوں سے سب سے پرانا پہلے کم
 async function applyPrevDue(sid, want, curPrev) {
   const vs = vsOf(sid);
   const opening = vs.find(isOpen);
@@ -1168,12 +1168,9 @@ async function applyPrevDue(sid, want, curPrev) {
     .sort((a, b) => pKey(a.fee_year, a.fee_month) - pKey(b.fee_year, b.fee_month));
   const oldOpenBase = Number(opening?.base_fee || 0);
   const oldRows = {};
-  if (opening) oldRows.open = { id: opening.id, base_fee: opening.base_fee };
-  older.forEach(x => oldRows[x.id] = { id: x.id, base_fee: x.base_fee, outstanding: x.outstanding });
-  const oldPrev = curPrev;
-  // اگر رقم بڑھانی ہو تو افتتاحی میں شامل کریں؛ کم کرنی ہو تو پہلے افتتاحی، پھر پرانے مہینے
-  let delta = want - oldPrev;
-  let openPaid = Number(opening?.paid || 0);
+  if (opening) oldRows.open = { base_fee: opening.base_fee };
+  older.forEach(x => oldRows[x.id] = { id: x.id, base_fee: x.base_fee });
+  const delta = want - curPrev;
   let openNew = oldOpenBase;
   if (delta >= 0) {
     openNew = oldOpenBase + delta;
@@ -1213,6 +1210,93 @@ async function applyPrevDue(sid, want, curPrev) {
     }
   };
   return { error: null, undo };
+}
+
+// ---------- 📝 کلاس کی تمام بل ایڈٹ ----------
+function openMassEdit() {
+  const clsOpts = state.classes.map(c => `<option value="${c.id}" ${String(c.id) === $('pC').value ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  openM('📝 کلاس کی تمام بل ایڈٹ / Edit all bills of class', `
+    <div class="row2">
+      <label>Class<select id="meCls">${clsOpts}</select></label>
+      <label>Section<select id="meSec"><option value="all">دونوں / Both</option><option value="Green">Green</option><option value="Yellow">Yellow</option></select></label>
+      <button class="btn b-blue" id="meLoad">🔄 لوڈ کریں / Load</button>
+    </div>
+    <p class="hint">تبدیلی کے بعد <b>💾 سب محفوظ کریں</b> دبائیں۔ صرف تبدیل شدہ قطاریں محفوظ ہوں گی۔ "پچھلا بقایا" کم یا صفر کیا جا سکتا ہے۔</p>
+    <div id="meBody" class="tw" style="max-height:60vh;overflow:auto"></div>
+    <div class="ma"><button class="btn b-green" id="meSave">💾 سب محفوظ کریں / Save all</button></div>`);
+  $('meLoad').onclick = drawMassEdit;
+  $('meSave').onclick = saveMassEdit;
+  drawMassEdit();
+}
+function drawMassEdit() {
+  const cid = Number($('meCls').value), sec = $('meSec').value;
+  const list = state.students.filter(s => s.class_id === cid && (sec === 'all' || (s.section || '') === sec)).sort(byAdm);
+  const p = period();
+  state.massRows = list.map(s => {
+    const b = billFor(s);
+    return { s, has: !!b, fee: b ? Number(b.v.base_fee) : '', sib: b ? Number(b.v.sibling_discount) : '', con: b ? Number(b.v.concession) : '', fine: b ? Number(b.v.fine) : '', prev: b ? Number(b.prevAmt) : '' };
+  });
+  if (!state.massRows.length) { $('meBody').innerHTML = '<p class="hint">اس کلاس میں کوئی طالب علم نہیں</p>'; return; }
+  $('meBody').innerHTML = `<table class="bedit">
+    <tr><th>#</th><th>Adm</th><th>Name</th><th>${bi('fee', 'both')}</th><th>${bi('sib', 'both')}</th><th>${bi('conc', 'both')}</th><th>${bi('fine', 'both')}</th><th>${bi('pastDue', 'both')}</th><th>Status</th></tr>
+    ${state.massRows.map((r, i) => `<tr data-i="${i}">
+      <td>${i + 1}</td><td>${esc(r.s.admission_no)}</td><td>${esc(r.s.name)}</td>
+      ${r.has ? `
+      <td><input type="number" min="0" data-f="fee" value="${r.fee}"></td>
+      <td><input type="number" min="0" data-f="sib" value="${r.sib}"></td>
+      <td><input type="number" min="0" data-f="con" value="${r.con}"></td>
+      <td><input type="number" min="0" data-f="fine" value="${r.fine}"></td>
+      <td><input type="number" min="0" data-f="prev" value="${r.prev}"></td>
+      <td class="st">—</td>` : `<td colspan="5">اس مہینے کا ووچر نہیں / No voucher</td><td class="st">—</td>`}
+    </tr>`).join('')}
+  </table>`;
+  $('meBody').querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+    const tr = inp.closest('tr');
+    const r = state.massRows[Number(tr.dataset.i)];
+    const orig = { fee: r.fee, sib: r.sib, con: r.con, fine: r.fine, prev: r.prev };
+    let changed = false;
+    tr.querySelectorAll('input').forEach(x => {
+      if (String(x.value) !== String(orig[x.dataset.f])) { x.parentElement.classList.add('chg'); changed = true; }
+      else x.parentElement.classList.remove('chg');
+    });
+    tr.querySelector('.st').textContent = changed ? '✏️ تبدیل' : '—';
+  }));
+  void p;
+}
+async function saveMassEdit() {
+  const p = period();
+  const rows = [...$('meBody').querySelectorAll('tr[data-i]')];
+  const changed = rows.filter(tr => tr.querySelector('.st').textContent.includes('تبدیل'));
+  if (!changed.length) return toast('کوئی تبدیلی نہیں / No changes', true);
+  let ok = 0, fail = [];
+  for (const tr of changed) {
+    const r = state.massRows[Number(tr.dataset.i)];
+    const val = f => Number(tr.querySelector(`[data-f="${f}"]`).value || 0);
+    const cur = state.students.find(x => x.id === r.s.id);
+    const b = billFor(cur);
+    if (!b) { fail.push(`${r.s.name}: ووچر نہیں`); continue; }
+    const row = { base_fee: val('fee'), sibling_discount: val('sib'), concession: val('con'), fine: val('fine') };
+    const old = { base_fee: b.v.base_fee, sibling_discount: b.v.sibling_discount, concession: b.v.concession, fine: b.v.fine };
+    const { error } = await sb.from('fee_vouchers').update(row).eq('id', b.v.id);
+    if (error) { fail.push(`${r.s.name}: ${error.message}`); continue; }
+    const want = Math.max(0, val('prev'));
+    if (Math.abs(want - b.prevAmt) > 0.001) {
+      const pre = await applyPrevDue(r.s.id, want, b.prevAmt);
+      if (pre.error) { fail.push(`${r.s.name}: پچھلا بقایا ${pre.error}`); continue; }
+      pushUndo(`${r.s.name}: پچھلا بقایا`, pre.undo);
+    }
+    pushUndo(`${r.s.name}: بل`, async () => {
+      const { error: e2 } = await sb.from('fee_vouchers').update(old).eq('id', b.v.id);
+      if (e2) throw e2;
+    });
+    ok++;
+    plog('bill-edit-mass', `${r.s.name} (${r.s.admission_no}) ${MU[p.m-1]} ${p.y} بل ترمیم`);
+  }
+  updUndo();
+  if (fail.length) $('meBody').insertAdjacentHTML('afterbegin', `<div class="warnBox">${fail.map(esc).join('<br>')}</div>`);
+  toast(`✅ ${ok} بل محفوظ / saved${fail.length ? `، ${fail.length} ناکام` : ''}`, fail.length > 0);
+  await loadAll();
+  drawMassEdit();
 }
 
 function registerRows(classId) {
@@ -1500,6 +1584,7 @@ $('rApply').onclick = renderDef;
 $('bAllBtn').onclick = () => { printBills(filt().map(billFor).filter(Boolean)); plog('bill-print-all', `کلاس کے سب بل پرنٹ: ${$('pC').value}`); };
 $('bSelBtn').onclick = () => printBills([...state.checked].map(id => state.students.find(x => x.id === id)).filter(Boolean).map(billFor).filter(Boolean));
 $('regBtn').onclick = openRegister;
+$('massEditBtn').onclick = openMassEdit;
 $('bulkImgBtn').onclick = () => {
   const list = filt().map(s => ({ s, b: billFor(s) })).filter(x => x.b);
   if (!list.length) return toast('No bills in this class', true);

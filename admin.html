@@ -10,8 +10,7 @@
 <style>
 [hidden]{display:none!important}
 *{box-sizing:border-box}
-:root{--bg:#f3f5ff;--card:#fff;--txt:#0f172a;--mut:#64748b;--line:#e2e8f0}
-body{font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:var(--bg);margin:0;padding:12px 12px 40px;color:var(--txt);font-size:14px}
+body{font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:#f3f5ff;margin:0;padding:12px 12px 40px;color:#0f172a;font-size:14px}
 .top{background:linear-gradient(135deg,#4c1d95,#7c3aed,#2563eb,#0891b2);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 10px 26px rgba(76,29,149,.3)}
 .top .school{font-size:18px;font-weight:800;text-align:center;margin-bottom:8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
@@ -19,19 +18,18 @@ body{font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:v
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .tabs button{flex:1 1 auto;border:none;border-radius:14px;padding:11px 12px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;font-family:inherit;opacity:.72}
 .tabs button.on{opacity:1;box-shadow:0 6px 16px rgba(0,0,0,.2)}
-.t1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
-.t2{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
-.t3{background:linear-gradient(135deg,#f59e0b,#d97706)}
-.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 8px 22px rgba(15,23,42,.07);border:1px solid var(--line);border-top:4px solid var(--acc,#6366f1)}
+.t1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}.t2{background:linear-gradient(135deg,#0ea5e9,#0369a1)}.t3{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 8px 22px rgba(15,23,42,.07);border:1px solid #e2e8f0;border-top:4px solid var(--acc,#6366f1)}
 .c-green{--acc:#10b981}.c-blue{--acc:#0ea5e9}.c-amber{--acc:#f59e0b}.c-pink{--acc:#ec4899}.c-purple{--acc:#8b5cf6}.c-red{--acc:#f43f5e}
 h3{margin:0 0 8px;font-size:16px}
-.hint{font-size:12px;color:var(--mut);margin:4px 0 8px}
+.hint{font-size:12px;color:#64748b;margin:4px 0 8px;line-height:1.7}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:600px){.grid2{grid-template-columns:1fr}}
-input,select,textarea{padding:10px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;background:#fff;color:var(--txt);font-family:inherit;width:100%}
-label{font-size:12px;color:var(--mut);font-weight:700}
+input,select{padding:10px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;background:#fff;color:#0f172a;font-family:inherit;width:100%;margin-bottom:6px}
+label{font-size:12px;color:#64748b;font-weight:700}
 .btn{border:none;color:#fff;background:linear-gradient(135deg,#6366f1,#8b5cf6);padding:9px 12px;border-radius:11px;cursor:pointer;font-weight:700;font-size:13px;box-shadow:0 4px 10px rgba(99,102,241,.3);font-family:inherit;white-space:nowrap}
 .btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5}
 .btn.sm{padding:6px 9px;font-size:12px;border-radius:9px}
 .btn.ok{background:linear-gradient(135deg,#10b981,#047857)}
 .btn.bad{background:linear-gradient(135deg,#f43f5e,#be123c)}
@@ -39,15 +37,17 @@ label{font-size:12px;color:var(--mut);font-weight:700}
 .btn.wa{background:linear-gradient(135deg,#25d366,#128c7e)}
 .btn.blue{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
 .btn.dark{background:linear-gradient(135deg,#475569,#1e293b)}
+.btn.pink{background:linear-gradient(135deg,#ec4899,#be185d)}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+th,td{border-bottom:1px solid #e2e8f0;padding:8px 6px;text-align:center}
 th{color:#fff;background:linear-gradient(90deg,#6366f1,#8b5cf6);font-weight:700}
 tr:nth-child(even) td{background:rgba(99,102,241,.04)}
 .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .ok-chip{background:rgba(16,185,129,.16);color:#047857}
 .bad-chip{background:rgba(244,63,94,.14);color:#be123c}
 .invite{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border:1px solid #86efac;color:#14532d;padding:12px;border-radius:12px;margin:10px 0}
+.progress{background:#ede9fe;border-radius:10px;padding:10px;font-weight:700;color:#4c1d95;margin-top:8px}
 .msg{color:#dc2626;font-weight:700;min-height:18px}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-12px;background:linear-gradient(135deg,#6f42c1,#2563eb,#0dcaf0)}
 .lc{width:min(360px,92vw);display:grid;gap:10px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
@@ -63,12 +63,11 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
 <div id="login" class="login" hidden>
   <div class="lc">
     <div style="text-align:center;font-weight:800;color:#4c1d95;font-size:18px" data-i="loginTitle"></div>
-    <p class="hint" style="text-align:center" data-i="loginHint"></p>
     <input id="lPhone" type="tel" data-ph="phonePh">
     <input id="lPass" type="password" data-ph="passPh">
     <button class="btn" id="lBtn" data-i="loginBtn"></button>
     <p id="lMsg" class="msg"></p>
-    <div class="row"><button class="btn dark sm lang-btn" data-lang-toggle></button></div>
+    <div class="row"><button class="btn dark" data-lang-toggle></button></div>
   </div>
 </div>
 
@@ -85,7 +84,7 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
     <div class="row">
       <span id="who" class="who"></span>
       <a class="btn dark sm" href="index.html" style="text-decoration:none" data-i="attendance"></a>
-      <button class="btn sm lang-btn" data-lang-toggle></button>
+      <button class="btn sm" data-lang-toggle></button>
       <button class="btn bad sm" id="logout" data-i="logout"></button>
     </div>
   </div>
@@ -96,8 +95,14 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
     <button class="t3" data-tab="logs" data-i="tabLogs"></button>
   </div>
 
-  <!-- والدین -->
   <section data-sec="parents">
+    <div class="card c-purple">
+      <h3 data-i="bulkTitle"></h3>
+      <p class="hint" data-i="bulkHint"></p>
+      <button class="btn ok" id="bulkBtn" data-i="bulkBtn"></button>
+      <div id="bulkProg"></div>
+    </div>
+
     <div class="card c-purple">
       <h3 data-i="parentsTitle"></h3>
       <p class="hint" data-i="parentsHint"></p>
@@ -110,13 +115,17 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
       <div class="ma" style="justify-content:flex-start"><button class="btn" id="pAdd" data-i="addParent"></button></div>
       <div id="pInvite"></div>
     </div>
+
     <div class="card c-blue">
-      <h3 data-i="parentList"></h3>
+      <div class="row" style="justify-content:space-between">
+        <h3 data-i="parentList"></h3>
+        <button class="btn wa" id="queueAll" data-i="queueAll"></button>
+      </div>
+      <p class="hint" data-i="queueHint"></p>
       <div class="tw" id="pList"></div>
     </div>
   </section>
 
-  <!-- ٹیچرز -->
   <section data-sec="teachers" hidden>
     <div class="card c-green">
       <h3 data-i="teacherTitle"></h3>
@@ -138,7 +147,6 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
     </div>
   </section>
 
-  <!-- ریکارڈ -->
   <section data-sec="logs" hidden>
     <div class="card c-pink">
       <h3 data-i="logsTitle"></h3>
@@ -160,7 +168,6 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
     <div class="ma"><button class="btn dark" id="mC" data-i="close"></button></div>
   </div>
 </div>
-
 <div id="toast"></div>
 
 <script>
@@ -168,26 +175,29 @@ const SUPABASE_URL = 'https://mjwnyvaofwyhrhkrmifz.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_sXLOkuE5Bzpdx2HNQnzQ-Q_PFeiaVW4';
 const DOMAIN = '@suffah.com';
 const ADMIN_PHONE = '03467873220';
+const PARENT_LINK = 'https://al-suffah-attendence.vercel.app/parent.html';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let lang = localStorage.getItem('alang') || 'ur';
 let curTab = 'parents';
+const state = { me: null };
 
 const TX = {
   ur: {
-    loginTitle: '🏫 ایڈمن لاگ اِن', loginHint: 'ایڈمن کا موبائل نمبر اور پاس ورڈ لکھیں',
-    loginBtn: '🔐 لاگ اِن', phonePh: 'ایڈمن کا موبائل نمبر', passPh: 'پاس ورڈ',
+    loginTitle: '🏫 ایڈمن لاگ اِن', loginBtn: '🔐 لاگ اِن', phonePh: 'ایڈمن کا موبائل نمبر', passPh: 'پاس ورڈ',
     loginErr: 'موبائل نمبر یا پاس ورڈ غلط ہے', phoneInvalid: 'موبائل نمبر درست نہیں',
-    deniedMsg: 'یہ صفحہ صرف ایڈمن کے لیے ہے۔ آپ کے اکاؤنٹ کو ایڈمن کی اجازت نہیں۔',
-    logout: 'لاگ آؤٹ', attendance: '← حاضری', appTitle: 'ایڈمن پینل',
+    deniedMsg: 'یہ صفحہ صرف ایڈمن کے لیے ہے۔', logout: 'لاگ آؤٹ', attendance: '← حاضری', appTitle: 'ایڈمن پینل',
     tabParents: '👨‍👩‍👧 والدین', tabTeachers: '👩‍🏫 ٹیچرز', tabLogs: '📜 ریکارڈ',
-    parentsTitle: '👨‍👩‍👧 والدین کا انتظام',
-    parentsHint: 'نیا والد: اکاؤنٹ، پاس ورڈ (123456) اور بچے کا جوڑ ایک ہی بار میں ہو جائے گا۔ پھر 📲 سے والد کو لنک بھیجیں۔',
+    bulkTitle: '⚡ تمام بچوں کے والدین ایک ساتھ بنائیں',
+    bulkHint: 'ہر فعال طالب علم کے موبائل (یا SIM) نمبر سے والد کا اکاؤنٹ بنے گا، پاس ورڈ 123456 ہوگا، اور بچہ خودکار جڑ جائے گا۔ جن نمبروں پر پہلے سے اکاؤنٹ ہے وہ دوبارہ نہیں بنیں گے، صرف بچہ جڑے گا۔ عمل مکمل ہونے تک یہ صفحہ کھلا رکھیں۔',
+    bulkBtn: '⚡ تمام بچوں کے والدین بنائیں', bulkConfirm: 'تمام فعال طلباء کے والدین بنائے جائیں؟ اس میں کچھ منٹ لگ سکتے ہیں۔',
+    bulkRun: 'عمل جاری ہے', bulkDone: 'مکمل', bulkOk: 'کامیاب', bulkFail: 'ناکام', noPhone: 'موبائل نہیں',
+    parentsTitle: '👨‍👩‍👧 والد شامل کریں', parentsHint: 'ایک والد کو الگ سے شامل کرنے کے لیے۔',
     pName: 'والد کا نام', pNamePh: 'مثلاً محمد داؤد خان', pPhone: 'والد کا موبائل', pPhonePh: '03xxxxxxxxx',
-    pAdm: 'بچے کا ایڈمیشن نمبر (اختیاری)', pAdmPh: 'مثلاً 1620',
-    addParent: '➕ والد شامل کریں', parentList: '📋 والدین کی فہرست',
-    colName: 'نام', colPhone: 'موبائل', colChildren: 'بچے', colStatus: 'حالت', colActions: 'عمل',
-    colPerm: 'اجازتیں', colToggle: 'فعال / بند', colTime: 'وقت', colUser: 'صارف', colMod: 'ماڈیول', colAct: 'عمل', colDetail: 'تفصیل',
+    pAdm: 'بچے کا ایڈمیشن نمبر (اختیاری)', pAdmPh: 'مثلاً 1620', addParent: '➕ والد شامل کریں',
+    parentList: '📋 والدین کی فہرست', queueAll: '📨 سب کو WhatsApp', queueHint: 'ہر کلک پر ایک والد کا پیغام کھلے گا، Send دبائیں۔ دو پیغامات کے درمیان 10 سیکنڈ۔',
+    colName: 'نام', colPhone: 'موبائل', colChildren: 'بچے', colStatus: 'حالت', colPerm: 'اجازتیں', colToggle: 'فعال / بند',
+    colTime: 'وقت', colUser: 'صارف', colMod: 'ماڈیول', colAct: 'عمل', colDetail: 'تفصیل',
     active: 'فعال', off: 'بند', noParents: 'ابھی کوئی والد شامل نہیں',
     inviteTitle: 'اب والد کو لنک بھیجیں', wa: 'WhatsApp',
     resetPrompt: 'نیا پاس ورڈ (6 ہندسے)', childPrompt: 'بچے کا ایڈمیشن نمبر',
@@ -195,31 +205,31 @@ const TX = {
     resetDone: '✅ پاس ورڈ ری سیٹ ہو گیا', nameReq: 'نام لکھیں', pinReq: '6 ہندسے لکھیں',
     confirmOff: 'اس والد کو عارضی بند کریں؟', confirmOn: 'اس والد کو دوبارہ کھولیں؟',
     teacherTitle: '➕ ٹیچر کو جوڑیں',
-    teacherHint: 'پہلے Supabase > Authentication > Users میں ٹیچر کا اکاؤنٹ بنائیں (Email: موبائل نمبر@suffah.com)۔ پھر یہاں موبائل اور نام لکھ کر جوڑیں۔',
-    tPhonePh: 'ٹیچر کا موبائل نمبر', tNamePh: 'ٹیچر کا نام', linkBtn: '🔗 جوڑیں',
-    teachersList: '👩‍🏫 ٹیچرز اور اجازتیں', permBtn: '🔐 اجازتیں', block: '⛔ بند کریں', unblock: '✅ کھولیں',
-    noTeachers: 'کوئی ٹیچر نہیں جوڑا گیا', teacherLinked: '✅ ٹیچر جوڑ دیا گیا',
-    confirmTOff: 'اس ٹیچر کو بند کریں؟', confirmTOn: 'اس ٹیچر کو دوبارہ کھولیں؟', changed: '✅ تبدیلی محفوظ',
-    permsFor: '🔐 اجازتیں', permHint: '"دیکھنا" سے صفحہ کھلے گا۔ "تبدیلی" سے ٹیچر ریکارڈ بدل سکے گا۔',
-    view: 'دیکھنا', edit: 'تبدیلی', save: '💾 محفوظ کریں', close: 'بند کریں',
-    permsSaved: '✅ اجازتیں محفوظ ہو گئیں',
+    teacherHint: 'پہلے Supabase > Authentication > Users میں ٹیچر کا اکاؤنٹ بنائیں (Email: موبائل@suffah.com)۔ پھر یہاں جوڑیں۔',
+    tPhonePh: 'ٹیچر کا موبائل نمبر', tNamePh: 'ٹیچر کا نام', linkBtn: '🔗 جوڑیں', teachersList: '👩‍🏫 ٹیچرز اور اجازتیں',
+    permBtn: '🔐 اجازتیں', block: '⛔ بند کریں', unblock: '✅ کھولیں', noTeachers: 'کوئی ٹیچر نہیں جوڑا گیا',
+    teacherLinked: '✅ ٹیچر جوڑ دیا گیا', confirmTOff: 'اس ٹیچر کو بند کریں؟', confirmTOn: 'اس ٹیچر کو دوبارہ کھولیں؟',
+    changed: '✅ تبدیلی محفوظ', permsFor: '🔐 اجازتیں', permHint: '"دیکھنا" سے صفحہ کھلے گا۔ "تبدیلی" سے ریکارڈ بدل سکے گا۔',
+    view: 'دیکھنا', edit: 'تبدیلی', save: '💾 محفوظ کریں', close: 'بند کریں', permsSaved: '✅ اجازتیں محفوظ ہو گئیں',
     logsTitle: '📜 ریکارڈ (آخری 100 تبدیلیاں)', refresh: '🔄 تازہ کریں', noLogs: 'کوئی ریکارڈ نہیں',
-    failed: 'ناکام', langBtn: 'English'
+    failed: 'ناکام', langBtn: 'English', done: '✅ مکمل ہو گیا', queueEnd: '✅ سب پیغامات بھیجے جا چکے',
+    next: '▶ اگلا', wait: 'انتظار'
   },
   en: {
-    loginTitle: '🏫 Admin Login', loginHint: 'Enter admin mobile number and password',
-    loginBtn: '🔐 Login', phonePh: 'Admin mobile number', passPh: 'Password',
+    loginTitle: '🏫 Admin Login', loginBtn: '🔐 Login', phonePh: 'Admin mobile number', passPh: 'Password',
     loginErr: 'Wrong mobile number or password', phoneInvalid: 'Invalid mobile number',
-    deniedMsg: 'This page is for admin only. Your account does not have admin access.',
-    logout: 'Logout', attendance: '← Attendance', appTitle: 'Admin Panel',
+    deniedMsg: 'This page is for admin only.', logout: 'Logout', attendance: '← Attendance', appTitle: 'Admin Panel',
     tabParents: '👨‍👩‍👧 Parents', tabTeachers: '👩‍🏫 Teachers', tabLogs: '📜 Records',
-    parentsTitle: '👨‍👩‍👧 Parent management',
-    parentsHint: 'New parent: account, password (123456) and child link are created in one step. Then send the link via 📲.',
+    bulkTitle: '⚡ Create parent accounts for all children',
+    bulkHint: 'For every active student, a parent account is created from the mobile (or SIM) number with password 123456, and the child is linked automatically. Numbers that already have an account only get the child linked. Keep this page open until it finishes.',
+    bulkBtn: '⚡ Create parents for all children', bulkConfirm: 'Create parent accounts for all active students? This can take a few minutes.',
+    bulkRun: 'Running', bulkDone: 'Done', bulkOk: 'Success', bulkFail: 'Failed', noPhone: 'No mobile',
+    parentsTitle: '👨‍👩‍👧 Add a parent', parentsHint: 'To add a single parent manually.',
     pName: 'Parent name', pNamePh: 'e.g. Mohammed Daud Khan', pPhone: 'Parent mobile', pPhonePh: '03xxxxxxxxx',
-    pAdm: 'Child admission no (optional)', pAdmPh: 'e.g. 1620',
-    addParent: '➕ Add parent', parentList: '📋 Parent list',
-    colName: 'Name', colPhone: 'Mobile', colChildren: 'Children', colStatus: 'Status', colActions: 'Actions',
-    colPerm: 'Permissions', colToggle: 'Active / Off', colTime: 'Time', colUser: 'User', colMod: 'Module', colAct: 'Action', colDetail: 'Detail',
+    pAdm: 'Child admission no (optional)', pAdmPh: 'e.g. 1620', addParent: '➕ Add parent',
+    parentList: '📋 Parent list', queueAll: '📨 WhatsApp all', queueHint: 'Each click opens one parent\'s message. Press Send. 10 seconds between messages.',
+    colName: 'Name', colPhone: 'Mobile', colChildren: 'Children', colStatus: 'Status', colPerm: 'Permissions', colToggle: 'Active / Off',
+    colTime: 'Time', colUser: 'User', colMod: 'Module', colAct: 'Action', colDetail: 'Detail',
     active: 'Active', off: 'Off', noParents: 'No parents added yet',
     inviteTitle: 'Now send the link to the parent', wa: 'WhatsApp',
     resetPrompt: 'New password (6 digits)', childPrompt: 'Child admission no',
@@ -227,55 +237,39 @@ const TX = {
     resetDone: '✅ Password reset', nameReq: 'Enter name', pinReq: 'Enter 6 digits',
     confirmOff: 'Temporarily disable this parent?', confirmOn: 'Enable this parent again?',
     teacherTitle: '➕ Link teacher',
-    teacherHint: 'First create the teacher account in Supabase > Authentication > Users (Email: mobile@suffah.com). Then enter mobile and name here.',
-    tPhonePh: 'Teacher mobile number', tNamePh: 'Teacher name', linkBtn: '🔗 Link',
-    teachersList: '👩‍🏫 Teachers and permissions', permBtn: '🔐 Permissions', block: '⛔ Disable', unblock: '✅ Enable',
-    noTeachers: 'No teacher linked', teacherLinked: '✅ Teacher linked',
-    confirmTOff: 'Disable this teacher?', confirmTOn: 'Enable this teacher again?', changed: '✅ Saved',
-    permsFor: '🔐 Permissions', permHint: '"View" opens the page. "Edit" lets the teacher change records.',
-    view: 'View', edit: 'Edit', save: '💾 Save', close: 'Close',
-    permsSaved: '✅ Permissions saved',
+    teacherHint: 'First create the teacher account in Supabase > Authentication > Users (Email: mobile@suffah.com). Then link here.',
+    tPhonePh: 'Teacher mobile', tNamePh: 'Teacher name', linkBtn: '🔗 Link', teachersList: '👩‍🏫 Teachers and permissions',
+    permBtn: '🔐 Permissions', block: '⛔ Disable', unblock: '✅ Enable', noTeachers: 'No teacher linked',
+    teacherLinked: '✅ Teacher linked', confirmTOff: 'Disable this teacher?', confirmTOn: 'Enable this teacher again?',
+    changed: '✅ Saved', permsFor: '🔐 Permissions', permHint: '"View" opens the page. "Edit" lets the teacher change records.',
+    view: 'View', edit: 'Edit', save: '💾 Save', close: 'Close', permsSaved: '✅ Permissions saved',
     logsTitle: '📜 Records (last 100 changes)', refresh: '🔄 Refresh', noLogs: 'No records',
-    failed: 'Failed', langBtn: 'اردو'
+    failed: 'Failed', langBtn: 'اردو', done: '✅ Completed', queueEnd: '✅ All messages sent',
+    next: '▶ Next', wait: 'Wait'
   }
 };
 const T = k => (TX[lang] && TX[lang][k]) || TX.ur[k] || k;
-
 const MODULES = [
   ['attendance', 'حاضری', 'Attendance'], ['fees', 'فیس وصولی', 'Fee collection'], ['bills', 'بل', 'Bills'],
   ['defaulters', 'ڈیفالٹرز', 'Defaulters'], ['expenses', 'اخراجات', 'Expenses'], ['settings', 'ترتیب', 'Settings'],
-  ['admission', 'ایڈمیشن / طلباء', 'Admission / students'], ['records', 'ریکارڈ / خارج', 'Records / exits'],
-  ['reports', 'رپورٹس', 'Reports']
+  ['admission', 'ایڈمیشن / طلباء', 'Admission / students'], ['records', 'ریکارڈ / خارج', 'Records / exits'], ['reports', 'رپورٹس', 'Reports']
 ];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function toast(msg, err = false) {
-  const el = $('toast'); el.textContent = msg; el.className = 'show' + (err ? ' err' : '');
-  clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 3000);
-}
-function normalizePK(num) {
-  let d = String(num || '').replace(/\D/g, '');
-  if (d.startsWith('00')) d = d.slice(2);
-  if (d.startsWith('0')) d = '92' + d.slice(1);
-  else if (d.length === 10 && d.startsWith('3')) d = '92' + d;
-  return d;
-}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(msg, err = false) { const el = $('toast'); el.textContent = msg; el.className = 'show' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 3000); }
+function normalizePK(num) { let d = String(num || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '92' + d.slice(1); else if (d.length === 10 && d.startsWith('3')) d = '92' + d; return d; }
 const isValidMobile = n => /^92\d{10}$/.test(normalizePK(n));
 const localNum = p => '0' + String(p).replace(/\D/g, '').slice(2);
 
 async function fn(body) {
   const { data, error } = await sb.functions.invoke('parent-admin', { body });
-  if (error) {
-    let m = error.message;
-    try { const j = await error.context.json(); m = j.error || m; } catch (e) {}
-    return { ok: false, msg: m };
-  }
+  if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch (e) {} return { ok: false, msg: m }; }
   if (data && data.error) return { ok: false, msg: data.error };
   return { ok: true, data };
 }
 
-/* ---------- زبان ---------- */
 function applyStatic() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
@@ -286,18 +280,13 @@ function applyStatic() {
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === curTab));
   if (state.me) $('who').textContent = '👤 ' + ADMIN_PHONE;
 }
-function setLang(l) {
-  lang = l; localStorage.setItem('alang', l);
-  applyStatic(); renderInvite(null); loadAll();
-}
+function setLang(l) { lang = l; localStorage.setItem('alang', l); applyStatic(); if (lastInvite) renderInvite(); showTab(curTab); }
 document.querySelectorAll('[data-lang-toggle]').forEach(b => b.onclick = () => setLang(lang === 'ur' ? 'en' : 'ur'));
-const state = { me: null };
 
-/* ---------- ٹیبز ---------- */
 function showTab(t) {
   curTab = t;
   document.querySelectorAll('[data-sec]').forEach(s => s.hidden = s.dataset.sec !== t);
-  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  applyStatic();
   if (t === 'parents') loadParents();
   if (t === 'teachers') loadTeachers();
   if (t === 'logs') loadLogs();
@@ -317,46 +306,50 @@ $('logout').onclick = () => sb.auth.signOut();
 $('dLogout').onclick = () => sb.auth.signOut();
 
 async function handleSession(session) {
-  if (!session) {
-    state.me = null;
-    $('login').hidden = false; $('app').hidden = true; $('denied').hidden = true;
-    applyStatic();
-    return;
-  }
+  if (!session) { state.me = null; $('login').hidden = false; $('app').hidden = true; $('denied').hidden = true; applyStatic(); return; }
   const { data: prof } = await sb.from('user_profiles').select('*').eq('user_id', session.user.id).maybeSingle();
-  if (!prof || prof.role !== 'admin' || !prof.is_active) {
-    state.me = null;
-    $('login').hidden = true; $('app').hidden = true; $('denied').hidden = false;
-    applyStatic();
-    return;
-  }
+  if (!prof || prof.role !== 'admin' || !prof.is_active) { state.me = null; $('login').hidden = true; $('app').hidden = true; $('denied').hidden = false; applyStatic(); return; }
   state.me = { uid: session.user.id };
   $('login').hidden = true; $('denied').hidden = true; $('app').hidden = false;
-  applyStatic();
   showTab(curTab);
 }
 
-/* ---------- والدین ---------- */
-function inviteText(phone, name) {
-  const link = `${location.origin}/parent.html`;
-  const local = localNum(phone);
-  if (lang === 'ur') {
-    return `السلام علیکم ${name}!\nالصفہ پبلک ہائی اسکول کی پیرنٹ ایپ میں آپ کا اکاؤنٹ بن گیا ہے۔\n\nایپ کا لنک: ${link}\nموبائل نمبر: ${local}\nپاس ورڈ: 123456\n\nلاگ اِن کے بعد آپ ایپ میں اپنا پاس ورڈ خود بدل سکتے ہیں۔\n\nشکریہ، الصفہ پبلک ہائی اسکول`;
-  }
-  return `Assalam o Alaikum ${name}!\nYour parent account for AL SUFFAH PUBLIC HIGH SCHOOL is ready.\n\nApp link: ${link}\nMobile number: ${local}\nPassword: 123456\n\nAfter login you can change your password in the app.\n\nThank you, Al Suffah High School`;
-}
-function sendInvite(phone, name) {
-  window.open(`https://wa.me/${normalizePK(phone)}?text=${encodeURIComponent(inviteText(phone, name))}`, '_blank');
-}
+/* ---------- والدین: فہرست ---------- */
+let lastParents = [];
 let lastInvite = null;
-function renderInvite(keep) {
+function inviteText(phone, name) {
+  const local = localNum(phone);
+  if (lang === 'ur') return `السلام علیکم ${name}!\nالصفہ پبلک ہائی اسکول کی پیرنٹ ایپ میں آپ کا اکاؤنٹ بن گیا ہے۔\n\nایپ کا لنک: ${PARENT_LINK}\nموبائل نمبر: ${local}\nپاس ورڈ: 123456\n\nلنک کھولیں، مینو سے "ایپ انسٹال کریں" دبائیں، پھر لاگ اِن کریں۔ لاگ اِن کے بعد پاس ورڈ خود بدل سکتے ہیں۔\n\nشکریہ، الصفہ پبلک ہائی اسکول`;
+  return `Assalam o Alaikum ${name}!\nYour parent account for AL SUFFAH PUBLIC HIGH SCHOOL is ready.\n\nApp link: ${PARENT_LINK}\nMobile number: ${local}\nPassword: 123456\n\nOpen the link, tap "Install app" in the menu, then log in. You can change your password after login.\n\nThank you, Al Suffah High School`;
+}
+function sendInvite(phone, name) { window.open(`https://wa.me/${normalizePK(phone)}?text=${encodeURIComponent(inviteText(phone, name))}`, '_blank'); }
+function renderInvite() {
   if (!$('pInvite')) return;
   if (!lastInvite) { $('pInvite').innerHTML = ''; return; }
-  $('pInvite').innerHTML = `<div class="invite"><b>${esc(T('inviteTitle'))}: ${esc(lastInvite.name)}</b><br>
-    <button class="btn wa sm" id="pWaNow" style="margin-top:8px">📲 ${esc(T('wa'))}</button></div>`;
+  $('pInvite').innerHTML = `<div class="invite"><b>${esc(T('inviteTitle'))}: ${esc(lastInvite.name)}</b><br><button class="btn wa sm" id="pWaNow" style="margin-top:8px">📲 ${esc(T('wa'))}</button></div>`;
   $('pWaNow').onclick = () => sendInvite(lastInvite.phone, lastInvite.name);
 }
 
+async function loadParents() {
+  const { data, error } = await sb.rpc('admin_parent_list');
+  if (error) return $('pList').innerHTML = `<p class="msg">${esc(error.message)}</p>`;
+  lastParents = data || [];
+  $('pList').innerHTML = lastParents.length ? `<table>
+    <thead><tr><th>${esc(T('colName'))}</th><th>${esc(T('colPhone'))}</th><th>${esc(T('colChildren'))}</th><th>${esc(T('colStatus'))}</th><th>⚙️</th></tr></thead>
+    <tbody>${lastParents.map(p => `<tr>
+      <td><b>${esc(p.full_name || '—')}</b></td>
+      <td>${esc(p.phone || '')}</td>
+      <td style="text-align:start">${esc(p.children || '—')}</td>
+      <td><span class="chip ${p.is_active ? 'ok-chip' : 'bad-chip'}">${esc(p.is_active ? T('active') : T('off'))}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn sm wa" data-act="pInv" data-phone="${esc(p.phone)}" data-name="${esc(p.full_name || '')}">📲</button>
+        <button class="btn sm gold" data-act="pReset" data-uid="${p.user_id}">🔑</button>
+        <button class="btn sm ${p.is_active ? 'bad' : 'ok'}" data-act="pTog" data-uid="${p.user_id}" data-on="${p.is_active}">${p.is_active ? '⏸' : '▶'}</button>
+        <button class="btn sm blue" data-act="pChild" data-phone="${esc(p.phone)}">➕</button>
+      </td></tr>`).join('')}</tbody></table>` : `<p class="hint">${esc(T('noParents'))}</p>`;
+}
+
+/* ---------- ایک والد شامل کریں ---------- */
 $('pAdd').onclick = async () => {
   const name = $('pName').value.trim();
   const phone = normalizePK($('pPhone').value.trim());
@@ -371,25 +364,68 @@ $('pAdd').onclick = async () => {
   renderInvite(); loadParents();
 };
 
-async function loadParents() {
-  const { data, error } = await sb.rpc('admin_parent_list');
-  if (error) return $('pList').innerHTML = `<p class="msg">${esc(error.message)}</p>`;
-  const list = data || [];
-  $('pList').innerHTML = list.length ? `<table>
-    <thead><tr><th>${esc(T('colName'))}</th><th>${esc(T('colPhone'))}</th><th>${esc(T('colChildren'))}</th><th>${esc(T('colStatus'))}</th><th>${esc(T('colActions'))}</th></tr></thead>
-    <tbody>${list.map(p => `<tr>
-      <td><b>${esc(p.full_name || '—')}</b></td>
-      <td>${esc(p.phone || '')}</td>
-      <td style="text-align:start">${esc(p.children || '—')}</td>
-      <td><span class="chip ${p.is_active ? 'ok-chip' : 'bad-chip'}">${esc(p.is_active ? T('active') : T('off'))}</span></td>
-      <td style="white-space:nowrap">
-        <button class="btn sm wa" data-act="pInv" data-phone="${esc(p.phone)}" data-name="${esc(p.full_name || '')}">📲</button>
-        <button class="btn sm gold" data-act="pReset" data-uid="${p.user_id}">🔑</button>
-        <button class="btn sm ${p.is_active ? 'bad' : 'ok'}" data-act="pTog" data-uid="${p.user_id}" data-on="${p.is_active}">${p.is_active ? '⏸' : '▶'}</button>
-        <button class="btn sm blue" data-act="pChild" data-phone="${esc(p.phone)}">➕</button>
-      </td></tr>`).join('')}</tbody>
-  </table>` : `<p class="hint">${esc(T('noParents'))}</p>`;
+/* ---------- تمام بچوں کے والدین ایک ساتھ ---------- */
+$('bulkBtn').onclick = async () => {
+  if (!confirm(T('bulkConfirm'))) return;
+  $('bulkBtn').disabled = true;
+  const { data: st, error } = await sb.from('students')
+    .select('name,admission_no,mobile,sim_number,father_name')
+    .eq('is_active', true).eq('status', 'active');
+  if (error) { $('bulkBtn').disabled = false; return toast(error.message, true); }
+
+  const jobs = [];
+  const nameOf = new Map();
+  (st || []).forEach(s => {
+    const phone = [s.mobile, s.sim_number].map(normalizePK).find(isValidMobile);
+    if (!phone) return;
+    if (!nameOf.has(phone)) nameOf.set(phone, s.father_name || ('Parent of ' + s.name));
+    jobs.push({ phone, adm: s.admission_no });
+  });
+
+  let ok = 0; const fail = [];
+  for (let i = 0; i < jobs.length; i++) {
+    const j = jobs[i];
+    $('bulkProg').innerHTML = `<div class="progress">${T('bulkRun')}: ${i + 1} / ${jobs.length} · ✅ ${ok} · ❌ ${fail.length}</div>`;
+    const r = await fn({ action: 'create', name: nameOf.get(j.phone), phone: j.phone, adm: j.adm });
+    if (r.ok) ok++; else fail.push(`${j.adm} (${j.phone}): ${r.msg}`);
+    await sleep(250);
+  }
+  $('bulkBtn').disabled = false;
+  $('bulkProg').innerHTML = `<div class="progress">✅ ${T('bulkDone')} · ${T('bulkOk')}: ${ok} · ${T('bulkFail')}: ${fail.length}</div>`;
+  if (fail.length) $('bulkProg').innerHTML += `<details style="margin-top:6px;font-size:12px"><summary>${T('bulkFail')}</summary>${fail.map(esc).join('<br>')}</details>`;
+  toast(T('done'));
+  loadParents();
+};
+
+/* ---------- WhatsApp قطار (ہر کلک = ایک والد) ---------- */
+let Q = { list: [], i: 0, last: 0, timer: null, title: '' };
+function openQueue(list, title) {
+  Q = { list, i: 0, last: 0, timer: null, title };
+  drawQueue();
+  $('modal').hidden = false;
 }
+function drawQueue() {
+  clearTimeout(Q.timer);
+  const left = Q.last + 10000 - Date.now();
+  const cur = Q.list[Q.i];
+  const label = !cur ? T('queueEnd') : left > 0 ? `${T('wait')} ${Math.ceil(left / 1000)}s` : `${T('next')}: ${cur.name}`;
+  $('mT').textContent = Q.title;
+  $('mB').innerHTML = `<p class="hint">${esc(T('queueHint'))}</p>
+    <div class="row" style="justify-content:flex-start;margin:10px 0"><button class="btn wa" id="qNext" ${(!cur || left > 0) ? 'disabled' : ''}>${esc(label)}</button>
+    <span class="hint">${Q.i} / ${Q.list.length}</span></div>`;
+  if (cur && left > 0) Q.timer = setTimeout(drawQueue, left + 50);
+  const btn = $('qNext');
+  if (btn && cur) btn.onclick = () => {
+    const item = Q.list[Q.i];
+    Q.last = Date.now(); Q.i++;
+    sendInvite(item.phone, item.name);
+    drawQueue();
+  };
+}
+$('queueAll').onclick = () => {
+  if (!lastParents.length) return toast(T('noParents'), true);
+  openQueue(lastParents.map(p => ({ phone: p.phone, name: p.full_name || '' })), '📨 WhatsApp');
+};
 
 /* ---------- ٹیچرز ---------- */
 $('linkBtn').onclick = async () => {
@@ -403,55 +439,46 @@ $('linkBtn').onclick = async () => {
   $('tPhone').value = ''; $('tName').value = '';
   loadTeachers();
 };
-
 async function loadTeachers() {
   const { data, error } = await sb.from('user_profiles').select('*').eq('role', 'teacher').order('phone');
   if (error) return toast(error.message, true);
   $('tTb').innerHTML = (data || []).map(t => `<tr>
-    <td>${esc(t.full_name || '—')}</td>
-    <td>${esc(t.phone)}</td>
+    <td>${esc(t.full_name || '—')}</td><td>${esc(t.phone)}</td>
     <td><span class="chip ${t.is_active ? 'ok-chip' : 'bad-chip'}">${esc(t.is_active ? T('active') : T('off'))}</span></td>
     <td><button class="btn blue sm" data-act="perm" data-id="${t.user_id}" data-name="${esc(t.full_name || t.phone)}">${esc(T('permBtn'))}</button></td>
     <td><button class="btn sm ${t.is_active ? 'bad' : 'ok'}" data-act="tToggle" data-id="${t.user_id}" data-on="${t.is_active}">${esc(t.is_active ? T('block') : T('unblock'))}</button></td>
   </tr>`).join('') || `<tr><td colspan="5">${esc(T('noTeachers'))}</td></tr>`;
 }
-
 async function openPerms(userId, name) {
   const { data: rows } = await sb.from('user_module_permissions').select('*').eq('user_id', userId);
   const map = new Map((rows || []).map(r => [r.module, r]));
   $('mT').textContent = T('permsFor') + ': ' + name;
   $('mB').innerHTML = `<p class="hint">${esc(T('permHint'))}</p>
     <table><thead><tr><th>${esc(T('colMod'))}</th><th>${esc(T('view'))}</th><th>${esc(T('edit'))}</th></tr></thead><tbody>
-    ${MODULES.map(([k, ur, en]) => {
-      const r = map.get(k) || {};
-      return `<tr><td>${esc(lang === 'ur' ? ur : en)}</td>
-        <td><input type="checkbox" data-mod="${k}" data-f="view" ${r.can_view ? 'checked' : ''}></td>
-        <td><input type="checkbox" data-mod="${k}" data-f="edit" ${r.can_edit ? 'checked' : ''}></td></tr>`;
-    }).join('')}
+    ${MODULES.map(([k, ur, en]) => { const r = map.get(k) || {}; return `<tr><td>${esc(lang === 'ur' ? ur : en)}</td>
+      <td><input type="checkbox" data-mod="${k}" data-f="view" ${r.can_view ? 'checked' : ''}></td>
+      <td><input type="checkbox" data-mod="${k}" data-f="edit" ${r.can_edit ? 'checked' : ''}></td></tr>`; }).join('')}
     </tbody></table>
     <div class="ma"><button class="btn ok" data-act="savePerm" data-id="${userId}">${esc(T('save'))}</button></div>`;
   $('modal').hidden = false;
 }
 async function savePerms(userId) {
-  const rows = MODULES.map(([k]) => {
-    const v = document.querySelector(`input[data-mod="${k}"][data-f="view"]`).checked;
-    const e = document.querySelector(`input[data-mod="${k}"][data-f="edit"]`).checked;
-    return { user_id: userId, module: k, can_view: v || e, can_edit: e };
-  });
+  const rows = MODULES.map(([k]) => ({
+    user_id: userId, module: k,
+    can_view: document.querySelector(`input[data-mod="${k}"][data-f="view"]`).checked || document.querySelector(`input[data-mod="${k}"][data-f="edit"]`).checked,
+    can_edit: document.querySelector(`input[data-mod="${k}"][data-f="edit"]`).checked
+  }));
   const { error } = await sb.from('user_module_permissions').upsert(rows, { onConflict: 'user_id,module' });
   if (error) return toast(T('failed') + ': ' + error.message, true);
   await sb.from('activity_logs').insert({ module: 'admin', action: 'permissions', detail: 'اجازتیں تبدیل: ' + userId });
-  toast(T('permsSaved'));
-  $('modal').hidden = true;
-  loadLogs();
+  toast(T('permsSaved')); $('modal').hidden = true; loadLogs();
 }
-async function toggleTeacher(userId, currentlyOn) {
-  if (!confirm(currentlyOn ? T('confirmTOff') : T('confirmTOn'))) return;
-  const { error } = await sb.from('user_profiles').update({ is_active: !currentlyOn }).eq('user_id', userId);
+async function toggleTeacher(userId, on) {
+  if (!confirm(on ? T('confirmTOff') : T('confirmTOn'))) return;
+  const { error } = await sb.from('user_profiles').update({ is_active: !on }).eq('user_id', userId);
   if (error) return toast(T('failed') + ': ' + error.message, true);
-  await sb.from('activity_logs').insert({ module: 'admin', action: currentlyOn ? 'disable' : 'enable', detail: userId });
-  toast(T('changed'));
-  loadTeachers(); loadLogs();
+  await sb.from('activity_logs').insert({ module: 'admin', action: on ? 'disable' : 'enable', detail: userId });
+  toast(T('changed')); loadTeachers(); loadLogs();
 }
 
 /* ---------- ریکارڈ ---------- */
@@ -459,32 +486,21 @@ async function loadLogs() {
   const { data, error } = await sb.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(100);
   if (error) return toast(error.message, true);
   $('lTb').innerHTML = (data || []).map(l => `<tr>
-    <td>${new Date(l.created_at).toLocaleString('en-GB')}</td>
-    <td>${esc((l.user_id || '').slice(0, 8))}</td>
-    <td>${esc(l.module || '—')}</td>
-    <td>${esc(l.action || '—')}</td>
-    <td>${esc(l.detail || '—')}</td></tr>`).join('') || `<tr><td colspan="5">${esc(T('noLogs'))}</td></tr>`;
+    <td>${new Date(l.created_at).toLocaleString('en-GB')}</td><td>${esc((l.user_id || '').slice(0, 8))}</td>
+    <td>${esc(l.module || '—')}</td><td>${esc(l.action || '—')}</td><td>${esc(l.detail || '—')}</td></tr>`).join('') || `<tr><td colspan="5">${esc(T('noLogs'))}</td></tr>`;
 }
 $('reloadLogs').onclick = loadLogs;
 
-/* ---------- ایونٹس ---------- */
-async function loadAll() {
-  if (!state.me) return;
-  if (curTab === 'parents') loadParents();
-  if (curTab === 'teachers') loadTeachers();
-  if (curTab === 'logs') loadLogs();
-}
+/* ---------- کلکس ---------- */
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-act]');
-  if (!b) return;
+  const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
   if (a === 'perm') return openPerms(b.dataset.id, b.dataset.name);
   if (a === 'savePerm') return savePerms(b.dataset.id);
   if (a === 'tToggle') return toggleTeacher(b.dataset.id, b.dataset.on === 'true');
   if (a === 'pInv') return sendInvite(b.dataset.phone, b.dataset.name);
   if (a === 'pReset') {
-    const pin = prompt(T('resetPrompt'), '123456');
-    if (!pin) return;
+    const pin = prompt(T('resetPrompt'), '123456'); if (!pin) return;
     if (!/^\d{6}$/.test(pin.trim())) return toast(T('pinReq'), true);
     const r = await fn({ action: 'reset', uid: b.dataset.uid, pin: pin.trim() });
     return toast(r.ok ? T('resetDone') : T('failed') + ': ' + r.msg, !r.ok);
@@ -494,16 +510,13 @@ document.addEventListener('click', async e => {
     if (!confirm(on ? T('confirmOff') : T('confirmOn'))) return;
     const { error } = await sb.rpc('admin_set_parent_active', { p_uid: b.dataset.uid, p_on: !on });
     if (error) return toast(T('failed') + ': ' + error.message, true);
-    toast(T('statusChanged'));
-    return loadParents();
+    toast(T('statusChanged')); return loadParents();
   }
   if (a === 'pChild') {
-    const adm = prompt(T('childPrompt'));
-    if (!adm) return;
+    const adm = prompt(T('childPrompt')); if (!adm) return;
     const { error } = await sb.rpc('admin_link_parent_student', { p_phone: b.dataset.phone, p_adm: adm.trim() });
     if (error) return toast(T('failed') + ': ' + error.message, true);
-    toast(T('childLinked'));
-    return loadParents();
+    toast(T('childLinked')); return loadParents();
   }
 });
 $('mC').onclick = () => $('modal').hidden = true;

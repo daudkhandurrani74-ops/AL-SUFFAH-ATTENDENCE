@@ -4,33 +4,57 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin – AL SUFFAH PUBLIC HIGH SCHOOL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 [hidden]{display:none!important}
 *{box-sizing:border-box}
-body{font-family:Tahoma,Arial,sans-serif;background:#f0f4ff;margin:0;padding:12px;color:#111}
-.school{font-size:20px;font-weight:900;text-align:center;color:#fff;background:linear-gradient(90deg,#4c1d95,#1d4ed8,#0891b2);border-radius:12px;padding:12px;margin-bottom:12px}
-.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
-input{padding:9px;border:2px solid #9ca3af;border-radius:8px;font-size:15px}
-.btn{border:none;color:#fff;background:#6c757d;padding:9px 13px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:13px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
-.btn:active{transform:translateY(2px);box-shadow:none}
-.b-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
-.b-green{background:linear-gradient(135deg,#22c55e,#15803d)}
-.b-red{background:linear-gradient(135deg,#ef4444,#991b1b)}
-.b-gold{background:linear-gradient(135deg,#f59e0b,#b45309)}
-.b-dark{background:linear-gradient(135deg,#475569,#1e293b)}
-table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
-th,td{border:1px solid #d1d5db;padding:6px;text-align:center}
-th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
-.hint{font-size:12px;color:#374151}
-.msg{color:#dc2626;font-weight:bold}
-.login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-12px;background:linear-gradient(135deg,#6f42c1,#0d6efd,#0dcaf0)}
-.lc{width:min(360px,92vw);display:grid;gap:10px;background:#fff;border-radius:14px;padding:18px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:10px;z-index:50}
-.mbox{background:#fff;border-radius:14px;padding:16px;width:min(620px,100%);max-height:90vh;overflow:auto}
+:root{--bg:#f3f5ff;--card:#fff;--txt:#0f172a;--mut:#64748b;--line:#e2e8f0}
+body{font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:var(--bg);margin:0;padding:12px 12px 40px;color:var(--txt);font-size:14px}
+.top{background:linear-gradient(135deg,#4c1d95,#7c3aed,#2563eb,#0891b2);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 10px 26px rgba(76,29,149,.3)}
+.top .school{font-size:18px;font-weight:800;text-align:center;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.who{font-size:12px;opacity:.92}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button{flex:1 1 auto;border:none;border-radius:14px;padding:11px 12px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;font-family:inherit;opacity:.72}
+.tabs button.on{opacity:1;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.t1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+.t2{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
+.t3{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 8px 22px rgba(15,23,42,.07);border:1px solid var(--line);border-top:4px solid var(--acc,#6366f1)}
+.c-green{--acc:#10b981}.c-blue{--acc:#0ea5e9}.c-amber{--acc:#f59e0b}.c-pink{--acc:#ec4899}.c-purple{--acc:#8b5cf6}.c-red{--acc:#f43f5e}
+h3{margin:0 0 8px;font-size:16px}
+.hint{font-size:12px;color:var(--mut);margin:4px 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+input,select,textarea{padding:10px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;background:#fff;color:var(--txt);font-family:inherit;width:100%}
+label{font-size:12px;color:var(--mut);font-weight:700}
+.btn{border:none;color:#fff;background:linear-gradient(135deg,#6366f1,#8b5cf6);padding:9px 12px;border-radius:11px;cursor:pointer;font-weight:700;font-size:13px;box-shadow:0 4px 10px rgba(99,102,241,.3);font-family:inherit;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn.sm{padding:6px 9px;font-size:12px;border-radius:9px}
+.btn.ok{background:linear-gradient(135deg,#10b981,#047857)}
+.btn.bad{background:linear-gradient(135deg,#f43f5e,#be123c)}
+.btn.gold{background:linear-gradient(135deg,#f59e0b,#b45309)}
+.btn.wa{background:linear-gradient(135deg,#25d366,#128c7e)}
+.btn.blue{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
+.btn.dark{background:linear-gradient(135deg,#475569,#1e293b)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+th{color:#fff;background:linear-gradient(90deg,#6366f1,#8b5cf6);font-weight:700}
+tr:nth-child(even) td{background:rgba(99,102,241,.04)}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.ok-chip{background:rgba(16,185,129,.16);color:#047857}
+.bad-chip{background:rgba(244,63,94,.14);color:#be123c}
+.invite{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border:1px solid #86efac;color:#14532d;padding:12px;border-radius:12px;margin:10px 0}
+.msg{color:#dc2626;font-weight:700;min-height:18px}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-12px;background:linear-gradient(135deg,#6f42c1,#2563eb,#0dcaf0)}
+.lc{width:min(360px,92vw);display:grid;gap:10px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:10px;z-index:50}
+.mbox{background:#fff;border-radius:18px;padding:18px;width:min(640px,100%);max-height:90vh;overflow:auto}
 .ma{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#198754;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.3s;font-weight:bold;z-index:60}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#059669;color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:70;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 #toast.show{opacity:1}#toast.err{background:#dc2626}
 </style>
 </head>
@@ -38,64 +62,102 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
 
 <div id="login" class="login" hidden>
   <div class="lc">
-    <div class="school" style="margin:0;color:#4c1d95;background:none;text-shadow:none">ایڈمن لاگ اِن</div>
-    <input id="lPhone" type="tel" placeholder="ایڈمن کا موبائل نمبر">
-    <input id="lPass" type="password" placeholder="پاس ورڈ">
-    <button class="btn b-blue" id="lBtn">🔐 لاگ اِن</button>
+    <div style="text-align:center;font-weight:800;color:#4c1d95;font-size:18px" data-i="loginTitle"></div>
+    <p class="hint" style="text-align:center" data-i="loginHint"></p>
+    <input id="lPhone" type="tel" data-ph="phonePh">
+    <input id="lPass" type="password" data-ph="passPh">
+    <button class="btn" id="lBtn" data-i="loginBtn"></button>
     <p id="lMsg" class="msg"></p>
+    <div class="row"><button class="btn dark sm lang-btn" data-lang-toggle></button></div>
   </div>
 </div>
 
-<div id="denied" class="card" hidden>
-  <p class="msg">یہ صفحہ صرف ایڈمن کے لیے ہے۔ آپ کے اکاؤنٹ کو ایڈمن کی اجازت نہیں۔</p>
-  <button class="btn b-dark" id="dLogout">لاگ آؤٹ</button>
+<div id="denied" class="login" hidden>
+  <div class="lc" style="text-align:center">
+    <p class="msg" data-i="deniedMsg"></p>
+    <button class="btn dark" id="dLogout" data-i="logout"></button>
+  </div>
 </div>
 
 <div id="app" hidden>
-  <div class="school">🏫 AL SUFFAH PUBLIC HIGH SCHOOL — ایڈمن پینل</div>
-  <div class="row">
-    <span id="who"></span>
-    <a class="btn b-dark" href="index.html" style="text-decoration:none">← حاضری</a>
-    <button class="btn b-red" id="logout">لاگ آؤٹ</button>
-  </div>
-
-  <div class="card">
-    <h3>➕ ٹیچر کو جوڑیں</h3>
-    <p class="hint">پہلے Supabase > Authentication > Users میں ٹیچر کا اکاؤنٹ بنائیں (Email: موبائل نمبر@suffah.com)۔ پھر یہاں موبائل اور نام لکھ کر جوڑیں۔</p>
+  <div class="top">
+    <div class="school">🏫 AL SUFFAH PUBLIC HIGH SCHOOL — <span data-i="appTitle"></span></div>
     <div class="row">
-      <input id="tPhone" type="tel" placeholder="ٹیچر کا موبائل نمبر" style="flex:1">
-      <input id="tName" placeholder="ٹیچر کا نام" style="flex:1">
-      <button class="btn b-green" id="linkBtn">🔗 جوڑیں</button>
+      <span id="who" class="who"></span>
+      <a class="btn dark sm" href="index.html" style="text-decoration:none" data-i="attendance"></a>
+      <button class="btn sm lang-btn" data-lang-toggle></button>
+      <button class="btn bad sm" id="logout" data-i="logout"></button>
     </div>
   </div>
 
-  <div class="card">
-    <h3>👩‍🏫 ٹیچرز اور اجازتیں</h3>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>نام</th><th>موبائل</th><th>حیثیت</th><th>اجازتیں</th><th>فعال / بند</th></tr></thead>
-        <tbody id="tTb"></tbody>
-      </table>
-    </div>
+  <div class="tabs">
+    <button class="t1" data-tab="parents" data-i="tabParents"></button>
+    <button class="t2" data-tab="teachers" data-i="tabTeachers"></button>
+    <button class="t3" data-tab="logs" data-i="tabLogs"></button>
   </div>
 
-  <div class="card">
-    <h3>📜 ریکارڈ (آخری 100 تبدیلیاں)</h3>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>وقت</th><th>صارف</th><th>ماڈیول</th><th>عمل</th><th>تفصیل</th></tr></thead>
-        <tbody id="lTb"></tbody>
-      </table>
+  <!-- والدین -->
+  <section data-sec="parents">
+    <div class="card c-purple">
+      <h3 data-i="parentsTitle"></h3>
+      <p class="hint" data-i="parentsHint"></p>
+      <div class="grid2">
+        <div><label data-i="pName"></label><input id="pName" data-ph="pNamePh"></div>
+        <div><label data-i="pPhone"></label><input id="pPhone" type="tel" data-ph="pPhonePh"></div>
+      </div>
+      <label data-i="pAdm"></label>
+      <input id="pAdm" data-ph="pAdmPh">
+      <div class="ma" style="justify-content:flex-start"><button class="btn" id="pAdd" data-i="addParent"></button></div>
+      <div id="pInvite"></div>
     </div>
-    <div class="row"><button class="btn b-dark" id="reloadLogs">🔄 تازہ کریں</button></div>
-  </div>
+    <div class="card c-blue">
+      <h3 data-i="parentList"></h3>
+      <div class="tw" id="pList"></div>
+    </div>
+  </section>
+
+  <!-- ٹیچرز -->
+  <section data-sec="teachers" hidden>
+    <div class="card c-green">
+      <h3 data-i="teacherTitle"></h3>
+      <p class="hint" data-i="teacherHint"></p>
+      <div class="row">
+        <input id="tPhone" type="tel" data-ph="tPhonePh" style="flex:1;min-width:160px">
+        <input id="tName" data-ph="tNamePh" style="flex:1;min-width:160px">
+        <button class="btn ok" id="linkBtn" data-i="linkBtn"></button>
+      </div>
+    </div>
+    <div class="card c-amber">
+      <h3 data-i="teachersList"></h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th data-i="colName"></th><th data-i="colPhone"></th><th data-i="colStatus"></th><th data-i="colPerm"></th><th data-i="colToggle"></th></tr></thead>
+          <tbody id="tTb"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ریکارڈ -->
+  <section data-sec="logs" hidden>
+    <div class="card c-pink">
+      <h3 data-i="logsTitle"></h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th data-i="colTime"></th><th data-i="colUser"></th><th data-i="colMod"></th><th data-i="colAct"></th><th data-i="colDetail"></th></tr></thead>
+          <tbody id="lTb"></tbody>
+        </table>
+      </div>
+      <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn dark" id="reloadLogs" data-i="refresh"></button></div>
+    </div>
+  </section>
 </div>
 
 <div id="modal" class="modal" hidden>
   <div class="mbox">
     <h3 id="mT"></h3>
     <div id="mB"></div>
-    <div class="ma"><button class="btn b-dark" id="mC">بند کریں</button></div>
+    <div class="ma"><button class="btn dark" id="mC" data-i="close"></button></div>
   </div>
 </div>
 
@@ -108,11 +170,84 @@ const DOMAIN = '@suffah.com';
 const ADMIN_PHONE = '03467873220';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+let lang = localStorage.getItem('alang') || 'ur';
+let curTab = 'parents';
+
+const TX = {
+  ur: {
+    loginTitle: '🏫 ایڈمن لاگ اِن', loginHint: 'ایڈمن کا موبائل نمبر اور پاس ورڈ لکھیں',
+    loginBtn: '🔐 لاگ اِن', phonePh: 'ایڈمن کا موبائل نمبر', passPh: 'پاس ورڈ',
+    loginErr: 'موبائل نمبر یا پاس ورڈ غلط ہے', phoneInvalid: 'موبائل نمبر درست نہیں',
+    deniedMsg: 'یہ صفحہ صرف ایڈمن کے لیے ہے۔ آپ کے اکاؤنٹ کو ایڈمن کی اجازت نہیں۔',
+    logout: 'لاگ آؤٹ', attendance: '← حاضری', appTitle: 'ایڈمن پینل',
+    tabParents: '👨‍👩‍👧 والدین', tabTeachers: '👩‍🏫 ٹیچرز', tabLogs: '📜 ریکارڈ',
+    parentsTitle: '👨‍👩‍👧 والدین کا انتظام',
+    parentsHint: 'نیا والد: اکاؤنٹ، پاس ورڈ (123456) اور بچے کا جوڑ ایک ہی بار میں ہو جائے گا۔ پھر 📲 سے والد کو لنک بھیجیں۔',
+    pName: 'والد کا نام', pNamePh: 'مثلاً محمد داؤد خان', pPhone: 'والد کا موبائل', pPhonePh: '03xxxxxxxxx',
+    pAdm: 'بچے کا ایڈمیشن نمبر (اختیاری)', pAdmPh: 'مثلاً 1620',
+    addParent: '➕ والد شامل کریں', parentList: '📋 والدین کی فہرست',
+    colName: 'نام', colPhone: 'موبائل', colChildren: 'بچے', colStatus: 'حالت', colActions: 'عمل',
+    colPerm: 'اجازتیں', colToggle: 'فعال / بند', colTime: 'وقت', colUser: 'صارف', colMod: 'ماڈیول', colAct: 'عمل', colDetail: 'تفصیل',
+    active: 'فعال', off: 'بند', noParents: 'ابھی کوئی والد شامل نہیں',
+    inviteTitle: 'اب والد کو لنک بھیجیں', wa: 'WhatsApp',
+    resetPrompt: 'نیا پاس ورڈ (6 ہندسے)', childPrompt: 'بچے کا ایڈمیشن نمبر',
+    childLinked: '✅ بچہ جڑ گیا', parentAdded: '✅ والد شامل ہو گیا', statusChanged: '✅ حالت بدل گئی',
+    resetDone: '✅ پاس ورڈ ری سیٹ ہو گیا', nameReq: 'نام لکھیں', pinReq: '6 ہندسے لکھیں',
+    confirmOff: 'اس والد کو عارضی بند کریں؟', confirmOn: 'اس والد کو دوبارہ کھولیں؟',
+    teacherTitle: '➕ ٹیچر کو جوڑیں',
+    teacherHint: 'پہلے Supabase > Authentication > Users میں ٹیچر کا اکاؤنٹ بنائیں (Email: موبائل نمبر@suffah.com)۔ پھر یہاں موبائل اور نام لکھ کر جوڑیں۔',
+    tPhonePh: 'ٹیچر کا موبائل نمبر', tNamePh: 'ٹیچر کا نام', linkBtn: '🔗 جوڑیں',
+    teachersList: '👩‍🏫 ٹیچرز اور اجازتیں', permBtn: '🔐 اجازتیں', block: '⛔ بند کریں', unblock: '✅ کھولیں',
+    noTeachers: 'کوئی ٹیچر نہیں جوڑا گیا', teacherLinked: '✅ ٹیچر جوڑ دیا گیا',
+    confirmTOff: 'اس ٹیچر کو بند کریں؟', confirmTOn: 'اس ٹیچر کو دوبارہ کھولیں؟', changed: '✅ تبدیلی محفوظ',
+    permsFor: '🔐 اجازتیں', permHint: '"دیکھنا" سے صفحہ کھلے گا۔ "تبدیلی" سے ٹیچر ریکارڈ بدل سکے گا۔',
+    view: 'دیکھنا', edit: 'تبدیلی', save: '💾 محفوظ کریں', close: 'بند کریں',
+    permsSaved: '✅ اجازتیں محفوظ ہو گئیں',
+    logsTitle: '📜 ریکارڈ (آخری 100 تبدیلیاں)', refresh: '🔄 تازہ کریں', noLogs: 'کوئی ریکارڈ نہیں',
+    failed: 'ناکام', langBtn: 'English'
+  },
+  en: {
+    loginTitle: '🏫 Admin Login', loginHint: 'Enter admin mobile number and password',
+    loginBtn: '🔐 Login', phonePh: 'Admin mobile number', passPh: 'Password',
+    loginErr: 'Wrong mobile number or password', phoneInvalid: 'Invalid mobile number',
+    deniedMsg: 'This page is for admin only. Your account does not have admin access.',
+    logout: 'Logout', attendance: '← Attendance', appTitle: 'Admin Panel',
+    tabParents: '👨‍👩‍👧 Parents', tabTeachers: '👩‍🏫 Teachers', tabLogs: '📜 Records',
+    parentsTitle: '👨‍👩‍👧 Parent management',
+    parentsHint: 'New parent: account, password (123456) and child link are created in one step. Then send the link via 📲.',
+    pName: 'Parent name', pNamePh: 'e.g. Mohammed Daud Khan', pPhone: 'Parent mobile', pPhonePh: '03xxxxxxxxx',
+    pAdm: 'Child admission no (optional)', pAdmPh: 'e.g. 1620',
+    addParent: '➕ Add parent', parentList: '📋 Parent list',
+    colName: 'Name', colPhone: 'Mobile', colChildren: 'Children', colStatus: 'Status', colActions: 'Actions',
+    colPerm: 'Permissions', colToggle: 'Active / Off', colTime: 'Time', colUser: 'User', colMod: 'Module', colAct: 'Action', colDetail: 'Detail',
+    active: 'Active', off: 'Off', noParents: 'No parents added yet',
+    inviteTitle: 'Now send the link to the parent', wa: 'WhatsApp',
+    resetPrompt: 'New password (6 digits)', childPrompt: 'Child admission no',
+    childLinked: '✅ Child linked', parentAdded: '✅ Parent added', statusChanged: '✅ Status updated',
+    resetDone: '✅ Password reset', nameReq: 'Enter name', pinReq: 'Enter 6 digits',
+    confirmOff: 'Temporarily disable this parent?', confirmOn: 'Enable this parent again?',
+    teacherTitle: '➕ Link teacher',
+    teacherHint: 'First create the teacher account in Supabase > Authentication > Users (Email: mobile@suffah.com). Then enter mobile and name here.',
+    tPhonePh: 'Teacher mobile number', tNamePh: 'Teacher name', linkBtn: '🔗 Link',
+    teachersList: '👩‍🏫 Teachers and permissions', permBtn: '🔐 Permissions', block: '⛔ Disable', unblock: '✅ Enable',
+    noTeachers: 'No teacher linked', teacherLinked: '✅ Teacher linked',
+    confirmTOff: 'Disable this teacher?', confirmTOn: 'Enable this teacher again?', changed: '✅ Saved',
+    permsFor: '🔐 Permissions', permHint: '"View" opens the page. "Edit" lets the teacher change records.',
+    view: 'View', edit: 'Edit', save: '💾 Save', close: 'Close',
+    permsSaved: '✅ Permissions saved',
+    logsTitle: '📜 Records (last 100 changes)', refresh: '🔄 Refresh', noLogs: 'No records',
+    failed: 'Failed', langBtn: 'اردو'
+  }
+};
+const T = k => (TX[lang] && TX[lang][k]) || TX.ur[k] || k;
+
 const MODULES = [
-  ['attendance', 'حاضری'], ['fees', 'فیس وصولی'], ['bills', 'بل'], ['defaulters', 'ڈیفالٹرز'],
-  ['expenses', 'اخراجات'], ['settings', 'ترتیب'], ['admission', 'ایڈمیشن / طلباء'],
-  ['records', 'ریکارڈ / خارج'], ['reports', 'رپورٹس']
+  ['attendance', 'حاضری', 'Attendance'], ['fees', 'فیس وصولی', 'Fee collection'], ['bills', 'بل', 'Bills'],
+  ['defaulters', 'ڈیفالٹرز', 'Defaulters'], ['expenses', 'اخراجات', 'Expenses'], ['settings', 'ترتیب', 'Settings'],
+  ['admission', 'ایڈمیشن / طلباء', 'Admission / students'], ['records', 'ریکارڈ / خارج', 'Records / exits'],
+  ['reports', 'رپورٹس', 'Reports']
 ];
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function toast(msg, err = false) {
@@ -127,14 +262,55 @@ function normalizePK(num) {
   return d;
 }
 const isValidMobile = n => /^92\d{10}$/.test(normalizePK(n));
+const localNum = p => '0' + String(p).replace(/\D/g, '').slice(2);
 
-/* ---------- لاگ اِن اور ایڈمن کی جانچ ---------- */
+async function fn(body) {
+  const { data, error } = await sb.functions.invoke('parent-admin', { body });
+  if (error) {
+    let m = error.message;
+    try { const j = await error.context.json(); m = j.error || m; } catch (e) {}
+    return { ok: false, msg: m };
+  }
+  if (data && data.error) return { ok: false, msg: data.error };
+  return { ok: true, data };
+}
+
+/* ---------- زبان ---------- */
+function applyStatic() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+  document.body.style.direction = lang === 'ur' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i]').forEach(el => el.textContent = T(el.dataset.i));
+  document.querySelectorAll('[data-ph]').forEach(el => el.placeholder = T(el.dataset.ph));
+  document.querySelectorAll('[data-lang-toggle]').forEach(el => el.textContent = T('langBtn'));
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === curTab));
+  if (state.me) $('who').textContent = '👤 ' + ADMIN_PHONE;
+}
+function setLang(l) {
+  lang = l; localStorage.setItem('alang', l);
+  applyStatic(); renderInvite(null); loadAll();
+}
+document.querySelectorAll('[data-lang-toggle]').forEach(b => b.onclick = () => setLang(lang === 'ur' ? 'en' : 'ur'));
+const state = { me: null };
+
+/* ---------- ٹیبز ---------- */
+function showTab(t) {
+  curTab = t;
+  document.querySelectorAll('[data-sec]').forEach(s => s.hidden = s.dataset.sec !== t);
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  if (t === 'parents') loadParents();
+  if (t === 'teachers') loadTeachers();
+  if (t === 'logs') loadLogs();
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+/* ---------- لاگ اِن ---------- */
 $('lBtn').onclick = async () => {
   $('lMsg').textContent = '';
   const phone = normalizePK($('lPhone').value.trim());
-  if (!isValidMobile(phone)) return $('lMsg').textContent = 'موبائل نمبر درست نہیں';
+  if (!isValidMobile(phone)) return $('lMsg').textContent = T('phoneInvalid');
   const { error } = await sb.auth.signInWithPassword({ email: phone + DOMAIN, password: $('lPass').value });
-  if (error) $('lMsg').textContent = 'موبائل نمبر یا پاس ورڈ غلط ہے';
+  if (error) $('lMsg').textContent = T('loginErr');
 };
 $('lPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('lBtn').click(); });
 $('logout').onclick = () => sb.auth.signOut();
@@ -142,63 +318,120 @@ $('dLogout').onclick = () => sb.auth.signOut();
 
 async function handleSession(session) {
   if (!session) {
+    state.me = null;
     $('login').hidden = false; $('app').hidden = true; $('denied').hidden = true;
+    applyStatic();
     return;
   }
   const { data: prof } = await sb.from('user_profiles').select('*').eq('user_id', session.user.id).maybeSingle();
   if (!prof || prof.role !== 'admin' || !prof.is_active) {
+    state.me = null;
     $('login').hidden = true; $('app').hidden = true; $('denied').hidden = false;
+    applyStatic();
     return;
   }
+  state.me = { uid: session.user.id };
   $('login').hidden = true; $('denied').hidden = true; $('app').hidden = false;
-  $('who').textContent = '👤 ' + ADMIN_PHONE;
-  loadTeachers();
-  loadLogs();
+  applyStatic();
+  showTab(curTab);
 }
 
-/* ---------- ٹیچر کو جوڑنا ---------- */
+/* ---------- والدین ---------- */
+function inviteText(phone, name) {
+  const link = `${location.origin}/parent.html`;
+  const local = localNum(phone);
+  if (lang === 'ur') {
+    return `السلام علیکم ${name}!\nالصفہ پبلک ہائی اسکول کی پیرنٹ ایپ میں آپ کا اکاؤنٹ بن گیا ہے۔\n\nایپ کا لنک: ${link}\nموبائل نمبر: ${local}\nپاس ورڈ: 123456\n\nلاگ اِن کے بعد آپ ایپ میں اپنا پاس ورڈ خود بدل سکتے ہیں۔\n\nشکریہ، الصفہ پبلک ہائی اسکول`;
+  }
+  return `Assalam o Alaikum ${name}!\nYour parent account for AL SUFFAH PUBLIC HIGH SCHOOL is ready.\n\nApp link: ${link}\nMobile number: ${local}\nPassword: 123456\n\nAfter login you can change your password in the app.\n\nThank you, Al Suffah High School`;
+}
+function sendInvite(phone, name) {
+  window.open(`https://wa.me/${normalizePK(phone)}?text=${encodeURIComponent(inviteText(phone, name))}`, '_blank');
+}
+let lastInvite = null;
+function renderInvite(keep) {
+  if (!$('pInvite')) return;
+  if (!lastInvite) { $('pInvite').innerHTML = ''; return; }
+  $('pInvite').innerHTML = `<div class="invite"><b>${esc(T('inviteTitle'))}: ${esc(lastInvite.name)}</b><br>
+    <button class="btn wa sm" id="pWaNow" style="margin-top:8px">📲 ${esc(T('wa'))}</button></div>`;
+  $('pWaNow').onclick = () => sendInvite(lastInvite.phone, lastInvite.name);
+}
+
+$('pAdd').onclick = async () => {
+  const name = $('pName').value.trim();
+  const phone = normalizePK($('pPhone').value.trim());
+  const adm = $('pAdm').value.trim();
+  if (!name) return toast(T('nameReq'), true);
+  if (!isValidMobile(phone)) return toast(T('phoneInvalid'), true);
+  const r = await fn({ action: 'create', name, phone, adm });
+  if (!r.ok) return toast(T('failed') + ': ' + r.msg, true);
+  toast(T('parentAdded'));
+  lastInvite = { name, phone };
+  $('pName').value = ''; $('pPhone').value = ''; $('pAdm').value = '';
+  renderInvite(); loadParents();
+};
+
+async function loadParents() {
+  const { data, error } = await sb.rpc('admin_parent_list');
+  if (error) return $('pList').innerHTML = `<p class="msg">${esc(error.message)}</p>`;
+  const list = data || [];
+  $('pList').innerHTML = list.length ? `<table>
+    <thead><tr><th>${esc(T('colName'))}</th><th>${esc(T('colPhone'))}</th><th>${esc(T('colChildren'))}</th><th>${esc(T('colStatus'))}</th><th>${esc(T('colActions'))}</th></tr></thead>
+    <tbody>${list.map(p => `<tr>
+      <td><b>${esc(p.full_name || '—')}</b></td>
+      <td>${esc(p.phone || '')}</td>
+      <td style="text-align:start">${esc(p.children || '—')}</td>
+      <td><span class="chip ${p.is_active ? 'ok-chip' : 'bad-chip'}">${esc(p.is_active ? T('active') : T('off'))}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn sm wa" data-act="pInv" data-phone="${esc(p.phone)}" data-name="${esc(p.full_name || '')}">📲</button>
+        <button class="btn sm gold" data-act="pReset" data-uid="${p.user_id}">🔑</button>
+        <button class="btn sm ${p.is_active ? 'bad' : 'ok'}" data-act="pTog" data-uid="${p.user_id}" data-on="${p.is_active}">${p.is_active ? '⏸' : '▶'}</button>
+        <button class="btn sm blue" data-act="pChild" data-phone="${esc(p.phone)}">➕</button>
+      </td></tr>`).join('')}</tbody>
+  </table>` : `<p class="hint">${esc(T('noParents'))}</p>`;
+}
+
+/* ---------- ٹیچرز ---------- */
 $('linkBtn').onclick = async () => {
   const phone = normalizePK($('tPhone').value.trim());
   const name = $('tName').value.trim();
-  if (!isValidMobile(phone)) return toast('موبائل نمبر درست نہیں', true);
-  if (!name) return toast('نام لکھیں', true);
+  if (!isValidMobile(phone)) return toast(T('phoneInvalid'), true);
+  if (!name) return toast(T('nameReq'), true);
   const { error } = await sb.rpc('admin_link_teacher', { p_phone: phone.replace(/^92/, '0'), p_name: name });
-  if (error) return toast('ناکام: ' + error.message, true);
-  toast('✅ ٹیچر جوڑ دیا گیا');
+  if (error) return toast(T('failed') + ': ' + error.message, true);
+  toast(T('teacherLinked'));
   $('tPhone').value = ''; $('tName').value = '';
   loadTeachers();
 };
 
-/* ---------- ٹیچرز کی فہرست ---------- */
 async function loadTeachers() {
   const { data, error } = await sb.from('user_profiles').select('*').eq('role', 'teacher').order('phone');
   if (error) return toast(error.message, true);
   $('tTb').innerHTML = (data || []).map(t => `<tr>
     <td>${esc(t.full_name || '—')}</td>
     <td>${esc(t.phone)}</td>
-    <td>${t.is_active ? '✅ فعال' : '⛔ بند'}</td>
-    <td><button class="btn b-blue" data-act="perm" data-id="${t.user_id}" data-name="${esc(t.full_name || t.phone)}">🔐 اجازتیں</button></td>
-    <td><button class="btn ${t.is_active ? 'b-red' : 'b-green'}" data-act="toggle" data-id="${t.user_id}" data-on="${t.is_active}">${t.is_active ? '⛔ بند کریں' : '✅ کھولیں'}</button></td>
-  </tr>`).join('') || '<tr><td colspan="5">کوئی ٹیچر نہیں جوڑا گیا</td></tr>';
+    <td><span class="chip ${t.is_active ? 'ok-chip' : 'bad-chip'}">${esc(t.is_active ? T('active') : T('off'))}</span></td>
+    <td><button class="btn blue sm" data-act="perm" data-id="${t.user_id}" data-name="${esc(t.full_name || t.phone)}">${esc(T('permBtn'))}</button></td>
+    <td><button class="btn sm ${t.is_active ? 'bad' : 'ok'}" data-act="tToggle" data-id="${t.user_id}" data-on="${t.is_active}">${esc(t.is_active ? T('block') : T('unblock'))}</button></td>
+  </tr>`).join('') || `<tr><td colspan="5">${esc(T('noTeachers'))}</td></tr>`;
 }
 
 async function openPerms(userId, name) {
   const { data: rows } = await sb.from('user_module_permissions').select('*').eq('user_id', userId);
   const map = new Map((rows || []).map(r => [r.module, r]));
-  $('mT').textContent = '🔐 اجازتیں: ' + name;
-  $('mB').innerHTML = `<p class="hint">"دیکھنا" سے صفحہ کھلے گا۔ "تبدیلی" سے ٹیچر ریکارڈ بدل سکے گا۔</p>
-    <table><thead><tr><th>ماڈیول</th><th>دیکھنا</th><th>تبدیلی</th></tr></thead><tbody>
-    ${MODULES.map(([k, label]) => {
+  $('mT').textContent = T('permsFor') + ': ' + name;
+  $('mB').innerHTML = `<p class="hint">${esc(T('permHint'))}</p>
+    <table><thead><tr><th>${esc(T('colMod'))}</th><th>${esc(T('view'))}</th><th>${esc(T('edit'))}</th></tr></thead><tbody>
+    ${MODULES.map(([k, ur, en]) => {
       const r = map.get(k) || {};
-      return `<tr><td>${label}</td>
+      return `<tr><td>${esc(lang === 'ur' ? ur : en)}</td>
         <td><input type="checkbox" data-mod="${k}" data-f="view" ${r.can_view ? 'checked' : ''}></td>
         <td><input type="checkbox" data-mod="${k}" data-f="edit" ${r.can_edit ? 'checked' : ''}></td></tr>`;
     }).join('')}
     </tbody></table>
-    <div class="ma"><button class="btn b-green" data-act="savePerm" data-id="${userId}">💾 محفوظ کریں</button></div>`;
+    <div class="ma"><button class="btn ok" data-act="savePerm" data-id="${userId}">${esc(T('save'))}</button></div>`;
   $('modal').hidden = false;
 }
-
 async function savePerms(userId) {
   const rows = MODULES.map(([k]) => {
     const v = document.querySelector(`input[data-mod="${k}"][data-f="view"]`).checked;
@@ -206,21 +439,19 @@ async function savePerms(userId) {
     return { user_id: userId, module: k, can_view: v || e, can_edit: e };
   });
   const { error } = await sb.from('user_module_permissions').upsert(rows, { onConflict: 'user_id,module' });
-  if (error) return toast('ناکام: ' + error.message, true);
+  if (error) return toast(T('failed') + ': ' + error.message, true);
   await sb.from('activity_logs').insert({ module: 'admin', action: 'permissions', detail: 'اجازتیں تبدیل: ' + userId });
-  toast('✅ اجازتیں محفوظ ہو گئیں');
+  toast(T('permsSaved'));
   $('modal').hidden = true;
   loadLogs();
 }
-
 async function toggleTeacher(userId, currentlyOn) {
-  if (!confirm(currentlyOn ? 'اس ٹیچر کو بند کریں؟' : 'اس ٹیچر کو دوبارہ کھولیں؟')) return;
+  if (!confirm(currentlyOn ? T('confirmTOff') : T('confirmTOn'))) return;
   const { error } = await sb.from('user_profiles').update({ is_active: !currentlyOn }).eq('user_id', userId);
-  if (error) return toast('ناکام: ' + error.message, true);
+  if (error) return toast(T('failed') + ': ' + error.message, true);
   await sb.from('activity_logs').insert({ module: 'admin', action: currentlyOn ? 'disable' : 'enable', detail: userId });
-  toast('✅ تبدیلی محفوظ');
-  loadTeachers();
-  loadLogs();
+  toast(T('changed'));
+  loadTeachers(); loadLogs();
 }
 
 /* ---------- ریکارڈ ---------- */
@@ -232,24 +463,56 @@ async function loadLogs() {
     <td>${esc((l.user_id || '').slice(0, 8))}</td>
     <td>${esc(l.module || '—')}</td>
     <td>${esc(l.action || '—')}</td>
-    <td>${esc(l.detail || '—')}</td></tr>`).join('') || '<tr><td colspan="5">کوئی ریکارڈ نہیں</td></tr>';
+    <td>${esc(l.detail || '—')}</td></tr>`).join('') || `<tr><td colspan="5">${esc(T('noLogs'))}</td></tr>`;
 }
 $('reloadLogs').onclick = loadLogs;
 
 /* ---------- ایونٹس ---------- */
-document.addEventListener('click', e => {
+async function loadAll() {
+  if (!state.me) return;
+  if (curTab === 'parents') loadParents();
+  if (curTab === 'teachers') loadTeachers();
+  if (curTab === 'logs') loadLogs();
+}
+document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]');
   if (!b) return;
   const a = b.dataset.act;
-  if (a === 'perm') openPerms(b.dataset.id, b.dataset.name);
-  if (a === 'savePerm') savePerms(b.dataset.id);
-  if (a === 'toggle') toggleTeacher(b.dataset.id, b.dataset.on === 'true');
+  if (a === 'perm') return openPerms(b.dataset.id, b.dataset.name);
+  if (a === 'savePerm') return savePerms(b.dataset.id);
+  if (a === 'tToggle') return toggleTeacher(b.dataset.id, b.dataset.on === 'true');
+  if (a === 'pInv') return sendInvite(b.dataset.phone, b.dataset.name);
+  if (a === 'pReset') {
+    const pin = prompt(T('resetPrompt'), '123456');
+    if (!pin) return;
+    if (!/^\d{6}$/.test(pin.trim())) return toast(T('pinReq'), true);
+    const r = await fn({ action: 'reset', uid: b.dataset.uid, pin: pin.trim() });
+    return toast(r.ok ? T('resetDone') : T('failed') + ': ' + r.msg, !r.ok);
+  }
+  if (a === 'pTog') {
+    const on = b.dataset.on === 'true';
+    if (!confirm(on ? T('confirmOff') : T('confirmOn'))) return;
+    const { error } = await sb.rpc('admin_set_parent_active', { p_uid: b.dataset.uid, p_on: !on });
+    if (error) return toast(T('failed') + ': ' + error.message, true);
+    toast(T('statusChanged'));
+    return loadParents();
+  }
+  if (a === 'pChild') {
+    const adm = prompt(T('childPrompt'));
+    if (!adm) return;
+    const { error } = await sb.rpc('admin_link_parent_student', { p_phone: b.dataset.phone, p_adm: adm.trim() });
+    if (error) return toast(T('failed') + ': ' + error.message, true);
+    toast(T('childLinked'));
+    return loadParents();
+  }
 });
 $('mC').onclick = () => $('modal').hidden = true;
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') $('modal').hidden = true; });
 
+applyStatic();
 sb.auth.getSession().then(({ data }) => handleSession(data.session));
 sb.auth.onAuthStateChange((_e, session) => handleSession(session));
 </script>
-  <script src="nav.js"></script>
+<script src="nav.js"></script>
 </body>
 </html>

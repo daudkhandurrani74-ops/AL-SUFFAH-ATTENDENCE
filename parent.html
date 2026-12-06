@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#4c1d95">
-<title>پیرنٹ ایپ – AL SUFFAH PUBLIC HIGH SCHOOL</title>
-<link rel="manifest" href="data:application/manifest+json,{}">
+<title>Parent App – AL SUFFAH PUBLIC HIGH SCHOOL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -19,63 +18,75 @@ OneSignalDeferred.push(async function (OneSignal) {
 });
 </script>
 <style>
-:root{--p:#4f46e5;--p2:#7c3aed;--bg:#f4f6ff;--card:#fff;--txt:#0f172a;--mut:#64748b;--line:#e2e8f0;--ok:#059669;--bad:#dc2626;--r:16px}
+:root{--bg:#f3f5ff;--card:#fff;--txt:#0f172a;--mut:#64748b;--line:#e2e8f0;--ok:#059669;--bad:#dc2626;--warn:#d97706;--r:18px}
 @media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#151c33;--txt:#e5e7eb;--mut:#94a3b8;--line:#263252}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;padding-bottom:84px}
-header{background:linear-gradient(135deg,#4c1d95,#1d4ed8,#0891b2);color:#fff;padding:16px 16px 22px;border-radius:0 0 24px 24px;box-shadow:0 10px 30px rgba(76,29,149,.35)}
-.hd-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.school{font-weight:800;font-size:17px;letter-spacing:.5px}
-.who{font-size:12px;opacity:.9}
-.btn{border:none;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 4px 12px rgba(79,70,229,.35)}
+body{margin:0;font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;padding-bottom:88px}
+header{background:linear-gradient(135deg,#4c1d95,#7c3aed,#2563eb,#0891b2);color:#fff;padding:16px 16px 26px;border-radius:0 0 26px 26px;box-shadow:0 12px 30px rgba(76,29,149,.35)}
+.hd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.school{font-weight:800;font-size:17px;letter-spacing:.4px}
+.who{font-size:12px;opacity:.92;margin-top:3px}
+.btn{border:none;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#6366f1,#8b5cf6);box-shadow:0 4px 12px rgba(99,102,241,.35);font-family:inherit}
 .btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.5}
 .btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
 .btn.ok{background:linear-gradient(135deg,#10b981,#047857)}
-.btn.bad{background:linear-gradient(135deg,#ef4444,#991b1b)}
+.btn.bad{background:linear-gradient(135deg,#f43f5e,#be123c)}
+.btn.gold{background:linear-gradient(135deg,#f59e0b,#b45309)}
+.btn.wa{background:linear-gradient(135deg,#25d366,#128c7e)}
 .btn.dark{background:linear-gradient(135deg,#475569,#1e293b)}
-.bell{position:relative;background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer}
+.bell{position:relative;background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:50%;width:42px;height:42px;font-size:18px;cursor:pointer}
 .bell .b{position:absolute;top:-4px;left:-4px;background:#ef4444;color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;font-weight:800}
 .bell.ring{animation:ring .8s}
 @keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}
-main{max-width:920px;margin:-14px auto 0;padding:0 12px}
-.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(15,23,42,.06);border:1px solid var(--line)}
-h2{margin:0;font-size:20px}h3{margin:0 0 10px;font-size:17px}
+main{max-width:940px;margin:-16px auto 0;padding:0 12px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 8px 22px rgba(15,23,42,.07);border:1px solid var(--line);border-top:4px solid var(--acc,#6366f1)}
+.c-green{--acc:#10b981}.c-blue{--acc:#0ea5e9}.c-amber{--acc:#f59e0b}.c-pink{--acc:#ec4899}.c-purple{--acc:#8b5cf6}.c-red{--acc:#f43f5e}.c-teal{--acc:#14b8a6}
+h2{margin:0;font-size:20px}h3{margin:0 0 10px;font-size:17px}h4{margin:12px 0 6px}
 .sub{color:var(--mut);font-size:13px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}
 input,select,textarea{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;background:var(--card);color:var(--txt);font-family:inherit;margin-bottom:8px}
 label{font-size:13px;color:var(--mut);font-weight:700}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:600px){.grid2{grid-template-columns:1fr}}
-.avatar{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;background:linear-gradient(135deg,#f59e0b,#ec4899)}
+.avatar{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;background:linear-gradient(135deg,#f59e0b,#ec4899,#8b5cf6)}
 .hero{display:flex;gap:12px;align-items:center}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
-.kpi{background:linear-gradient(135deg,rgba(79,70,229,.08),rgba(8,145,178,.08));border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
-.kpi b{display:block;font-size:20px}.kpi span{font-size:12px;color:var(--mut)}
-.kpi.danger{background:rgba(220,38,38,.08)}.kpi.ok{background:rgba(5,150,105,.08)}
-.notice{background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.3);color:var(--bad);padding:10px 12px;border-radius:12px;font-weight:700;margin:10px 0}
-.item{border-right:4px solid var(--p);padding:10px 12px;background:var(--bg);border-radius:12px;margin-bottom:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0}
+.kpi{border-radius:16px;padding:14px 10px;text-align:center;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+.kpi b{display:block;font-size:21px}.kpi span{font-size:12px;opacity:.95}
+.k1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+.k2{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
+.k3{background:linear-gradient(135deg,#f43f5e,#be123c)}
+.k4{background:linear-gradient(135deg,#10b981,#047857)}
+.k5{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.notice{background:linear-gradient(135deg,#fee2e2,#fecaca);border:1px solid #fca5a5;color:#991b1b;padding:10px 12px;border-radius:12px;font-weight:700;margin:10px 0}
+.invite{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border:1px solid #86efac;color:#14532d;padding:12px;border-radius:12px;margin:10px 0}
+.item{border-inline-start:5px solid var(--acc,#6366f1);padding:10px 12px;background:var(--bg);border-radius:12px;margin-bottom:8px}
 .item .t{font-weight:700}.item .d{font-size:12px;color:var(--mut)}
-.chip{display:inline-block;background:rgba(79,70,229,.12);color:var(--p);padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.chip{display:inline-block;background:rgba(99,102,241,.14);color:#4338ca;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.ok-chip{background:rgba(16,185,129,.16);color:#047857}
+.bad-chip{background:rgba(244,63,94,.14);color:#be123c}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
-th{color:var(--mut);font-weight:700}
+th{color:#fff;background:linear-gradient(90deg,#6366f1,#8b5cf6);font-weight:700}
+tr:nth-child(even) td{background:rgba(99,102,241,.04)}
 .danger-t{color:var(--bad)}.ok-t{color:var(--ok)}
 .week,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
 .week div{font-size:11px;color:var(--mut);font-weight:700}
 .cell{aspect-ratio:1/1;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px;border:1px solid var(--line)}
 .cell.blank{background:transparent;border:none}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:12px;color:var(--mut)}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-left:4px;vertical-align:middle}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -6px 20px rgba(15,23,42,.08)}
-nav button{flex:0 0 auto;min-width:64px;background:none;border:none;color:var(--mut);font-size:12px;font-weight:700;padding:6px 8px;border-radius:12px;cursor:pointer}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-start:4px;vertical-align:middle}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -8px 22px rgba(15,23,42,.1)}
+nav button{flex:0 0 auto;min-width:66px;background:none;border:none;color:var(--c,#64748b);font-size:12px;font-weight:700;padding:6px 8px;border-radius:12px;cursor:pointer;font-family:inherit}
 nav button .i{display:block;font-size:20px}
-nav button.on{color:var(--p);background:rgba(79,70,229,.1)}
-.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#6f42c1,#0d6efd,#0dcaf0)}
-.lc{width:min(380px,100%);background:var(--card);border-radius:22px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+nav button.on{background:color-mix(in srgb,var(--c) 16%,transparent)}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#6f42c1,#2563eb,#0dcaf0)}
+.lc{width:min(380px,100%);background:var(--card);border-radius:24px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .msg{color:var(--bad);font-weight:700;min-height:18px}
+.warn{color:var(--bad);font-weight:700}
 #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 #toast.show{opacity:1}#toast.err{background:var(--bad)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:12px;z-index:50}
@@ -87,21 +98,22 @@ nav button.on{color:var(--p);background:rgba(79,70,229,.1)}
 
 <div id="login" class="login" hidden>
   <div class="lc">
+    <div class="row" style="justify-content:flex-end"><button class="btn sm dark" id="langBtn1">English</button></div>
     <h2 style="text-align:center;color:#4c1d95">🏫 AL SUFFAH</h2>
-    <p class="sub" style="text-align:center">والدین کی ایپ میں خوش آمدید</p>
-    <label>موبائل نمبر / Mobile</label>
+    <p class="sub" style="text-align:center" id="loginSub"></p>
+    <label id="lblPhone"></label>
     <input id="lPhone" type="tel" placeholder="03001234567">
-    <label>پاس ورڈ / Password</label>
+    <label id="lblPass"></label>
     <input id="lPass" type="password" placeholder="••••••">
-    <button class="btn" id="lBtn" style="width:100%">🔐 لاگ اِن / Login</button>
+    <button class="btn" id="lBtn" style="width:100%"></button>
     <p id="lMsg" class="msg"></p>
   </div>
 </div>
 
 <div id="denied" class="login" hidden>
   <div class="lc" style="text-align:center">
-    <p class="msg">اس اکاؤنٹ کو اجازت نہیں۔ اسکول سے رابطہ کریں۔</p>
-    <button class="btn dark" id="dOut">لاگ آؤٹ</button>
+    <p class="msg" id="deniedMsg"></p>
+    <button class="btn dark" id="dOut"></button>
   </div>
 </div>
 
@@ -112,39 +124,31 @@ nav button.on{color:var(--p);background:rgba(79,70,229,.1)}
         <div class="school">🏫 AL SUFFAH PUBLIC HIGH SCHOOL</div>
         <div class="who" id="who"></div>
       </div>
-      <div class="row" style="gap:8px">
-        <button class="bell" id="bell" title="اطلاعات / Notifications">🔔<span class="b" id="badge" hidden>0</span></button>
-        <button class="btn sm dark" id="logout">Logout</button>
+      <div class="row" style="gap:8px;margin:0">
+        <button class="btn sm dark" id="langBtn">English</button>
+        <button class="bell" id="bell" title="Notifications">🔔<span class="b" id="badge" hidden>0</span></button>
+        <button class="btn sm bad" id="logout">Logout</button>
       </div>
     </div>
   </header>
 
   <main>
     <div class="stuBar" id="stuBar" hidden>
-      <label>بچہ منتخب کریں / Select child</label>
+      <label id="lblChild"></label>
       <select id="stuSel"></select>
     </div>
-    <div class="card" id="empty" hidden>
-      <h3>کوئی بچہ منسلک نہیں</h3>
-      <p class="sub">آپ کے موبائل نمبر سے کوئی طالب علم نہیں ملا۔ براہ کرم اسکول کے دفتر سے رابطہ کریں۔</p>
+    <div class="card c-amber" id="empty" hidden>
+      <h3 id="emptyT"></h3>
+      <p class="sub" id="emptyS"></p>
     </div>
     <div id="view"></div>
   </main>
 
-  <nav>
-    <button data-tab="home" data-parent class="on"><span class="i">🏠</span>ہوم</button>
-    <button data-tab="att" data-parent><span class="i">📅</span>حاضری</button>
-    <button data-tab="fee" data-parent><span class="i">💰</span>فیس</button>
-    <button data-tab="hw" data-parent><span class="i">📚</span>ہوم ورک</button>
-    <button data-tab="rem" data-parent><span class="i">📝</span>ریمارکس</button>
-    <button data-tab="res" data-parent><span class="i">🏆</span>رزلٹ</button>
-    <button data-tab="ann" data-parent><span class="i">📢</span>اعلانات</button>
-    <button data-tab="staff" data-staff hidden><span class="i">⚙️</span>اسٹاف</button>
-  </nav>
+  <nav id="nav"></nav>
 </div>
 
 <div id="modal" class="modal" hidden>
-  <div class="mbox"><div id="mB"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn dark" id="mC">بند کریں</button></div></div>
+  <div class="mbox"><div id="mB"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn dark" id="mC">✖</button></div></div>
 </div>
 <div id="toast"></div>
 
@@ -155,6 +159,8 @@ const DOMAIN = '@suffah.com';
 const SUFFIX = 'suffah';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+let lang = localStorage.getItem('plang') || 'ur';
+const L = (ur, en) => lang === 'ur' ? ur : en;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -165,13 +171,39 @@ const fd = s => { if (!s) return '—'; const [y, m, d] = String(s).slice(0, 10)
 const fdt = s => { if (!s) return '—'; const d = new Date(s); return `${fd(iso(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const MU = ['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'];
 const ME = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD_UR = ['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'];
+const WD_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const isOpen = v => Number(v.fee_year) === 2000 && Number(v.fee_month) === 1;
-const monthLabel = v => isOpen(v) ? 'پچھلا بقایا (افتتاحی) / Previous due' : `${MU[v.fee_month-1]} ${v.fee_year} (${ME[v.fee_month-1]})`;
+const monthLabel = v => isOpen(v) ? L('پچھلا بقایا (افتتاحی)', 'Previous due (opening)') : L(`${MU[v.fee_month-1]} ${v.fee_year}`, `${ME[v.fee_month-1]} ${v.fee_year}`);
 const normalizePK = num => { let d = String(num ?? '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '92' + d.slice(1); else if (d.length === 10 && d.startsWith('3')) d = '92' + d; return d; };
-const ST = { P: ['حاضر', '#059669'], A: ['غیر حاضر', '#dc2626'], L: ['چھٹی', '#d97706'], T: ['لیٹ', '#ea580c'] };
-const CAT = { homework: 'ہوم ورک نہیں', copy: 'کاپی نامکمل', book: 'کتاب / کاپی نہیں لایا', uniform: 'وردی نہیں', shoes: 'مقررہ جوتے نہیں', cleanliness: 'صفائی', property: 'املاک کو نقصان', other: 'دیگر' };
+const isValidMobile = n => /^92\d{10}$/.test(normalizePK(n));
+const localNum = p => '0' + String(p).replace(/\D/g, '').slice(2);
+const ST = {
+  P: { ur: 'حاضر', en: 'Present', c: '#10b981' },
+  A: { ur: 'غیر حاضر', en: 'Absent', c: '#ef4444' },
+  L: { ur: 'چھٹی', en: 'Leave', c: '#f59e0b' },
+  T: { ur: 'لیٹ', en: 'Late', c: '#f97316' }
+};
+const stLabel = k => L(ST[k].ur, ST[k].en);
+const CAT = {
+  homework: ['ہوم ورک نہیں', 'Homework not done'], copy: ['کاپی نامکمل', 'Copy incomplete'],
+  book: ['کتاب / کاپی نہیں لایا', 'Book / copy not brought'], uniform: ['وردی نہیں', 'Uniform not worn'],
+  shoes: ['مقررہ جوتے نہیں', 'School shoes not worn'], cleanliness: ['صفائی', 'Cleanliness'],
+  property: ['املاک کو نقصان', 'Damage to property'], other: ['دیگر', 'Other']
+};
+const catLabel = c => CAT[c] ? L(CAT[c][0], CAT[c][1]) : c;
 const grade = p => p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B' : p >= 60 ? 'C' : p >= 50 ? 'D' : 'F';
 const EMPTY = { att: [], fee: [], pay: [], al: [], hw: [], rem: [], res: [], ann: [] };
+const TABS = [
+  { k: 'home', ic: '🏠', ur: 'ہوم', en: 'Home', c: '#6366f1' },
+  { k: 'att', ic: '📅', ur: 'حاضری', en: 'Attendance', c: '#10b981' },
+  { k: 'fee', ic: '💰', ur: 'فیس', en: 'Fees', c: '#f59e0b' },
+  { k: 'hw', ic: '📚', ur: 'ہوم ورک', en: 'Homework', c: '#0ea5e9' },
+  { k: 'rem', ic: '📝', ur: 'ریمارکس', en: 'Remarks', c: '#ec4899' },
+  { k: 'res', ic: '🏆', ur: 'رزلٹ', en: 'Results', c: '#8b5cf6' },
+  { k: 'ann', ic: '📢', ur: 'اعلانات', en: 'Notices', c: '#f43f5e' }
+];
+const STAFF_TAB = { k: 'staff', ic: '⚙️', ur: 'اسٹاف', en: 'Staff', c: '#475569' };
 
 const state = { me: null, students: [], cur: null, tab: 'home', data: { ...EMPTY }, month: null, staffData: null, badge: 0 };
 const curStu = () => state.students.find(s => s.id === state.cur) || {};
@@ -190,15 +222,40 @@ function beep() {
 }
 function show(id) { ['login', 'denied', 'app'].forEach(x => $(x).hidden = x !== id); }
 
+function applyStatic() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+  document.body.style.direction = lang === 'ur' ? 'rtl' : 'ltr';
+  ['langBtn', 'langBtn1'].forEach(id => $(id).textContent = lang === 'ur' ? 'English' : 'اردو');
+  $('loginSub').textContent = L('والدین اور اسٹاف کی ایپ', 'Parent & staff app');
+  $('lblPhone').textContent = L('موبائل نمبر', 'Mobile number');
+  $('lblPass').textContent = L('پاس ورڈ (6 ہندسے)', 'Password (6 digits)');
+  $('lBtn').textContent = '🔐 ' + L('لاگ اِن', 'Login');
+  $('deniedMsg').textContent = L('اس اکاؤنٹ کو اجازت نہیں۔ اسکول سے رابطہ کریں۔', 'Access not allowed. Please contact the school.');
+  $('dOut').textContent = L('لاگ آؤٹ', 'Logout');
+  $('lblChild').textContent = L('بچہ منتخب کریں', 'Select child');
+  $('emptyT').textContent = L('کوئی بچہ منسلک نہیں', 'No child linked');
+  $('emptyS').textContent = L('آپ کے نمبر سے کوئی طالب علم نہیں ملا۔ اسکول سے رابطہ کریں۔', 'No student found for your number. Please contact the school.');
+  $('logout').textContent = L('لاگ آؤٹ', 'Logout');
+  $('mC').textContent = L('بند کریں', 'Close');
+  if (state.me) $('who').textContent = '👤 ' + (state.me.name || state.me.phone) + ' · ' + (state.me.role === 'parent' ? L('والد', 'Parent') : L('اسٹاف', 'Staff'));
+}
+function applyLang() {
+  localStorage.setItem('plang', lang);
+  applyStatic(); renderNav(); render();
+}
+$('langBtn').onclick = () => { lang = lang === 'ur' ? 'en' : 'ur'; applyLang(); };
+$('langBtn1').onclick = () => { lang = lang === 'ur' ? 'en' : 'ur'; applyLang(); };
+
 /* ---------- لاگ اِن ---------- */
 $('lBtn').onclick = async () => {
   $('lMsg').textContent = '';
   const phone = normalizePK($('lPhone').value.trim());
-  if (!/^92\d{10}$/.test(phone)) { $('lMsg').textContent = 'موبائل نمبر درست نہیں'; return; }
-  const email = phone + DOMAIN, pass = $('lPass').value;
+  if (!isValidMobile(phone)) { $('lMsg').textContent = L('موبائل نمبر درست نہیں', 'Invalid mobile number'); return; }
+  const email = phone + DOMAIN, pass = $('lPass').value.trim();
   let { error } = await sb.auth.signInWithPassword({ email, password: pass + SUFFIX });
   if (error) ({ error } = await sb.auth.signInWithPassword({ email, password: pass }));
-  if (error) $('lMsg').textContent = 'موبائل نمبر یا پاس ورڈ غلط ہے';
+  if (error) $('lMsg').textContent = L('موبائل نمبر یا پاس ورڈ غلط ہے', 'Wrong mobile number or password');
 };
 $('lPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('lBtn').click(); });
 $('logout').onclick = () => sb.auth.signOut();
@@ -208,28 +265,25 @@ let bootSeq = 0;
 sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => handle(session), 0); });
 async function handle(session) {
   const my = ++bootSeq;
-  if (!session) { show('login'); return; }
+  if (!session) { show('login'); applyStatic(); return; }
   const { data: p, error } = await sb.from('user_profiles').select('role,full_name,phone,is_active')
     .eq('user_id', session.user.id).maybeSingle();
   if (my !== bootSeq) return;
-  if (error || !p || !p.is_active || !['parent', 'admin', 'teacher'].includes(p.role)) { show('denied'); return; }
+  if (error || !p || !p.is_active || !['parent', 'admin', 'teacher'].includes(p.role)) { show('denied'); applyStatic(); return; }
   state.me = { uid: session.user.id, name: p.full_name || '', phone: p.phone, role: p.role };
   state.staffData = null;
-  $('who').textContent = '👤 ' + (p.full_name || p.phone) + (p.role === 'parent' ? ' · والد / Parent' : ' · اسٹاف');
   show('app');
-  const isParent = p.role === 'parent';
-  document.querySelectorAll('[data-parent]').forEach(b => b.hidden = !isParent);
-  document.querySelectorAll('[data-staff]').forEach(b => b.hidden = isParent);
-  $('stuBar').hidden = !isParent;
-  setTab(isParent ? 'home' : 'staff');
-  if (isParent) {
+  state.tab = p.role === 'parent' ? 'home' : 'staff';
+  $('stuBar').hidden = p.role !== 'parent';
+  applyStatic(); renderNav();
+  if (p.role === 'parent') {
     registerPush(session.user.id);
     await loadStudents();
     startPoll();
-  }
+  } else render();
 }
 
-/* ---------- OneSignal: والد کی شناخت اور اطلاع کی اجازت ---------- */
+/* ---------- OneSignal ---------- */
 function registerPush(uid) {
   window.pendingLoginUid = uid;
   if (window.OS) {
@@ -238,7 +292,19 @@ function registerPush(uid) {
   }
 }
 
-/* ---------- ڈیٹا لوڈ ---------- */
+/* ---------- Edge Function ---------- */
+async function fn(body) {
+  const { data, error } = await sb.functions.invoke('parent-admin', { body });
+  if (error) {
+    let m = error.message;
+    try { const j = await error.context.json(); m = j.error || m; } catch (e) {}
+    return { ok: false, msg: m };
+  }
+  if (data && data.error) return { ok: false, msg: data.error };
+  return { ok: true, data };
+}
+
+/* ---------- ڈیٹا ---------- */
 async function loadStudents() {
   const { data, error } = await sb.rpc('parent_students');
   if (error) { toast(error.message, true); return; }
@@ -280,25 +346,26 @@ $('stuSel').onchange = async e => {
 };
 
 /* ---------- ٹیبز ---------- */
+function renderNav() {
+  const list = state.me && state.me.role === 'parent' ? TABS : [STAFF_TAB];
+  $('nav').innerHTML = list.map(t => `<button data-tab="${t.k}" style="--c:${t.c}" class="${state.tab === t.k ? 'on' : ''}"><span class="i">${t.ic}</span>${L(t.ur, t.en)}</button>`).join('');
+  $('nav').querySelectorAll('button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+}
 function setTab(t) {
   state.tab = t;
-  document.querySelectorAll('nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   if (t === 'ann') { state.badge = 0; updBell(); }
-  render();
+  renderNav(); render();
 }
-document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 function render() {
   const map = { home: renderHome, att: renderAtt, fee: renderFee, hw: renderHw, rem: renderRem, res: renderRes, ann: renderAnn, staff: renderStaff };
   (map[state.tab] || renderHome)();
 }
-function listHw(rows) {
-  return rows.length ? rows.map(h => `<div class="item"><div class="t">${esc(h.subject)} <span class="chip">${fd(h.hw_date)}</span></div><div>${esc(h.task)}</div></div>`).join('')
-    : '<p class="sub">کوئی ہوم ورک نہیں</p>';
-}
-function listAnn(rows) {
-  return rows.length ? rows.map(a => `<div class="item"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div><div class="d">${fdt(a.created_at)}</div></div>`).join('')
-    : '<p class="sub">کوئی اعلان نہیں</p>';
-}
+const listHw = rows => rows.length
+  ? rows.map(h => `<div class="item" style="--acc:#0ea5e9"><div class="t">${esc(h.subject)} <span class="chip">${fd(h.hw_date)}</span></div><div>${esc(h.task)}</div></div>`).join('')
+  : `<p class="sub">${L('کوئی ہوم ورک نہیں', 'No homework')}</p>`;
+const listAnn = rows => rows.length
+  ? rows.map(a => `<div class="item" style="--acc:#f43f5e"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div><div class="d">${fdt(a.created_at)}</div></div>`).join('')
+  : `<p class="sub">${L('کوئی اعلان نہیں', 'No notices')}</p>`;
 
 /* ---------- ہوم ---------- */
 function renderHome() {
@@ -311,21 +378,35 @@ function renderHome() {
   const due = d.fee.reduce((a, v) => a + Number(v.outstanding || 0), 0);
   const todayHw = d.hw.filter(h => String(h.hw_date).slice(0, 10) === todayISO()).length;
   $('view').innerHTML = `
-    <div class="card">
+    <div class="card c-purple">
       <div class="hero">
         <div class="avatar">${esc((s.name || '?')[0])}</div>
-        <div><h2>${esc(s.name)}</h2><div class="sub">${esc(s.class_name || '')}${s.section ? ' · ' + esc(s.section) : ''} · ${esc(s.admission_no)}${s.roll_number ? ' · رول ' + esc(s.roll_number) : ''}</div></div>
+        <div><h2>${esc(s.name)}</h2>
+          <div class="sub">${esc(s.class_name || '')}${s.section ? ' · ' + esc(s.section) : ''} · ${esc(s.admission_no)}${s.roll_number ? ' · ' + L('رول', 'Roll') + ' ' + esc(s.roll_number) : ''}</div></div>
       </div>
       <div class="kpis">
-        <div class="kpi"><b>${pct}%</b><span>حاضری (اس مہینے)</span></div>
-        <div class="kpi"><b>${c.A}</b><span>غیر حاضر (اس مہینے)</span></div>
-        <div class="kpi ${due > 0 ? 'danger' : 'ok'}"><b>${money(due)}</b><span>کل بقایا / Balance</span></div>
-        <div class="kpi"><b>${todayHw}</b><span>آج کا ہوم ورک</span></div>
+        <div class="kpi k1"><b>${pct}%</b><span>${L('حاضری (اس مہینے)', 'Attendance (this month)')}</span></div>
+        <div class="kpi k2"><b>${c.A}</b><span>${L('غیر حاضر (اس مہینے)', 'Absent (this month)')}</span></div>
+        <div class="kpi ${due > 0 ? 'k3' : 'k4'}"><b>${money(due)}</b><span>${L('کل بقایا', 'Total balance')}</span></div>
+        <div class="kpi k5"><b>${todayHw}</b><span>${L('آج کا ہوم ورک', "Today's homework")}</span></div>
       </div>
-      ${due > 0 ? `<div class="notice">⚠️ بقایا ${money(due)} روپے ہے۔ براہ کرم جلد ادائیگی کریں۔</div>` : ''}
+      ${due > 0 ? `<div class="notice">⚠️ ${L(`بقایا ${money(due)} روپے ہے۔ براہ کرم جلد ادائیگی کریں۔`, `Outstanding balance: Rs. ${money(due)}. Please pay soon.`)}</div>` : ''}
     </div>
-    <div class="card"><h3>📚 تازہ ہوم ورک</h3>${listHw(d.hw.slice(0, 3))}</div>
-    <div class="card"><h3>📢 تازہ اعلانات</h3>${listAnn(d.ann.slice(0, 3))}</div>`;
+    <div class="card c-blue"><h3>📚 ${L('تازہ ہوم ورک', 'Latest homework')}</h3>${listHw(d.hw.slice(0, 3))}</div>
+    <div class="card c-red"><h3>📢 ${L('تازہ اعلانات', 'Latest notices')}</h3>${listAnn(d.ann.slice(0, 3))}</div>
+    <div class="card c-teal">
+      <h3>🔑 ${L('پاس ورڈ بدلیں', 'Change password')}</h3>
+      <p class="sub">${L('نیا 6 ہندسوں کا پاس ورڈ لکھیں (مثلاً 482910)۔', 'Enter a new 6-digit password (e.g. 482910).')}</p>
+      <div class="row"><input id="newPin" inputmode="numeric" maxlength="6" placeholder="••••••" style="max-width:240px"><button class="btn ok" id="pinSave">${L('محفوظ کریں', 'Save')}</button></div>
+    </div>`;
+  $('pinSave').onclick = async () => {
+    const pin = $('newPin').value.trim();
+    if (!/^\d{6}$/.test(pin)) return toast(L('6 ہندسے لکھیں', 'Enter 6 digits'), true);
+    const r = await fn({ action: 'self', pin });
+    if (!r.ok) return toast(r.msg, true);
+    $('newPin').value = '';
+    toast(L('✅ پاس ورڈ بدل گیا', '✅ Password changed'));
+  };
 }
 
 /* ---------- حاضری ---------- */
@@ -339,23 +420,23 @@ function renderAtt() {
   let cells = ''; for (let i = 0; i < first; i++) cells += '<div class="cell blank"></div>';
   for (let d = 1; d <= days; d++) {
     const k = `${y}-${pad(m)}-${pad(d)}`, st = map.get(k);
-    cells += `<div class="cell" style="${st ? `background:${ST[st][1]};color:#fff;border-color:transparent` : ''}" title="${st ? ST[st][0] : ''}">${d}</div>`;
+    cells += `<div class="cell" style="${st ? `background:${ST[st].c};color:#fff;border-color:transparent` : ''}" title="${st ? stLabel(st) : ''}">${d}</div>`;
   }
   const rows = state.data.att.filter(a => String(a.att_date).startsWith(state.month));
   const c = { P: 0, A: 0, L: 0, T: 0 }; rows.forEach(a => { if (c[a.status] != null) c[a.status]++; });
   const pct = rows.length ? Math.round(c.P / rows.length * 100) : 0;
-  $('view').innerHTML = `<div class="card">
-    <div class="row"><h3>📅 حاضری / Attendance</h3>
+  $('view').innerHTML = `<div class="card c-green">
+    <div class="row"><h3>📅 ${L('حاضری', 'Attendance')}</h3>
       <select id="mSel" style="width:auto">${months.map(x => `<option value="${x}" ${x === state.month ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
-    <div class="week">${['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'].map(w => `<div>${w}</div>`).join('')}</div>
+    <div class="week">${(lang === 'ur' ? WD_UR : WD_EN).map(w => `<div>${w}</div>`).join('')}</div>
     <div class="grid" style="margin-top:6px">${cells}</div>
-    <div class="legend">${Object.keys(ST).map(k => `<span><i style="background:${ST[k][1]}"></i>${ST[k][0]}</span>`).join('')}</div>
+    <div class="legend">${Object.keys(ST).map(k => `<span><i style="background:${ST[k].c}"></i>${stLabel(k)}</span>`).join('')}</div>
     <div class="kpis">
-      <div class="kpi"><b>${c.P}</b><span>حاضر</span></div>
-      <div class="kpi"><b>${c.A}</b><span>غیر حاضر</span></div>
-      <div class="kpi"><b>${c.L}</b><span>چھٹی</span></div>
-      <div class="kpi"><b>${c.T}</b><span>لیٹ</span></div>
-      <div class="kpi"><b>${pct}%</b><span>حاضری کی شرح</span></div>
+      <div class="kpi k4"><b>${c.P}</b><span>${stLabel('P')}</span></div>
+      <div class="kpi k3"><b>${c.A}</b><span>${stLabel('A')}</span></div>
+      <div class="kpi k5"><b>${c.L}</b><span>${stLabel('L')}</span></div>
+      <div class="kpi k2"><b>${c.T}</b><span>${stLabel('T')}</span></div>
+      <div class="kpi k1"><b>${pct}%</b><span>${L('حاضری کی شرح', 'Attendance rate')}</span></div>
     </div></div>`;
   $('mSel').onchange = e => { state.month = e.target.value; renderAtt(); };
 }
@@ -371,7 +452,7 @@ function renderFee() {
     <td>${money(Number(v.sibling_discount || 0) + Number(v.concession || 0))}</td><td>${money(v.fine)}</td>
     <td>${money(v.credit_applied)}</td><td><b>${money(v.amount_due)}</b></td><td>${money(v.paid)}</td>
     <td class="${Number(v.outstanding) > 0 ? 'danger-t' : 'ok-t'}"><b>${money(v.outstanding)}</b></td>
-    <td><button class="btn sm" data-bill="${v.id}">🖨 بل / PDF</button></td></tr>`).join('');
+    <td><button class="btn sm" data-bill="${v.id}">🖨 ${L('بل', 'Bill')}</button></td></tr>`).join('');
   const pRows = pays.map(p => {
     const parts = al.filter(a => a.payment_id === p.id).map(a => {
       const v = rows.find(x => x.id === a.voucher_id);
@@ -381,22 +462,22 @@ function renderFee() {
       <td>${esc(p.receipt_no || '')}</td><td style="text-align:start;font-size:12px">${parts || '—'}</td></tr>`;
   }).join('');
   $('view').innerHTML = `
-    <div class="card">
-      <h3>💰 فیس کا حال / Fee status</h3>
+    <div class="card c-amber">
+      <h3>💰 ${L('فیس کا حال', 'Fee status')}</h3>
       <div class="kpis">
-        <div class="kpi"><b>${money(billed)}</b><span>اس سال کا واجب</span></div>
-        <div class="kpi ok"><b>${money(paid)}</b><span>ادا شدہ</span></div>
-        <div class="kpi ${due > 0 ? 'danger' : 'ok'}"><b>${money(due)}</b><span>باقی بقایا</span></div>
+        <div class="kpi k1"><b>${money(billed)}</b><span>${L('واجب (کل)', 'Total billed')}</span></div>
+        <div class="kpi k4"><b>${money(paid)}</b><span>${L('ادا شدہ', 'Paid')}</span></div>
+        <div class="kpi ${due > 0 ? 'k3' : 'k4'}"><b>${money(due)}</b><span>${L('باقی بقایا', 'Balance')}</span></div>
       </div>
       <div class="tw"><table>
-        <tr><th>مہینہ / Month</th><th>فیس</th><th>رعایت</th><th>جرمانہ</th><th>ایڈوانس</th><th>واجب</th><th>ادا</th><th>باقی</th><th>بل</th></tr>
-        ${vRows || '<tr><td colspan="9">کوئی ووچر نہیں</td></tr>'}
+        <tr><th>${L('مہینہ', 'Month')}</th><th>${L('فیس', 'Fee')}</th><th>${L('رعایت', 'Discount')}</th><th>${L('جرمانہ', 'Fine')}</th><th>${L('ایڈوانس', 'Advance')}</th><th>${L('واجب', 'Payable')}</th><th>${L('ادا', 'Paid')}</th><th>${L('باقی', 'Balance')}</th><th></th></tr>
+        ${vRows || `<tr><td colspan="9">${L('کوئی ووچر نہیں', 'No vouchers')}</td></tr>`}
       </table></div>
     </div>
-    <div class="card"><h3>🧾 ادائیگیاں / Payments</h3>
+    <div class="card c-pink"><h3>🧾 ${L('ادائیگیاں', 'Payments')}</h3>
       <div class="tw"><table>
-        <tr><th>تاریخ اور وقت</th><th>رقم</th><th>طریقہ</th><th>رسید</th><th>کن مہینوں میں</th></tr>
-        ${pRows || '<tr><td colspan="5">ابھی کوئی ادائیگی نہیں</td></tr>'}
+        <tr><th>${L('تاریخ اور وقت', 'Date & time')}</th><th>${L('رقم', 'Amount')}</th><th>${L('طریقہ', 'Method')}</th><th>${L('رسید', 'Receipt')}</th><th>${L('کن مہینوں میں', 'For months')}</th></tr>
+        ${pRows || `<tr><td colspan="5">${L('ابھی کوئی ادائیگی نہیں', 'No payments yet')}</td></tr>`}
       </table></div>
     </div>`;
 }
@@ -408,78 +489,90 @@ function printBill(id) {
     return `<tr><td>${p ? fdt(p.paid_at) : '—'}</td><td>${p ? esc(p.receipt_no) : '—'}</td><td>${money(a.amount)}</td></tr>`;
   }).join('');
   const w = window.open('', '_blank');
-  if (!w) return toast('پاپ اپ کی اجازت دیں', true);
-  w.document.write(`<!DOCTYPE html><html dir="rtl" lang="ur"><head><meta charset="UTF-8"><title>Fee Bill</title>
+  if (!w) return toast(L('پاپ اپ کی اجازت دیں', 'Please allow pop-ups'), true);
+  w.document.write(`<!DOCTYPE html><html dir="${lang === 'ur' ? 'rtl' : 'ltr'}" lang="${lang}"><head><meta charset="UTF-8"><title>Fee Bill</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
   <style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;color:#111}h2{text-align:center;margin:0}
   .sub{text-align:center;font-size:12px}table{width:100%;border-collapse:collapse;margin:10px 0}
   td,th{border:1px solid #888;padding:6px;text-align:center;font-size:13px}.tot td{font-weight:bold;background:#eee}
   @page{size:A4;margin:10mm}</style></head><body>
   <h2>AL SUFFAH PUBLIC HIGH SCHOOL / الصفہ پبلک ہائی اسکول</h2>
-  <div class="sub">Daraban Kalan, District D.I. Khan · اسٹوڈنٹ کاپی / Student copy</div>
-  <table><tr><td>نام / Name</td><td>${esc(s.name)}</td><td>ایڈمیشن / Adm</td><td>${esc(s.admission_no)}</td></tr>
-  <tr><td>کلاس / Class</td><td>${esc(s.class_name || '')}</td><td>مہینہ / Month</td><td>${esc(monthLabel(v))}</td></tr></table>
+  <div class="sub">Daraban Kalan, District D.I. Khan · ${L('اسٹوڈنٹ کاپی', 'Student copy')}</div>
+  <table><tr><td>${L('نام', 'Name')}</td><td>${esc(s.name)}</td><td>${L('ایڈمیشن', 'Adm')}</td><td>${esc(s.admission_no)}</td></tr>
+  <tr><td>${L('کلاس', 'Class')}</td><td>${esc(s.class_name || '')}</td><td>${L('مہینہ', 'Month')}</td><td>${esc(monthLabel(v))}</td></tr></table>
   <table>
-    <tr><td>ماہانہ فیس / Monthly fee</td><td>${money(v.base_fee)}</td></tr>
-    <tr><td>بہن/بھائی رعایت / Sibling</td><td>- ${money(v.sibling_discount)}</td></tr>
-    <tr><td>خصوصی رعایت / Concession</td><td>- ${money(v.concession)}</td></tr>
-    <tr><td>جرمانہ / Fine</td><td>+ ${money(v.fine)}</td></tr>
-    <tr><td>ایڈوانس ایڈجسٹ / Advance</td><td>- ${money(v.credit_applied)}</td></tr>
-    <tr class="tot"><td>کل واجب / Payable</td><td>${money(v.amount_due)}</td></tr>
-    <tr><td>ادا شدہ / Paid</td><td>${money(v.paid)}</td></tr>
-    <tr class="tot"><td>باقی بقایا / Balance</td><td>${money(v.outstanding)}</td></tr>
+    <tr><td>${L('ماہانہ فیس', 'Monthly fee')}</td><td>${money(v.base_fee)}</td></tr>
+    <tr><td>${L('بہن/بھائی رعایت', 'Sibling discount')}</td><td>- ${money(v.sibling_discount)}</td></tr>
+    <tr><td>${L('خصوصی رعایت', 'Concession')}</td><td>- ${money(v.concession)}</td></tr>
+    <tr><td>${L('جرمانہ', 'Fine')}</td><td>+ ${money(v.fine)}</td></tr>
+    <tr><td>${L('ایڈوانس ایڈجسٹ', 'Advance adjusted')}</td><td>- ${money(v.credit_applied)}</td></tr>
+    <tr class="tot"><td>${L('کل واجب', 'Total payable')}</td><td>${money(v.amount_due)}</td></tr>
+    <tr><td>${L('ادا شدہ', 'Paid')}</td><td>${money(v.paid)}</td></tr>
+    <tr class="tot"><td>${L('باقی بقایا', 'Balance')}</td><td>${money(v.outstanding)}</td></tr>
   </table>
-  <table><tr><th>ادائیگی کا وقت / Date</th><th>رسید / Receipt</th><th>رقم / Amount</th></tr>${pays || '<tr><td colspan="3">—</td></tr>'}</table>
-  <p style="font-size:12px">چھپائی کی تاریخ: ${fd(todayISO())}</p>
+  <table><tr><th>${L('ادائیگی کا وقت', 'Date')}</th><th>${L('رسید', 'Receipt')}</th><th>${L('رقم', 'Amount')}</th></tr>${pays || '<tr><td colspan="3">—</td></tr>'}</table>
+  <p style="font-size:12px">${L('چھپائی کی تاریخ', 'Printed on')}: ${fd(todayISO())}</p>
   </body></html>`);
   w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 500);
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-bill]'); if (b) printBill(Number(b.dataset.bill));
-});
 
 /* ---------- ہوم ورک ---------- */
 function renderHw() {
   const groups = {};
   state.data.hw.forEach(h => { const k = String(h.hw_date).slice(0, 10); (groups[k] = groups[k] || []).push(h); });
   const html = Object.keys(groups).sort().reverse().map(k => `
-    <h3 style="margin-top:14px">${fd(k)}</h3>
-    ${groups[k].map(h => `<div class="item"><div class="t">${esc(h.subject)}</div><div>${esc(h.task)}</div></div>`).join('')}`).join('');
-  $('view').innerHTML = `<div class="card"><h3>📚 ہوم ورک / Homework</h3>${html || '<p class="sub">ابھی کوئی ہوم ورک نہیں</p>'}</div>`;
+    <h4>${fd(k)}</h4>
+    ${groups[k].map(h => `<div class="item" style="--acc:#0ea5e9"><div class="t">${esc(h.subject)}</div><div>${esc(h.task)}</div></div>`).join('')}`).join('');
+  $('view').innerHTML = `<div class="card c-blue"><h3>📚 ${L('ہوم ورک', 'Homework')}</h3>${html || `<p class="sub">${L('ابھی کوئی ہوم ورک نہیں', 'No homework yet')}</p>`}</div>`;
 }
 
 /* ---------- ریمارکس ---------- */
 function renderRem() {
   const rows = state.data.rem;
-  $('view').innerHTML = `<div class="card"><h3>📝 ریمارکس / Remarks</h3>${rows.length ? rows.map(r => `
-    <div class="item"><div class="t">${esc(CAT[r.category] || r.category)} ${r.subject ? `<span class="chip">${esc(r.subject)}</span>` : ''}</div>
-    ${r.detail ? `<div>${esc(r.detail)}</div>` : ''}<div class="d">${fd(r.remark_date)}</div></div>`).join('') : '<p class="sub">کوئی ریمارک نہیں</p>'}</div>`;
+  $('view').innerHTML = `<div class="card c-pink"><h3>📝 ${L('ریمارکس', 'Remarks')}</h3>${rows.length ? rows.map(r => `
+    <div class="item" style="--acc:#ec4899"><div class="t">${esc(catLabel(r.category))} ${r.subject ? `<span class="chip">${esc(r.subject)}</span>` : ''}</div>
+    ${r.detail ? `<div>${esc(r.detail)}</div>` : ''}<div class="d">${fd(r.remark_date)}</div></div>`).join('') : `<p class="sub">${L('کوئی ریمارک نہیں', 'No remarks')}</p>`}</div>`;
 }
 
 /* ---------- رزلٹ ---------- */
 function renderRes() {
   const byExam = {};
   state.data.res.forEach(r => { (byExam[r.exam] = byExam[r.exam] || []).push(r); });
-  const html = Object.keys(byExam).map(ex => {
+  const colors = ['#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'];
+  const html = Object.keys(byExam).map((ex, i) => {
     const list = byExam[ex];
     const tot = list.reduce((a, r) => a + Number(r.total_marks || 0), 0);
     const ob = list.reduce((a, r) => a + Number(r.obtained || 0), 0);
     const p = tot ? Math.round(ob / tot * 100) : 0;
-    return `<div class="card" style="margin:0 0 12px"><div class="row"><h3>${esc(ex)}</h3><span class="chip">${money(ob)} / ${money(tot)} · ${p}% · ${grade(p)}</span></div>
-      <div class="tw"><table><tr><th style="text-align:start">مضمون</th><th>حاصل</th><th>کل</th><th>%</th><th>گریڈ</th><th>تاریخ</th></tr>
-      ${list.map(r => { const pp = Number(r.total_marks) ? Math.round(r.obtained / r.total_marks * 100) : 0;
-        return `<tr><td style="text-align:start">${esc(r.subject)}</td><td>${money(r.obtained)}</td><td>${money(r.total_marks)}</td><td>${pp}%</td><td><b>${grade(pp)}</b></td><td>${fd(r.exam_date)}</td></tr>`; }).join('')}
+    return `<div class="card" style="--acc:${colors[i % colors.length]}">
+      <div class="row"><h3>${esc(ex)}</h3><span class="chip">${money(ob)} / ${money(tot)} · ${p}% · ${grade(p)}</span></div>
+      <div class="tw"><table>
+        <tr><th style="text-align:start">${L('مضمون', 'Subject')}</th><th>${L('حاصل', 'Obtained')}</th><th>${L('کل', 'Total')}</th><th>%</th><th>${L('گریڈ', 'Grade')}</th><th>${L('تاریخ', 'Date')}</th></tr>
+        ${list.map(r => { const pp = Number(r.total_marks) ? Math.round(r.obtained / r.total_marks * 100) : 0;
+          return `<tr><td style="text-align:start">${esc(r.subject)}</td><td>${money(r.obtained)}</td><td>${money(r.total_marks)}</td><td>${pp}%</td><td><b>${grade(pp)}</b></td><td>${fd(r.exam_date)}</td></tr>`; }).join('')}
       </table></div></div>`;
   }).join('');
-  $('view').innerHTML = `<h3 style="margin:4px 4px 10px">🏆 رزلٹ / Results</h3>${html || '<div class="card"><p class="sub">ابھی کوئی رزلٹ جاری نہیں ہوا</p></div>'}`;
+  $('view').innerHTML = `<h3 style="margin:4px 4px 10px">🏆 ${L('رزلٹ', 'Results')}</h3>${html || `<div class="card"><p class="sub">${L('ابھی کوئی رزلٹ جاری نہیں ہوا', 'No results published yet')}</p></div>`}`;
 }
 
 /* ---------- اعلانات ---------- */
 function renderAnn() {
-  $('view').innerHTML = `<div class="card"><h3>📢 اعلانات / Announcements</h3>${listAnn(state.data.ann)}</div>`;
+  $('view').innerHTML = `<div class="card c-red"><h3>📢 ${L('اعلانات', 'Notices')}</h3>${listAnn(state.data.ann)}</div>`;
 }
 
 /* ---------- اسٹاف ---------- */
+function inviteText(phone, name) {
+  const link = `${location.origin}/parent.html`;
+  const local = localNum(phone);
+  if (lang === 'ur') {
+    return `السلام علیکم ${name}!\nالصفہ پبلک ہائی اسکول کی پیرنٹ ایپ میں آپ کا اکاؤنٹ بن گیا ہے۔\n\nایپ کا لنک: ${link}\nموبائل نمبر: ${local}\nپاس ورڈ: 123456\n\nلاگ اِن کے بعد آپ ایپ میں اپنا پاس ورڈ خود بدل سکتے ہیں۔\n\nشکریہ، الصفہ پبلک ہائی اسکول`;
+  }
+  return `Assalam o Alaikum ${name}!\nYour parent account for AL SUFFAH PUBLIC HIGH SCHOOL is ready.\n\nApp link: ${link}\nMobile number: ${local}\nPassword: 123456\n\nAfter login you can change your password in the app.\n\nThank you, Al Suffah High School`;
+}
+function sendInvite(phone, name) {
+  window.open(`https://wa.me/${normalizePK(phone)}?text=${encodeURIComponent(inviteText(normalizePK(phone), name))}`, '_blank');
+}
+
 async function renderStaff() {
   if (!state.staffData) {
     const [c, s] = await Promise.all([
@@ -490,42 +583,47 @@ async function renderStaff() {
   }
   const { classes, students } = state.staffData;
   const isAdmin = state.me.role === 'admin';
-  $('view').innerHTML = `
-  <div class="card"><h3>📢 نیا اعلان / Publish announcement</h3>
-    <input id="aTitle" placeholder="عنوان / Title">
-    <textarea id="aBody" rows="3" placeholder="تفصیل / Details"></textarea>
+
+  const parentCard = isAdmin ? `
+  <div class="card c-purple">
+    <h3>👨‍👩‍👧 ${L('والدین کا انتظام', 'Parent management')}</h3>
+    <p class="sub">${L('نیا والد: اکاؤنٹ، پاس ورڈ (123456) اور بچے کا جوڑ ایک ہی بار میں ہو جائے گا۔', 'New parent: account, password (123456) and child link are created in one step.')}</p>
     <div class="grid2">
-      <div><label>کسے بھیجنا ہے / Audience</label>
-        <select id="aScope"><option value="all">تمام والدین / All parents</option><option value="class">ایک کلاس / One class</option><option value="student">ایک طالب علم / One student</option></select></div>
-      <div><label>کلاس / Class</label>
+      <input id="pName" placeholder="${L('والد کا نام', 'Parent name')}">
+      <input id="pPhone" inputmode="tel" placeholder="${L('موبائل 03...', 'Mobile 03...')}">
+    </div>
+    <input id="pAdm" placeholder="${L('بچے کا ایڈمیشن نمبر (اختیاری)', 'Child admission no (optional)')}">
+    <button class="btn" id="pAdd">➕ ${L('والد شامل کریں', 'Add parent')}</button>
+    <div id="pInvite"></div>
+    <h4>${L('والدین کی فہرست', 'Parent list')}</h4>
+    <div id="pList" class="tw"><p class="sub">${L('لوڈ ہو رہا ہے...', 'Loading...')}</p></div>
+  </div>` : '';
+
+  $('view').innerHTML = parentCard + `
+  <div class="card c-blue"><h3>📢 ${L('نیا اعلان', 'Publish notice')}</h3>
+    <input id="aTitle" placeholder="${L('عنوان', 'Title')}">
+    <textarea id="aBody" rows="3" placeholder="${L('تفصیل', 'Details')}"></textarea>
+    <div class="grid2">
+      <div><label>${L('کسے بھیجنا ہے', 'Audience')}</label>
+        <select id="aScope"><option value="all">${L('تمام والدین', 'All parents')}</option><option value="class">${L('ایک کلاس', 'One class')}</option><option value="student">${L('ایک طالب علم', 'One student')}</option></select></div>
+      <div><label>${L('کلاس', 'Class')}</label>
         <select id="aClass" disabled>${classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
     </div>
-    <label>طالب علم / Student</label>
+    <label>${L('طالب علم', 'Student')}</label>
     <select id="aStu" disabled>${students.map(s => `<option value="${s.id}">${esc(s.admission_no)} — ${esc(s.name)}</option>`).join('')}</select>
-    <button class="btn" id="aSend" style="margin-top:6px">📨 شائع کریں / Publish</button>
+    <button class="btn" id="aSend" style="margin-top:6px">📨 ${L('شائع کریں', 'Publish')}</button>
   </div>
-  <div class="card"><h3>🏆 رزلٹ درج کریں / Enter result</h3>
+  <div class="card c-amber"><h3>🏆 ${L('رزلٹ درج کریں', 'Enter result')}</h3>
     <div class="grid2">
-      <input id="rAdm" placeholder="ایڈمیشن نمبر / Adm no">
-      <input id="rExam" placeholder="امتحان / Exam (مثلاً First Term)">
-      <input id="rSub" placeholder="مضمون / Subject">
+      <input id="rAdm" placeholder="${L('ایڈمیشن نمبر', 'Adm no')}">
+      <input id="rExam" placeholder="${L('امتحان (مثلاً First Term)', 'Exam (e.g. First Term)')}">
+      <input id="rSub" placeholder="${L('مضمون', 'Subject')}">
       <input id="rDate" type="date" value="${todayISO()}">
-      <input id="rTot" type="number" min="1" value="100" placeholder="کل نمبر">
-      <input id="rObt" type="number" min="0" placeholder="حاصل نمبر">
+      <input id="rTot" type="number" min="1" value="100" placeholder="${L('کل نمبر', 'Total marks')}">
+      <input id="rObt" type="number" min="0" placeholder="${L('حاصل نمبر', 'Obtained')}">
     </div>
-    <button class="btn ok" id="rSave">💾 محفوظ کریں / Save result</button>
-  </div>
-  ${isAdmin ? `
-  <div class="card"><h3>👨‍👩‍👧 والد جوڑیں / Link parent</h3>
-    <p class="sub">پہلے Supabase Authentication میں والد کا اکاؤنٹ بنائیں (Email: 92XXXXXXXXXX@suffah.com)۔</p>
-    <div class="grid2"><input id="lpPhone" placeholder="والد کا موبائل 03..."><input id="lpName" placeholder="والد کا نام"></div>
-    <button class="btn" id="lpSave">🔗 والد جوڑیں</button>
-  </div>
-  <div class="card"><h3>🧒 بچہ جوڑیں / Link child</h3>
-    <p class="sub">عام طور پر بچہ خودکار جڑ جاتا ہے اگر والد کا WhatsApp نمبر وہی ہو۔ مختلف نمبر کے لیے یہاں جوڑیں۔</p>
-    <div class="grid2"><input id="lsPhone" placeholder="والد کا موبائل 03..."><input id="lsAdm" placeholder="ایڈمیشن نمبر"></div>
-    <button class="btn" id="lsSave">🔗 بچہ جوڑیں</button>
-  </div>` : ''}`;
+    <button class="btn ok" id="rSave">💾 ${L('محفوظ کریں', 'Save result')}</button>
+  </div>`;
 
   $('aScope').onchange = () => {
     const v = $('aScope').value;
@@ -533,43 +631,70 @@ async function renderStaff() {
   };
   $('aSend').onclick = async () => {
     const title = $('aTitle').value.trim(), body = $('aBody').value.trim(), scope = $('aScope').value;
-    if (!title) return toast('عنوان لکھیں', true);
+    if (!title) return toast(L('عنوان لکھیں', 'Enter a title'), true);
     const row = { title, body, created_by: state.me.uid,
       class_id: scope === 'class' ? Number($('aClass').value) : null,
       student_id: scope === 'student' ? Number($('aStu').value) : null };
     const { error } = await sb.from('announcements').insert(row);
-    if (error) return toast('ناکام: ' + error.message, true);
+    if (error) return toast(error.message, true);
     $('aTitle').value = ''; $('aBody').value = '';
-    toast('✅ اعلان شائع ہو گیا۔');
+    toast(L('✅ اعلان شائع ہو گیا', '✅ Notice published'));
   };
   $('rSave').onclick = async () => {
     const st = students.find(x => String(x.admission_no) === $('rAdm').value.trim());
-    if (!st) return toast('یہ ایڈمیشن نمبر نہیں ملا', true);
+    if (!st) return toast(L('یہ ایڈمیشن نمبر نہیں ملا', 'Admission no not found'), true);
     const obt = Number($('rObt').value), tot = Number($('rTot').value);
-    if (!$('rExam').value.trim() || !$('rSub').value.trim()) return toast('امتحان اور مضمون لکھیں', true);
-    if (!(tot > 0) || obt < 0 || obt > tot) return toast('نمبر درست نہیں', true);
+    if (!$('rExam').value.trim() || !$('rSub').value.trim()) return toast(L('امتحان اور مضمون لکھیں', 'Enter exam and subject'), true);
+    if (!(tot > 0) || obt < 0 || obt > tot) return toast(L('نمبر درست نہیں', 'Invalid marks'), true);
     const { error } = await sb.from('results').insert({
       student_id: st.id, exam: $('rExam').value.trim(), subject: $('rSub').value.trim(),
       exam_date: $('rDate').value || todayISO(), total_marks: tot, obtained: obt, created_by: state.me.uid });
-    if (error) return toast('ناکام: ' + error.message, true);
+    if (error) return toast(error.message, true);
     $('rObt').value = ''; $('rSub').value = '';
-    toast('✅ رزلٹ محفوظ ہو گیا');
+    toast(L('✅ رزلٹ محفوظ ہو گیا', '✅ Result saved'));
   };
   if (isAdmin) {
-    $('lpSave').onclick = async () => {
-      const { error } = await sb.rpc('admin_link_parent', { p_phone: $('lpPhone').value.trim(), p_name: $('lpName').value.trim() });
-      if (error) return toast(error.message, true);
-      toast('✅ والد جڑ گیا');
+    $('pAdd').onclick = async () => {
+      const name = $('pName').value.trim();
+      const phone = normalizePK($('pPhone').value.trim());
+      const adm = $('pAdm').value.trim();
+      if (!name) return toast(L('نام لکھیں', 'Enter name'), true);
+      if (!isValidMobile(phone)) return toast(L('موبائل نمبر درست نہیں', 'Invalid mobile'), true);
+      const r = await fn({ action: 'create', name, phone, adm });
+      if (!r.ok) return toast(r.msg, true);
+      toast(L('✅ والد شامل ہو گیا', '✅ Parent added'));
+      $('pInvite').innerHTML = `<div class="invite"><b>${L('اب والد کو لنک بھیجیں', 'Now send the link to the parent')}</b><br>
+        <button class="btn wa sm" id="pWaNow" style="margin-top:8px">📲 WhatsApp</button></div>`;
+      $('pWaNow').onclick = () => sendInvite(phone, name);
+      $('pName').value = ''; $('pPhone').value = ''; $('pAdm').value = '';
+      loadParents();
     };
-    $('lsSave').onclick = async () => {
-      const { error } = await sb.rpc('admin_link_parent_student', { p_phone: $('lsPhone').value.trim(), p_adm: $('lsAdm').value.trim() });
-      if (error) return toast(error.message, true);
-      toast('✅ بچہ جڑ گیا');
-    };
+    loadParents();
   }
 }
 
-/* ---------- نئی اطلاعات (ایپ کھلی ہو تو، ہر 30 سیکنڈ) ---------- */
+async function loadParents() {
+  const { data, error } = await sb.rpc('admin_parent_list');
+  if (!$('pList')) return;
+  if (error) { $('pList').innerHTML = `<p class="warn">${esc(error.message)}</p>`; return; }
+  const list = data || [];
+  $('pList').innerHTML = list.length ? `<table>
+    <tr><th>${L('نام', 'Name')}</th><th>${L('موبائل', 'Mobile')}</th><th>${L('بچے', 'Children')}</th><th>${L('حالت', 'Status')}</th><th>${L('عمل', 'Actions')}</th></tr>
+    ${list.map(p => `<tr>
+      <td><b>${esc(p.full_name || '—')}</b></td>
+      <td>${esc(p.phone || '')}</td>
+      <td style="text-align:start">${esc(p.children || '—')}</td>
+      <td><span class="chip ${p.is_active ? 'ok-chip' : 'bad-chip'}">${p.is_active ? L('فعال', 'Active') : L('بند', 'Off')}</span></td>
+      <td class="nw">
+        <button class="btn sm wa" data-inv="${esc(p.phone)}|${esc(p.full_name || '')}">📲</button>
+        <button class="btn sm gold" data-reset="${p.user_id}">🔑</button>
+        <button class="btn sm ${p.is_active ? 'bad' : 'ok'}" data-tog="${p.user_id}|${p.is_active ? 0 : 1}">${p.is_active ? '⏸' : '▶'}</button>
+        <button class="btn sm" data-addchild="${esc(p.phone)}">➕</button>
+      </td></tr>`).join('')}
+  </table>` : `<p class="sub">${L('ابھی کوئی والد شامل نہیں', 'No parents added yet')}</p>`;
+}
+
+/* ---------- نئی اطلاعات ---------- */
 let pollTimer = null;
 function updBell() { const b = $('badge'); b.hidden = !state.badge; b.textContent = state.badge; }
 async function checkUpdates() {
@@ -582,7 +707,7 @@ async function checkUpdates() {
     state.badge += data; updBell();
     $('bell').classList.remove('ring'); void $('bell').offsetWidth; $('bell').classList.add('ring');
     beep();
-    toast(`🔔 ${data} نیا پیغام / ${data} new update`);
+    toast(`🔔 ${data} ${L('نیا پیغام', 'new update')}`);
     await loadStudentData(); render();
   }
 }
@@ -595,9 +720,50 @@ function startPoll() {
 $('bell').onclick = () => {
   if (window.OS) {
     window.OS.Slidedown.promptPush();
-    toast('اطلاعات کی اجازت کی درخواست کھل گئی');
-  } else toast('اطلاعات کی سہولت ابھی لوڈ ہو رہی ہے');
+    toast(L('اطلاعات کی اجازت کی درخواست کھل گئی', 'Notification permission prompt opened'));
+  } else toast(L('اطلاعات کی سہولت ابھی لوڈ ہو رہی ہے', 'Notifications are loading'));
 };
+
+/* ---------- کلکس (تفویض شدہ) ---------- */
+document.addEventListener('click', async e => {
+  const bill = e.target.closest('[data-bill]');
+  if (bill) return printBill(Number(bill.dataset.bill));
+
+  const inv = e.target.closest('[data-inv]');
+  if (inv) {
+    const [phone, name] = inv.dataset.inv.split('|');
+    return sendInvite(phone, name);
+  }
+  const rs = e.target.closest('[data-reset]');
+  if (rs) {
+    const pin = prompt(L('نیا پاس ورڈ (6 ہندسے)', 'New password (6 digits)'), '123456');
+    if (!pin) return;
+    const r = await fn({ action: 'reset', uid: rs.dataset.reset, pin: pin.trim() });
+    return toast(r.ok ? L('✅ پاس ورڈ ری سیٹ ہو گیا', '✅ Password reset') : r.msg, !r.ok);
+  }
+  const tg = e.target.closest('[data-tog]');
+  if (tg) {
+    const [uid, on] = tg.dataset.tog.split('|');
+    const { error } = await sb.rpc('admin_set_parent_active', { p_uid: uid, p_on: on === '1' });
+    if (error) return toast(error.message, true);
+    toast(L('✅ حالت بدل گئی', '✅ Status updated'));
+    return loadParents();
+  }
+  const ac = e.target.closest('[data-addchild]');
+  if (ac) {
+    const adm = prompt(L('بچے کا ایڈمیشن نمبر', 'Child admission no'));
+    if (!adm) return;
+    const { error } = await sb.rpc('admin_link_parent_student', { p_phone: ac.dataset.addchild, p_adm: adm.trim() });
+    if (error) return toast(error.message, true);
+    toast(L('✅ بچہ جڑ گیا', '✅ Child linked'));
+    return loadParents();
+  }
+});
+
+/* ---------- مودال، زبان، شروع ---------- */
+$('mC').onclick = () => $('modal').hidden = true;
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') $('modal').hidden = true; });
+applyStatic();
 </script>
 </body>
 </html>

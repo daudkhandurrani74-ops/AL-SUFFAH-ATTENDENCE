@@ -178,7 +178,7 @@ function applyStatic() {
   $('lbPhone').textContent = L('موبائل نمبر', 'Mobile number');
   $('lbPass').textContent = L('پاس ورڈ (6 ہندسے)', 'Password (6 digits)');
   $('lBtn').textContent = '🔐 ' + L('لاگ اِن', 'Login');
-  $('dMsg').textContent = L('یہ ایپ صرف والدین کے لیے ہے۔ ایڈمن اور اسٹاف ایڈمن پینل استعمال کریں۔', 'This app is for parents only. Admin and staff use the admin panel.');
+  $('dMsg').textContent = L('یہ ایپ صرف والدین، ٹیچرز اور ایڈمن کے لیے ہے۔ اسکول سے رابطہ کریں۔', 'This app is for parents, teachers and admin only. Contact the school.');
   $('dOut').textContent = L('لاگ آؤٹ', 'Logout');
   $('logout').textContent = L('لاگ آؤٹ', 'Logout');
   $('lbChild').textContent = L('بچہ منتخب کریں', 'Select child');
@@ -186,13 +186,13 @@ function applyStatic() {
   $('emS').textContent = L('آپ کے نمبر سے کوئی طالب علم نہیں ملا۔ اسکول سے رابطہ کریں۔', 'No student found for your number. Contact the school.');
   $('mC').textContent = L('بند کریں', 'Close');
   $('installBtn').textContent = '📲 ' + L('ایپ انسٹال کریں', 'Install app');
-  if (state.me) $('who').textContent = '👤 ' + (state.me.name || state.me.phone) + ' · ' + L('والد', 'Parent');
+  if (state.me) $('who').textContent = '👤 ' + (state.me.name || state.me.phone) + ' · ' + L(state.me.role === 'parent' ? 'والد' : state.me.role === 'teacher' ? 'ٹیچر' : 'ایڈمن', state.me.role === 'parent' ? 'Parent' : state.me.role === 'teacher' ? 'Teacher' : 'Admin');
   renderNav();
 }
 function setLang(l) { lang = l; localStorage.setItem('plang', l); applyStatic(); render(); }
 $('lang0').onclick = $('lang1').onclick = () => setLang(lang === 'ur' ? 'en' : 'ur');
 
-/* ---------- انسٹال (Android / Desktop) ---------- */
+/* ---------- انسٹال ---------- */
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('installBtn').hidden = false; });
 $('installBtn').onclick = async () => {
@@ -221,13 +221,13 @@ async function handle(session) {
   if (!session) { state.me = null; show('login'); applyStatic(); return; }
   const { data: p } = await sb.from('user_profiles').select('role,full_name,phone,is_active').eq('user_id', session.user.id).maybeSingle();
   if (my !== bootSeq) return;
-  if (!p || !p.is_active || p.role !== 'parent') { show('denied'); applyStatic(); return; }
-  state.me = { uid: session.user.id, name: p.full_name || '', phone: p.phone };
-  state.tab = 'home';
+  if (!p || !p.is_active || !['parent', 'teacher', 'admin'].includes(p.role)) { show('denied'); applyStatic(); return; }
+  state.me = { uid: session.user.id, name: p.full_name || '', phone: p.phone, role: p.role };
+  state.tab = p.role === 'parent' ? 'home' : 'pw';
   show('app'); applyStatic();
   registerPush(session.user.id);
-  await loadStudents();
-  startPoll();
+  $('stuBar').hidden = p.role !== 'parent';
+  if (p.role === 'parent') { await loadStudents(); startPoll(); } else render();
 }
 
 /* ---------- OneSignal ---------- */
@@ -268,12 +268,13 @@ $('stuSel').onchange = async e => { state.cur = Number(e.target.value); localSto
 
 /* ---------- نیویگیشن ---------- */
 function renderNav() {
-  $('nav').innerHTML = TABS.map(t => `<button data-tab="${t.k}" style="--c:${t.c}" class="${state.tab === t.k ? 'on' : ''}"><span class="i">${t.ic}</span>${L(t.ur, t.en)}</button>`).join('');
+  const list = state.me && state.me.role === 'parent' ? TABS : TABS.filter(t => t.k === 'pw');
+  $('nav').innerHTML = list.map(t => `<button data-tab="${t.k}" style="--c:${t.c}" class="${state.tab === t.k ? 'on' : ''}"><span class="i">${t.ic}</span>${L(t.ur, t.en)}</button>`).join('');
   $('nav').querySelectorAll('button').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; if (b.dataset.tab === 'ann') { state.badge = 0; updBell(); } renderNav(); render(); });
 }
 function render() {
   const m = { home: rHome, att: rAtt, fee: rFee, hw: rHw, rem: rRem, res: rRes, ann: rAnn, pw: rPw };
-  (m[state.tab] || rHome)();
+  (m[state.tab] || rPw)();
 }
 const hwList = rows => rows.length ? rows.map(h => `<div class="item" style="--acc:#0ea5e9"><div class="t">${esc(h.subject)} <span class="chip">${fd(h.hw_date)}</span></div><div>${esc(h.task)}</div></div>`).join('') : `<p class="sub">${L('کوئی ہوم ورک نہیں', 'No homework')}</p>`;
 const annList = rows => rows.length ? rows.map(a => `<div class="item" style="--acc:#f43f5e"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div><div class="d">${fdt(a.created_at)}</div></div>`).join('') : `<p class="sub">${L('کوئی اعلان نہیں', 'No notices')}</p>`;
@@ -337,7 +338,7 @@ function rFee() {
   const billed = rows.filter(v => !isOpen(v)).reduce((a, v) => a + Number(v.amount_due || 0), 0);
   const paid = pays.reduce((a, p) => a + Number(p.amount || 0), 0);
   const due = rows.reduce((a, v) => a + Number(v.outstanding || 0), 0);
-  const vRows = rows.map(v => `<tr><td>${monthLabel(v)}</td><td>${money(v.base_fee)}</td><td>${money(Number(v.sibling_discount || 0) + Number(v.concession || 0))}</td><td>${money(v.fine)}</td><td><b>${money(v.amount_due)}</b></td><td>${money(v.paid)}</td><td class="${Number(v.outstanding) > 0 ? '' : ''}"><b>${money(v.outstanding)}</b></td><td><button class="btn sm gold" data-bill="${v.id}">🖨 ${L('بل', 'Bill')}</button></td></tr>`).join('');
+  const vRows = rows.map(v => `<tr><td>${monthLabel(v)}</td><td>${money(v.base_fee)}</td><td>${money(Number(v.sibling_discount || 0) + Number(v.concession || 0))}</td><td>${money(v.fine)}</td><td><b>${money(v.amount_due)}</b></td><td>${money(v.paid)}</td><td><b>${money(v.outstanding)}</b></td><td><button class="btn sm gold" data-bill="${v.id}">🖨 ${L('بل', 'Bill')}</button></td></tr>`).join('');
   const pRows = pays.map(p => {
     const parts = al.filter(a => a.payment_id === p.id).map(a => { const v = rows.find(x => x.id === a.voucher_id); return `${v ? monthLabel(v) : '—'}: ${money(a.amount)}`; }).join('<br>');
     return `<tr><td>${fdt(p.paid_at)}</td><td>${money(p.amount)}</td><td>${esc(p.method || '')}</td><td>${esc(p.receipt_no || '')}</td><td style="font-size:12px">${parts || '—'}</td></tr>`;
@@ -405,7 +406,7 @@ function rPw() {
 /* ---------- نئی اطلاعات (ہر 30 سیکنڈ) ---------- */
 function updBell() { $('badge').hidden = !state.badge; $('badge').textContent = state.badge; }
 async function checkUpdates() {
-  if (!state.me) return;
+  if (!state.me || state.me.role !== 'parent') return;
   const since = localStorage.getItem('pSince') || new Date(Date.now() - 864e5).toISOString();
   const { data, error } = await sb.rpc('parent_updates', { p_since: since });
   if (error || !data) return;

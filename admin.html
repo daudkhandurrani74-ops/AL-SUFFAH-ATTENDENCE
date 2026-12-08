@@ -14,19 +14,20 @@ body{font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:#
 .top{background:linear-gradient(135deg,#4c1d95,#7c3aed,#2563eb,#0891b2);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 10px 26px rgba(76,29,149,.3)}
 .top .school{font-size:18px;font-weight:800;text-align:center;margin-bottom:8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
 .who{font-size:12px;opacity:.92}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .tabs button{flex:1 1 auto;border:none;border-radius:14px;padding:11px 12px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;font-family:inherit;opacity:.72}
 .tabs button.on{opacity:1;box-shadow:0 6px 16px rgba(0,0,0,.2)}
-.t1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}.t2{background:linear-gradient(135deg,#f59e0b,#d97706)}.t3{background:linear-gradient(135deg,#0ea5e9,#0369a1)}.t4{background:linear-gradient(135deg,#ec4899,#be185d)}
+.t1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}.t2{background:linear-gradient(135deg,#f59e0b,#d97706)}.t3{background:linear-gradient(135deg,#0ea5e9,#0369a1)}.t4{background:linear-gradient(135deg,#ec4899,#be185d)}.t5{background:linear-gradient(135deg,#10b981,#047857)}
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 8px 22px rgba(15,23,42,.07);border:1px solid #e2e8f0;border-top:4px solid var(--acc,#6366f1)}
 .c-green{--acc:#10b981}.c-blue{--acc:#0ea5e9}.c-amber{--acc:#f59e0b}.c-pink{--acc:#ec4899}.c-purple{--acc:#8b5cf6}.c-red{--acc:#f43f5e}
 h3{margin:0 0 8px;font-size:16px}
 .hint{font-size:12px;color:#64748b;margin:4px 0 8px;line-height:1.7}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media(max-width:600px){.grid2{grid-template-columns:1fr}}
-input,select{padding:10px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;background:#fff;color:#0f172a;font-family:inherit;width:100%;margin-bottom:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:600px){.grid2,.grid3{grid-template-columns:1fr}}
+input,select,textarea{padding:10px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;background:#fff;color:#0f172a;font-family:inherit;width:100%;margin-bottom:6px}
+textarea{resize:vertical;min-height:90px}
 label{font-size:12px;color:#64748b;font-weight:700}
 .btn{border:none;color:#fff;background:linear-gradient(135deg,#6366f1,#8b5cf6);padding:9px 12px;border-radius:11px;cursor:pointer;font-weight:700;font-size:13px;box-shadow:0 4px 10px rgba(99,102,241,.3);font-family:inherit;white-space:nowrap}
 .btn:active{transform:translateY(1px)}
@@ -38,6 +39,7 @@ label{font-size:12px;color:#64748b;font-weight:700}
 .btn.wa{background:linear-gradient(135deg,#25d366,#128c7e)}
 .btn.blue{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
 .btn.dark{background:linear-gradient(135deg,#475569,#1e293b)}
+.btn.pink{background:linear-gradient(135deg,#ec4899,#be185d)}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid #e2e8f0;padding:8px 6px;text-align:center;vertical-align:middle}
@@ -46,14 +48,25 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
 .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .ok-chip{background:rgba(16,185,129,.16);color:#047857}
 .bad-chip{background:rgba(244,63,94,.14);color:#be123c}
+.warn-chip{background:rgba(245,158,11,.16);color:#b45309}
 .invite{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border:1px solid #86efac;color:#14532d;padding:12px;border-radius:12px;margin:10px 0}
 .progress{background:#ede9fe;border-radius:10px;padding:10px;font-weight:700;color:#4c1d95;margin:8px 0}
+.timing{background:linear-gradient(135deg,#ecfeff,#cffafe);border:2px solid #22d3ee;border-radius:14px;padding:12px}
 .msg{color:#dc2626;font-weight:700;min-height:18px}
+.preview{background:#fff7ed;border:2px dashed #fb923c;border-radius:14px;padding:14px;white-space:pre-wrap;font-size:15px;line-height:1.9;direction:rtl;min-height:120px}
+.preview.en{direction:ltr;text-align:left}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.stat{border-radius:14px;padding:12px;color:#fff;text-align:center;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.stat b{display:block;font-size:20px}.stat span{font-size:12px;opacity:.95}
+.s1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}.s2{background:linear-gradient(135deg,#10b981,#047857)}.s3{background:linear-gradient(135deg,#f59e0b,#d97706)}.s4{background:linear-gradient(135deg,#94a3b8,#475569)}.s5{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chk label{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:5px 8px;font-weight:700;color:#334155;display:flex;gap:4px;align-items:center}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-12px;background:linear-gradient(135deg,#6f42c1,#2563eb,#0dcaf0)}
 .lc{width:min(360px,92vw);display:grid;gap:10px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:10px;z-index:50}
 .mbox{background:#fff;border-radius:18px;padding:18px;width:min(640px,100%);max-height:90vh;overflow:auto}
 .ma{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap}
+[title]{cursor:help}
 #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#059669;color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:70;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 #toast.show{opacity:1}#toast.err{background:#dc2626}
 </style>
@@ -90,10 +103,11 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
   </div>
 
   <div class="tabs">
-    <button class="t1" data-tab="parents" data-i="tabParents"></button>
-    <button class="t4" data-tab="notices" data-i="tabNotices"></button>
-    <button class="t2" data-tab="teachers" data-i="tabTeachers"></button>
-    <button class="t3" data-tab="logs" data-i="tabLogs"></button>
+    <button class="t1" data-tab="parents" data-i="tabParents" title="tipTabParents"></button>
+    <button class="t4" data-tab="notices" data-i="tabNotices" title="tipTabNotices"></button>
+    <button class="t5" data-tab="timing" data-i="tabTiming" title="tipTabTiming"></button>
+    <button class="t2" data-tab="teachers" data-i="tabTeachers" title="tipTabTeachers"></button>
+    <button class="t3" data-tab="logs" data-i="tabLogs" title="tipTabLogs"></button>
   </div>
 
   <!-- والدین -->
@@ -101,10 +115,10 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
     <div class="card c-green">
       <h3 data-i="runTitle"></h3>
       <p class="hint" data-i="runHint"></p>
-      <div class="row" style="justify-content:flex-start">
-        <label data-i="runSel"></label>
-        <select id="runCls" style="width:auto;min-width:200px"></select>
-        <button class="btn ok" id="runBtn" data-i="runBtn" data-tip="tipRun"></button>
+      <div class="grid3">
+        <div><label data-i="runCls"></label><select id="runCls"></select></div>
+        <div><label data-i="runSec"></label><select id="runSec"></select></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn ok" id="runBtn" data-i="runBtn" title="tipRun" style="width:100%"></button></div>
       </div>
       <div id="runProg"></div>
       <div id="runRes"></div>
@@ -118,53 +132,121 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
       </div>
       <label data-i="pAdm"></label>
       <input id="pAdm" data-ph="pAdmPh">
-      <div class="ma" style="justify-content:flex-start"><button class="btn" id="pAdd" data-i="addParent"></button></div>
+      <div class="ma" style="justify-content:flex-start"><button class="btn" id="pAdd" data-i="addParent" title="tipAddParent"></button></div>
       <div id="pInvite"></div>
     </div>
 
     <div class="card c-blue">
       <div class="row" style="justify-content:space-between">
         <h3 data-i="listTitle"></h3>
-        <button class="btn wa" id="queueAll" data-i="queueAll" data-tip="tipQueue"></button>
+        <button class="btn wa" id="queueAll" data-i="queueAll" title="tipQueue"></button>
       </div>
       <p class="hint" data-i="queueHint"></p>
       <div class="tw" id="pList"></div>
     </div>
   </section>
 
-  <!-- اعلان اور رزلٹ -->
+  <!-- اعلانات -->
   <section data-sec="notices" hidden>
+    <div class="stats" id="annStats"></div>
+
     <div class="card c-red">
-      <h3 data-i="noticeTitle"></h3>
-      <p class="hint" data-i="autoHint"></p>
-      <input id="nTitle" data-ph="nTitlePh">
-      <textarea id="nBody" rows="3" data-ph="nBodyPh" style="width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:12px;font-family:inherit"></textarea>
-      <div class="grid2" style="margin-top:6px">
-        <div><label data-i="nScope"></label>
-          <select id="nScope">
-            <option value="all" data-i="scAll"></option>
-            <option value="class" data-i="scClass"></option>
-            <option value="student" data-i="scStu"></option>
-          </select></div>
-        <div><label data-i="nClass"></label><select id="nCls" disabled></select></div>
+      <h3 data-i="annTitle"></h3>
+      <p class="hint" data-i="annHint"></p>
+      <div class="grid2">
+        <div>
+          <label data-i="annCat" title="tipCat"></label>
+          <div class="row" style="justify-content:flex-start;flex-wrap:nowrap">
+            <select id="annCat" style="flex:1"></select>
+            <button class="btn sm" id="addCat" title="tipAddOpt">＋</button>
+          </div>
+        </div>
+        <div>
+          <label data-i="annOpt" title="tipOpt"></label>
+          <div class="row" style="justify-content:flex-start;flex-wrap:nowrap">
+            <select id="annOpt" style="flex:1"></select>
+            <button class="btn sm" id="addOpt" title="tipAddOpt">＋</button>
+            <button class="btn sm dark" id="editOpt" title="tipEditOpt">✏️</button>
+            <button class="btn sm bad" id="delOpt" title="tipDelOpt">🗑️</button>
+          </div>
+        </div>
       </div>
-      <label data-i="nStu"></label>
-      <select id="nStu" disabled></select>
-      <div class="ma" style="justify-content:flex-start"><button class="btn" id="nPublish" data-i="nPublish"></button></div>
+
+      <div class="grid2" id="fDates">
+        <div><label data-i="fDate"></label><input id="fDate" type="date"></div>
+        <div><label data-i="fDate2"></label><input id="fDate2" type="date"></div>
+      </div>
+      <div class="grid3" id="fTimes">
+        <div><label data-i="fOpen"></label><input id="fOpen" type="time"></div>
+        <div><label data-i="fClose"></label><input id="fClose" type="time"></div>
+        <div><label data-i="fTime"></label><input id="fTime" type="time"></div>
+      </div>
+      <div class="grid2" id="fMore">
+        <div><label data-i="fDay"></label><input id="fDay" data-ph="fDayPh"></div>
+        <div><label data-i="fReason"></label><input id="fReason" data-ph="fReasonPh"></div>
+      </div>
+
+      <div class="grid2">
+        <div><label data-i="annAud" title="tipAud"></label>
+          <select id="annAud">
+            <option value="all_parents" data-i="audAllP"></option>
+            <option value="all_students" data-i="audAllS"></option>
+            <option value="class" data-i="audClass"></option>
+            <option value="section" data-i="audSec"></option>
+          </select></div>
+        <div id="audBox"><label data-i="annClassSel"></label><select id="annClass"></select></div>
+      </div>
+      <div class="grid2">
+        <div><label data-i="annLang" title="tipLang"></label>
+          <select id="annLang"><option value="ur">اردو</option><option value="en">English</option></select></div>
+        <div><label data-i="annImg" title="tipImg"></label><input id="annImg" type="file" accept="image/*"></div>
+      </div>
+
+      <label data-i="annTitleL" title="tipTitle"></label>
+      <input id="annTitleIn" data-ph="annTitlePh">
+      <label data-i="annBodyL" title="tipBody"></label>
+      <textarea id="annBody" data-ph="annBodyPh"></textarea>
+
+      <div class="grid2">
+        <div><label data-i="annFrom" title="tipFrom"></label><input id="annFrom" type="datetime-local"></div>
+        <div><label data-i="annTo" title="tipTo"></label><input id="annTo" type="datetime-local"></div>
+      </div>
+
+      <label data-i="livePrev" title="tipLive"></label>
+      <div class="preview" id="preview"></div>
+
+      <div class="ma" style="justify-content:flex-start;flex-wrap:wrap">
+        <button class="btn" id="btnCopy" data-i="btnCopy" title="tipCopy"></button>
+        <button class="btn dark" id="btnCopyAll" data-i="btnCopyAll" title="tipCopyAll"></button>
+        <button class="btn gold" id="btnRegen" data-i="btnRegen" title="tipRegen"></button>
+        <button class="btn blue" id="btnDraft" data-i="btnDraft" title="tipDraft"></button>
+        <button class="btn ok" id="btnPublish" data-i="btnPublish" title="tipPublish"></button>
+        <button class="btn wa" id="btnWa" data-i="btnWa" title="tipWa"></button>
+      </div>
+      <p class="hint" data-i="noAutoSend"></p>
     </div>
 
     <div class="card c-amber">
-      <h3 data-i="resTitle"></h3>
-      <p class="hint" data-i="autoHint"></p>
-      <div class="grid2">
-        <input id="rAdm" data-ph="rAdmPh">
-        <input id="rExam" data-ph="rExamPh">
-        <input id="rSub" data-ph="rSubPh">
-        <input id="rDate" type="date">
-        <input id="rTot" type="number" min="1" value="100" data-ph="rTotPh">
-        <input id="rObt" type="number" min="0" data-ph="rObtPh">
+      <h3 data-i="histTitle"></h3>
+      <div class="tw" id="histTb"></div>
+    </div>
+  </section>
+
+  <!-- سکول ٹائمنگ -->
+  <section data-sec="timing" hidden>
+    <div class="card c-green">
+      <h3 data-i="timTitle"></h3>
+      <p class="hint" data-i="timHint"></p>
+      <div id="timView" class="timing"></div>
+      <div class="grid2" style="margin-top:10px">
+        <div><label data-i="tOpen" title="tipTOpen"></label><input id="tOpen" type="time"></div>
+        <div><label data-i="tClose" title="tipTClose"></label><input id="tClose" type="time"></div>
+        <div><label data-i="tFOpen" title="tipTFOpen"></label><input id="tFOpen" type="time"></div>
+        <div><label data-i="tFClose" title="tipTFClose"></label><input id="tFClose" type="time"></div>
       </div>
-      <button class="btn ok" id="rSave" data-i="rSave"></button>
+      <label data-i="tNoteUr"></label><input id="tNoteUr" data-ph="tNoteUrPh">
+      <label data-i="tNoteEn"></label><input id="tNoteEn" data-ph="tNoteEnPh">
+      <div class="ma" style="justify-content:flex-start"><button class="btn ok" id="tSave" data-i="tSave" title="tipTSave"></button></div>
     </div>
   </section>
 
@@ -224,10 +306,10 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let lang = localStorage.getItem('alang') || 'ur';
 let curTab = 'parents';
-const state = { me: null, classes: [], students: [], lastParents: [], lastInvite: null };
+const state = { me: null, classes: [], students: [], lastParents: [], lastInvite: null, opts: {}, editingAnn: null, timing: null };
 let runs = [], fails = [], info = new Map(), Q = { list: [], i: 0, last: 0, timer: null, title: '' };
 
-/* ---------- ترجمہ: [اردو, English] ---------- */
+/* ---------- ترجمہ [اردو, English] ---------- */
 const X = {
   loginTitle: ['🏫 ایڈمن لاگ اِن', '🏫 Admin login'],
   loginBtn: ['🔐 لاگ اِن', '🔐 Login'],
@@ -241,70 +323,124 @@ const X = {
   appTitle: ['ایڈمن پینل', 'Admin panel'],
   langBtn: ['English', 'اردو'],
   tabParents: ['👨‍👩‍👧 والدین', '👨‍👩‍👧 Parents'],
-  tabNotices: ['📢 اعلان / 🏆 رزلٹ', '📢 Notices / 🏆 Results'],
+  tabNotices: ['📢 اعلانات', '📢 Notices'],
+  tabTiming: ['🕘 سکول ٹائمنگ', '🕘 School timing'],
   tabTeachers: ['👩‍🏫 ٹیچرز', '👩‍🏫 Teachers'],
   tabLogs: ['📜 ریکارڈ', '📜 Records'],
-  runTitle: ['⚡ کلاس وار والدین اکاؤنٹ بنائیں', '⚡ Create parent accounts by class'],
-  runHint: ['ہر کلاس کے طلباء کے موبائل (یا SIM) سے والد کا اکاؤنٹ بنے گا، پاس ورڈ 123456 ہوگا، اور بچے خودکار جڑ جائیں گے۔ ایک نمبر پر کئی بچے ہوں تو ایک ہی والد بنے گا۔ ناکام طلباء کی وجہ نیچے دکھے گی اور 🔧 سے درست ہو سکے گی۔', 'For each class, parent accounts are created from the student mobile (or SIM) with password 123456, and children are linked. Several children on one number share one parent. Failures show the reason below and can be fixed with 🔧.'],
-  runSel: ['کلاس', 'Class'],
+  tipTabParents: ['والدین کے اکاؤنٹ اور لنک', 'Parent accounts and links'],
+  tipTabNotices: ['اعلان، چھٹی، امتحان، رزلٹ وغیرہ شائع کریں', 'Publish notices, holidays, exams, results'],
+  tipTabTiming: ['سکول کھلنے، بند ہونے اور جمعہ کا وقت', 'Opening, closing and Friday timings'],
+  tipTabTeachers: ['ٹیچرز کو جوڑیں اور اجازتیں دیں', 'Link teachers and set permissions'],
+  tipTabLogs: ['سرگرمی کا ریکارڈ', 'Activity log'],
+  runTitle: ['⚡ کلاس / سیکشن وار والدین اکاؤنٹ', '⚡ Parent accounts by class / section'],
+  runHint: ['منتخب کلاس اور سیکشن کے طلباء کے موبائل (یا SIM) سے والد کا اکاؤنٹ بنے گا، پاس ورڈ 123456 ہوگا، اور بچے جڑ جائیں گے۔ ایک نمبر پر کئی بچے ہوں تو ایک ہی والد بنے گا۔', 'Parent accounts are created from each student mobile (or SIM), password 123456. Several children on one number share one parent.'],
+  runCls: ['کلاس', 'Class'], runSec: ['سیکشن', 'Section'],
   classAll: ['تمام کلاسیں', 'All classes'],
+  secAll: ['دونوں سیکشن', 'Both sections'],
   runBtn: ['▶ شروع کریں', '▶ Start'],
+  tipRun: ['منتخب کلاس اور سیکشن کے والدین بنائیں', 'Create parents for selected class and section'],
   running: ['عمل جاری ہے', 'Running'],
   runDone: ['✅ عمل مکمل', '✅ Completed'],
-  okCnt: ['کامیاب طلباء', 'Successful students'],
-  failCnt: ['ناکام طلباء', 'Failed students'],
-  allOk: ['سب طلباء کامیاب ہیں ✅', 'All students successful ✅'],
+  okCnt: ['کامیاب طلباء', 'Successful'],
+  failCnt: ['ناکام طلباء', 'Failed'],
+  allOk: ['سب طلباء کامیاب ہیں ✅', 'All successful ✅'],
   colAdm: ['ایڈمیشن', 'Adm'], colStu: ['طالب علم', 'Student'], colPhone: ['موبائل', 'Mobile'],
   colReason: ['وجہ', 'Reason'], colFix: ['درستی', 'Fix'],
   fixBtn: ['🔧 درست کریں', '🔧 Fix'], retryBtn: ['🔁 دوبارہ کوشش', '🔁 Retry'],
   waClassBtn: ['📲 اس کلاس کو WhatsApp', '📲 WhatsApp this class'],
-  fixPrompt: ['درست موبائل نمبر (03xxxxxxxxx)', 'Correct mobile number (03xxxxxxxxx)'],
-  fixDone: ['✅ درست ہو گیا', '✅ Fixed'], fixBad: ['نمبر درست نہیں', 'Number is invalid'],
-  rNoPhone: ['موبائل اور SIM دونوں خالی یا غلط ہیں', 'Mobile and SIM are both empty or invalid'],
-  rBadPhone: ['موبائل نمبر درست نہیں (03 سے شروع، 11 ہندسے)', 'Invalid mobile (must start with 03, 11 digits)'],
+  tipFix: ['نمبر درست کر کے دوبارہ بنائیں', 'Correct the number and create again'],
+  tipRetry: ['ناکام طلباء دوبارہ کوشش', 'Retry failed students'],
+  tipClassWa: ['اس کلاس کے کامیاب والدین کو WhatsApp', 'WhatsApp successful parents of this class'],
+  fixPrompt: ['درست موبائل نمبر (03xxxxxxxxx)', 'Correct mobile (03xxxxxxxxx)'],
+  fixDone: ['✅ درست ہو گیا', '✅ Fixed'], fixBad: ['نمبر درست نہیں', 'Invalid number'],
+  rNoPhone: ['موبائل اور SIM دونوں خالی یا غلط ہیں', 'Mobile and SIM are empty or invalid'],
+  rBadPhone: ['موبائل نمبر درست نہیں (03 سے شروع، 11 ہندسے)', 'Invalid mobile (start 03, 11 digits)'],
   rNoAdm: ['ایڈمیشن نمبر سسٹم میں نہیں ملا', 'Admission number not found'],
   rAuth: ['اکاؤنٹ نہیں بن سکا', 'Account could not be created'],
   rOther: ['نامعلوم خرابی', 'Unknown error'],
   parentOf: ['والد', 'Parent of'],
-  tipRun: ['منتخب کلاس کے تمام طلباء کے والدین بنائیں', 'Create parents for all students of the selected class'],
-  tipRetry: ['صرف ناکام طلباء کو دوبارہ کوشش', 'Retry only failed students'],
-  tipFix: ['نمبر درست کر کے دوبارہ بنائیں', 'Correct the number and create again'],
-  tipClassWa: ['اس کلاس کے کامیاب والدین کو WhatsApp', 'WhatsApp the successful parents of this class'],
-  tipQueue: ['ہر والد کو ایک ایک کر کے لنک بھیجیں', 'Send the link to each parent one by one'],
-  tipWa: ['WhatsApp پر لنک بھیجیں', 'Send the link on WhatsApp'],
-  tipReset: ['پاس ورڈ ری سیٹ کریں', 'Reset password'],
-  tipToggle: ['عارضی بند / دوبارہ کھولیں', 'Temporarily disable / enable'],
-  tipChild: ['مزید بچہ جوڑیں', 'Link another child'],
-  tipPerm: ['ٹیچر کی اجازتیں', 'Teacher permissions'],
   addTitle: ['➕ ایک والد الگ سے شامل کریں', '➕ Add one parent manually'],
+  tipAddParent: ['ایک والد کا اکاؤنٹ اور بچہ جوڑیں', 'Create one parent account and link child'],
   pName: ['والد کا نام', 'Parent name'], pNamePh: ['مثلاً محمد داؤد خان', 'e.g. Mohammed Daud Khan'],
   pPhone: ['والد کا موبائل', 'Parent mobile'], pPhonePh: ['03xxxxxxxxx', '03xxxxxxxxx'],
   pAdm: ['بچے کا ایڈمیشن نمبر (اختیاری)', 'Child admission no (optional)'], pAdmPh: ['مثلاً 1620', 'e.g. 1620'],
   addParent: ['➕ والد شامل کریں', '➕ Add parent'],
   listTitle: ['📋 والدین کی فہرست', '📋 Parent list'],
   queueAll: ['📨 سب کو WhatsApp', '📨 WhatsApp all'],
+  tipQueue: ['ہر والد کو ایک ایک کر کے لنک بھیجیں', 'Send link to each parent one by one'],
   queueHint: ['ہر کلک پر ایک والد کا پیغام کھلے گا، Send دبائیں۔ دو پیغامات کے درمیان 10 سیکنڈ۔', 'Each click opens one parent message. Press Send. 10 seconds between messages.'],
   colName: ['نام', 'Name'], colChildren: ['بچے', 'Children'], colStatus: ['حالت', 'Status'], colAct: ['عمل', 'Actions'],
   active: ['فعال', 'Active'], off: ['بند', 'Off'], noParents: ['ابھی کوئی والد نہیں', 'No parents yet'],
-  inviteTitle: ['اب والد کو لنک بھیجیں', 'Now send the link to the parent'], wa: ['WhatsApp', 'WhatsApp'],
+  inviteTitle: ['اب والد کو لنک بھیجیں', 'Now send the link'], wa: ['WhatsApp', 'WhatsApp'],
+  tipWa: ['WhatsApp پر لنک بھیجیں', 'Send link on WhatsApp'],
+  tipReset: ['پاس ورڈ ری سیٹ', 'Reset password'],
+  tipToggle: ['عارضی بند / کھولیں', 'Temporarily disable / enable'],
+  tipChild: ['مزید بچہ جوڑیں', 'Link another child'],
   resetPrompt: ['نیا پاس ورڈ (6 ہندسے)', 'New password (6 digits)'], childPrompt: ['بچے کا ایڈمیشن نمبر', 'Child admission no'],
   childLinked: ['✅ بچہ جڑ گیا', '✅ Child linked'], parentAdded: ['✅ والد شامل ہو گیا', '✅ Parent added'],
   statusChanged: ['✅ حالت بدل گئی', '✅ Status updated'], resetDone: ['✅ پاس ورڈ ری سیٹ ہو گیا', '✅ Password reset'],
   nameReq: ['نام لکھیں', 'Enter name'], pinReq: ['6 ہندسے لکھیں', 'Enter 6 digits'],
   confirmOff: ['اس والد کو عارضی بند کریں؟', 'Temporarily disable this parent?'],
   confirmOn: ['اس والد کو دوبارہ کھولیں؟', 'Enable this parent again?'],
-  confirmRun: ['منتخب کلاس کے والدین بنائے جائیں؟ کچھ منٹ لگ سکتے ہیں۔', 'Create parents for the selected class? It may take a few minutes.'],
-  noticeTitle: ['📢 اعلان شائع کریں', '📢 Publish notice'],
-  autoHint: ['محفوظ ہوتے ہی والدین کی ایپ میں دکھے گا اور اطلاع (نوٹیفکیشن) جائے گی۔', 'Saved items appear in the parent app and send a notification automatically.'],
-  nTitlePh: ['عنوان', 'Title'], nBodyPh: ['تفصیل', 'Details'],
-  nScope: ['کسے بھیجنا ہے', 'Audience'], scAll: ['تمام والدین', 'All parents'], scClass: ['ایک کلاس', 'One class'], scStu: ['ایک طالب علم', 'One student'],
-  nClass: ['کلاس', 'Class'], nStu: ['طالب علم', 'Student'],
-  nPublish: ['📨 شائع کریں', '📨 Publish'], nDone: ['✅ اعلان شائع ہو گیا', '✅ Notice published'],
-  resTitle: ['🏆 رزلٹ درج کریں', '🏆 Enter result'],
-  rAdmPh: ['ایڈمیشن نمبر', 'Adm no'], rExamPh: ['امتحان (مثلاً First Term)', 'Exam (e.g. First Term)'],
-  rSubPh: ['مضمون', 'Subject'], rTotPh: ['کل نمبر', 'Total marks'], rObtPh: ['حاصل نمبر', 'Obtained marks'],
-  rSave: ['💾 محفوظ کریں', '💾 Save'], rDone: ['✅ رزلٹ محفوظ ہو گیا', '✅ Result saved'],
-  rNoStu: ['یہ ایڈمیشن نمبر نہیں ملا', 'Admission no not found'],
+  confirmRun: ['منتخب کلاس/سیکشن کے والدین بنائے جائیں؟', 'Create parents for selected class/section?'],
+  annTitle: ['📢 اعلان / چھٹی / امتحان / رزلٹ بنائیں', '📢 Create notice / holiday / exam / result'],
+  annHint: ['زمرہ چنیں، اختیار چنیں، تفصیل بھریں۔ پیغام خودکار بنے گا اور لائیو دکھے گا۔ ایڈمن ہر خانہ خود بدل سکتا ہے۔ ＋ سے نیا اختیار شامل کریں۔', 'Choose category and option, fill details. The message is generated and shown live. Use ＋ to add new options.'],
+  annCat: ['زمرہ', 'Category'], annOpt: ['اختیار', 'Option'],
+  tipCat: ['اعلان کی قسم', 'Notice type'], tipOpt: ['تفصیلی اختیار', 'Detailed option'],
+  tipAddOpt: ['نیا اختیار شامل کریں', 'Add new option'], tipEditOpt: ['اختیار میں ترمیم', 'Edit option'], tipDelOpt: ['اختیار حذف کریں', 'Delete option'],
+  fDate: ['تاریخ', 'Date'], fDate2: ['دوسری تاریخ (اختیاری)', 'Second date (optional)'],
+  fOpen: ['کھلنے کا وقت', 'Opening time'], fClose: ['بند ہونے کا وقت', 'Closing time'], fTime: ['وقت', 'Time'],
+  fDay: ['دن', 'Day'], fDayPh: ['مثلاً جمعہ', 'e.g. Friday'],
+  fReason: ['وجہ / تفصیل', 'Reason / details'], fReasonPh: ['مثلاً موسمی صورتحال', 'e.g. weather'],
+  annAud: ['کسے بھیجنا ہے', 'Audience'], tipAud: ['کس کو دکھایا جائے', 'Who should see it'],
+  audAllP: ['تمام والدین', 'All parents'], audAllS: ['تمام طلباء', 'All students'],
+  audClass: ['ایک کلاس', 'One class'], audSec: ['ایک سیکشن', 'One section'],
+  annClassSel: ['کلاس / سیکشن', 'Class / section'],
+  annLang: ['پیغام کی زبان', 'Message language'], tipLang: ['اردو یا انگلش', 'Urdu or English'],
+  annImg: ['تصویر (اختیاری)', 'Image (optional)'], tipImg: ['اعلان کے ساتھ تصویر', 'Image with notice'],
+  annTitleL: ['عنوان', 'Title'], annTitlePh: ['مثلاً سکول کی چھٹی', 'e.g. School holiday'],
+  annBodyL: ['تفصیل (اضافی)', 'Extra details'], annBodyPh: ['اضافی معلومات لکھیں', 'Write extra information'],
+  tipTitle: ['اعلان کا عنوان', 'Notice title'], tipBody: ['اضافی متن (اختیاری)', 'Extra text (optional)'],
+  annFrom: ['شائع ہونے کا وقت (خالی = ابھی)', 'Publish from (empty = now)'], annTo: ['ختم ہونے کا وقت (اختیاری)', 'Expire at (optional)'],
+  tipFrom: ['مقررہ وقت پر شائع ہوگا', 'Publishes at this time'], tipTo: ['اس کے بعد ایپ میں نہیں دکھے گا', 'Hidden after this'],
+  livePrev: ['🔍 لائیو پیغام', '🔍 Live message'], tipLive: ['آپ کا پیغام یہیں دکھے گا', 'Message shown here'],
+  btnCopy: ['📋 کاپی', '📋 Copy'], btnCopyAll: ['📋 سب کاپی', '📋 Copy all'],
+  btnRegen: ['🔄 دوبارہ بنائیں', '🔄 Regenerate'], btnDraft: ['💾 ڈرافٹ محفوظ', '💾 Save draft'],
+  btnPublish: ['📢 شائع کریں', '📢 Publish'], btnWa: ['📲 WhatsApp', '📲 WhatsApp'],
+  tipCopy: ['پیغام کاپی', 'Copy message'], tipCopyAll: ['عنوان، تفصیل اور پیغام سب کاپی', 'Copy title, details and message'],
+  tipRegen: ['پیغام دوبارہ خودکار بنائیں', 'Regenerate message'], tipDraft: ['بعد میں شائع کرنے کے لیے محفوظ', 'Save for later'],
+  tipPublish: ['والدین کی ایپ میں شائع اور بیل', 'Publish to parent app with bell'],
+  tipWa: ['پیغام WhatsApp پر کھولیں (ہر والد کے لیے الگ کلک)', 'Open message on WhatsApp (one click per parent)'],
+  noAutoSend: ['خودکار بھیجا نہیں جاتا۔ آپ کی تصدیق کے بغیر کچھ نہیں بھیجا جائے گا۔', 'Nothing is sent automatically. Nothing goes out without your confirmation.'],
+  histTitle: ['🗂️ اعلانات کی تاریخ', '🗂️ Notice history'],
+  annStatPub: ['شائع شدہ', 'Published'], annStatSch: ['مقررہ', 'Scheduled'], annStatDr: ['ڈرافٹ', 'Drafts'], annStatAll: ['کل', 'Total'],
+  histCat: ['زمرہ', 'Category'], histDate: ['تاریخ', 'Date'], histSt: ['حالت', 'Status'], histAud: ['ہدف', 'Target'], histAct: ['عمل', 'Actions'],
+  stPub: ['شائع', 'Published'], stSch: ['مقررہ', 'Scheduled'], stDr: ['ڈرافٹ', 'Draft'], stExp: ['ختم', 'Expired'],
+  edit: ['✏️ ترمیم', '✏️ Edit'], dup: ['📑 نقل', '📑 Duplicate'], del: ['🗑️ حذف', '🗑️ Delete'], view: ['👁 دیکھیں', '👁 View'],
+  confirmDel: ['یہ ڈرافٹ حذف کریں؟', 'Delete this draft?'],
+  annNeedTitle: ['عنوان لکھیں', 'Enter a title'],
+  annDone: ['✅ اعلان شائع ہو گیا', '✅ Notice published'],
+  annDraftDone: ['💾 ڈرافٹ محفوظ ہو گیا', '💾 Draft saved'],
+  annCopied: ['📋 کاپی ہو گیا', '📋 Copied'],
+  annEmptyCat: ['کوئی زمرہ نہیں', 'No category'],
+  annNeedDate: ['تاریخ لکھیں (یہ دستی ہے، خودکار نہیں)', 'Enter the date (not generated automatically)'],
+  annImgFail: ['تصویر اپلوڈ نہ ہو سکی', 'Image upload failed'],
+  addOptT: ['نیا اختیار', 'New option'], addOptUr: ['اردو نام', 'Urdu label'], addOptEn: ['انگلش نام', 'English label'],
+  editOptT: ['اختیار میں ترمیم', 'Edit option'], optSaved: ['✅ محفوظ ہو گیا', '✅ Saved'],
+  optDelDone: ['✅ حذف ہو گیا', '✅ Deleted'], optDelConfirm: ['یہ اختیار حذف کریں؟', 'Delete this option?'],
+  timTitle: ['🕘 سکول ٹائمنگ', '🕘 School timing'],
+  timHint: ['یہاں جو وقت بدلیں گے وہی والدین کی ایپ میں دکھے گا۔ ہفتہ پیر تا ہفتہ، اتوار چھٹی۔ جمعہ کو صرف بند ہونے کا وقت مختلف ہو سکتا ہے۔', 'These times are shown in the parent app. Monday to Saturday, Sunday off. Friday may differ only in closing time.'],
+  tOpen: ['کھلنے کا وقت (پیر تا ہفتہ)', 'Opening time (Mon–Sat)'], tClose: ['بند ہونے کا وقت (پیر تا جمعرات)', 'Closing time (Mon–Thu)'],
+  tFOpen: ['جمعہ: کھلنے کا وقت', 'Friday: opening time'], tFClose: ['جمعہ: بند ہونے کا وقت', 'Friday: closing time'],
+  tipTOpen: ['روزانہ کھلنے کا وقت', 'Daily opening time'], tipTClose: ['روزانہ بند ہونے کا وقت', 'Daily closing time'],
+  tipTFOpen: ['جمعہ کو کھلنے کا وقت', 'Friday opening time'], tipTFClose: ['جمعہ کو بند ہونے کا وقت', 'Friday closing time'],
+  tNoteUr: ['اردو نوٹ (اختیاری)', 'Urdu note (optional)'], tNoteEn: ['انگلش نوٹ (اختیاری)', 'English note (optional)'],
+  tNoteUrPh: ['مثلاً گرمیوں کا ٹائم', 'e.g. summer timing'], tNoteEnPh: ['e.g. Summer timing', 'e.g. Summer timing'],
+  tSave: ['💾 ٹائمنگ محفوظ کریں', '💾 Save timing'], tipTSave: ['والدین کی ایپ میں فوراً دکھے گا', 'Shows in parent app immediately'],
+  timSaved: ['✅ ٹائمنگ محفوظ ہو گئی', '✅ Timing saved'],
+  timNone: ['ابھی مقرر نہیں', 'Not set yet'],
+  timOpen: ['کھلنا', 'Opens'], timClose: ['بند ہونا', 'Closes'],
+  timMonThu: ['پیر تا جمعرات', 'Mon–Thu'], timFri: ['جمعہ', 'Friday'],
   teacherTitle: ['➕ ٹیچر کو جوڑیں', '➕ Link teacher'],
   teacherHint: ['پہلے Supabase > Authentication > Users میں ٹیچر کا اکاؤنٹ بنائیں (Email: موبائل@suffah.com)۔ پھر یہاں جوڑیں۔', 'First create the teacher account in Supabase > Authentication > Users (Email: mobile@suffah.com). Then link here.'],
   tPhonePh: ['ٹیچر کا موبائل', 'Teacher mobile'], tNamePh: ['ٹیچر کا نام', 'Teacher name'], linkBtn: ['🔗 جوڑیں', '🔗 Link'],
@@ -315,17 +451,22 @@ const X = {
   confirmTOff: ['اس ٹیچر کو بند کریں؟', 'Disable this teacher?'], confirmTOn: ['اس ٹیچر کو دوبارہ کھولیں؟', 'Enable this teacher again?'],
   changed: ['✅ تبدیلی محفوظ', '✅ Saved'], permsFor: ['🔐 اجازتیں', '🔐 Permissions'],
   permHint: ['"دیکھنا" سے صفحہ کھلے گا۔ "تبدیلی" سے ریکارڈ بدل سکے گا۔', '"View" opens the page. "Edit" lets the teacher change records.'],
-  view: ['دیکھنا', 'View'], edit: ['تبدیلی', 'Edit'], save: ['💾 محفوظ کریں', '💾 Save'], close: ['بند کریں', 'Close'],
+  view2: ['دیکھنا', 'View'], edit2: ['تبدیلی', 'Edit'], save: ['💾 محفوظ کریں', '💾 Save'], close: ['بند کریں', 'Close'],
   permsSaved: ['✅ اجازتیں محفوظ ہو گئیں', '✅ Permissions saved'],
   colMod: ['ماڈیول', 'Module'], colUser: ['صارف', 'User'], colTime: ['وقت', 'Time'], colDetail: ['تفصیل', 'Detail'],
-  logsTitle: ['📜 ریکارڈ (آخری 100 تبدیلیاں)', '📜 Records (last 100 changes)'], refresh: ['🔄 تازہ کریں', '🔄 Refresh'],
+  logsTitle: ['📜 ریکارڈ (آخری 100 تبدیلیاں)', '📜 Records (last 100)'], refresh: ['🔄 تازہ کریں', '🔄 Refresh'],
   noLogs: ['کوئی ریکارڈ نہیں', 'No records'], failed: ['ناکام', 'Failed'],
   queueEnd: ['✅ سب پیغامات بھیجے جا چکے', '✅ All messages sent'], next: ['▶ اگلا', '▶ Next'], wait: ['انتظار', 'Wait'],
   done: ['✅ مکمل ہو گیا', '✅ Done'],
-  modNames: [['حاضری', 'Attendance'], ['فیس وصولی', 'Fee collection'], ['بل', 'Bills'], ['ڈیفالٹرز', 'Defaulters'], ['اخراجات', 'Expenses'], ['ترتیب', 'Settings'], ['ایڈمیشن / طلباء', 'Admission / students'], ['ریکارڈ / خارج', 'Records / exits'], ['رپورٹس', 'Reports']]
+  modNames: [['حاضری','Attendance'],['فیس وصولی','Fee collection'],['بل','Bills'],['ڈیفالٹرز','Defaulters'],['اخراجات','Expenses'],['ترتیب','Settings'],['ایڈمیشن / طلباء','Admission / students'],['ریکارڈ / خارج','Records / exits'],['رپورٹس','Reports']]
 };
 const T = k => { const v = X[k]; if (!v) return k; return lang === 'ur' ? v[0] : v[1]; };
-const MODULES = ['attendance', 'fees', 'bills', 'defaulters', 'expenses', 'settings', 'admission', 'records', 'reports'];
+const MODULES = ['attendance','fees','bills','defaulters','expenses','settings','admission','records','reports'];
+const SECTIONS = ['Green','Yellow'];
+const DAYS_UR = ['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'];
+const DAYS_EN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS_UR = ['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'];
+const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -337,6 +478,9 @@ const localNum = p => '0' + String(p).replace(/\D/g, '').slice(2);
 const admN = s => parseInt(String(s.admission_no).replace(/\D/g, ''), 10) || Infinity;
 const byAdm = (a, b) => admN(a) - admN(b);
 const phoneOf = s => [s.mobile, s.sim_number].map(normalizePK).find(isValidMobile) || null;
+const hm = t => { if (!t) return ''; const [h, m] = String(t).split(':'); const H = Number(h); return `${(H % 12) || 12}:${m} ${H < 12 ? 'AM' : 'PM'}`; };
+const fdate = s => { if (!s) return ''; const [y, m, d] = String(s).slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
+const curLang = () => lang;
 
 async function fn(body) {
   const { data, error } = await sb.functions.invoke('parent-admin', { body });
@@ -345,26 +489,20 @@ async function fn(body) {
   return { ok: true, data };
 }
 
-/* ---------- زبان اور ٹیکسٹ ---------- */
+/* ---------- زبان اور ڈراپ ڈاؤن ---------- */
 function applyStatic() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
   document.body.style.direction = lang === 'ur' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i]').forEach(el => el.textContent = T(el.dataset.i));
   document.querySelectorAll('[data-ph]').forEach(el => el.placeholder = T(el.dataset.ph));
-  document.querySelectorAll('[data-tip]').forEach(el => el.title = T(el.dataset.tip));
+  document.querySelectorAll('[title]').forEach(el => { const k = el.getAttribute('title'); if (X[k]) el.title = T(k); });
   document.querySelectorAll('[data-lang]').forEach(el => el.textContent = T('langBtn'));
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === curTab));
   if (state.me) $('who').textContent = '👤 ' + ADMIN_PHONE;
+  fillAll();
 }
-function fillSelects() {
-  const cur = $('runCls').value;
-  $('runCls').innerHTML = `<option value="all">${esc(T('classAll'))}</option>` + state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
-  if (cur) $('runCls').value = cur;
-  $('nCls').innerHTML = state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
-  $('nStu').innerHTML = state.students.map(s => `<option value="${s.id}">${esc(s.admission_no)} — ${esc(s.name)}</option>`).join('');
-}
-function setLang(l) { lang = l; localStorage.setItem('alang', l); applyStatic(); fillSelects(); showTab(curTab); }
+function setLang(l) { lang = l; localStorage.setItem('alang', l); applyStatic(); showTab(curTab); }
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(lang === 'ur' ? 'en' : 'ur'));
 
 function showTab(t) {
@@ -372,10 +510,23 @@ function showTab(t) {
   document.querySelectorAll('[data-sec]').forEach(s => s.hidden = s.dataset.sec !== t);
   applyStatic();
   if (t === 'parents') { loadParents(); renderRuns(); }
+  if (t === 'notices') { loadOptions().then(() => { fillOptionSelects(); loadAnnHistory(); loadAnnStats(); renderPreview(); }); }
+  if (t === 'timing') loadTiming();
   if (t === 'teachers') loadTeachers();
   if (t === 'logs') loadLogs();
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+function fillAll() {
+  const cur = $('runCls').value, sec = $('runSec').value;
+  $('runCls').innerHTML = `<option value="all">${esc(T('classAll'))}</option>` + state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  if (cur) $('runCls').value = cur;
+  $('runSec').innerHTML = `<option value="all">${esc(T('secAll'))}</option>` + SECTIONS.map(s => `<option value="${s}">${s}</option>`).join('');
+  if (sec) $('runSec').value = sec;
+  $('annClass').innerHTML = state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')
+    + SECTIONS.map(s => `<option value="sec:${s}">${s} ${lang === 'ur' ? 'سیکشن' : 'section'}</option>`).join('');
+  const aud = $('annAud'); if (aud) audUi();
+}
 
 /* ---------- لاگ اِن ---------- */
 $('lBtn').onclick = async () => {
@@ -392,26 +543,23 @@ $('dLogout').onclick = () => sb.auth.signOut();
 async function handleSession(session) {
   if (!session) { state.me = null; $('login').hidden = false; $('app').hidden = true; $('denied').hidden = true; applyStatic(); return; }
   const { data: prof } = await sb.from('user_profiles').select('role,is_active').eq('user_id', session.user.id).maybeSingle();
-  if (!prof || prof.role !== 'admin' || !prof.is_active) {
-    state.me = null; $('login').hidden = true; $('app').hidden = true; $('denied').hidden = false; applyStatic(); return;
-  }
+  if (!prof || prof.role !== 'admin' || !prof.is_active) { state.me = null; $('login').hidden = true; $('app').hidden = true; $('denied').hidden = false; applyStatic(); return; }
   state.me = { uid: session.user.id };
   $('login').hidden = true; $('denied').hidden = true; $('app').hidden = false;
   await loadBase();
+  applyStatic();
   showTab(curTab);
 }
 async function loadBase() {
   const [c, s] = await Promise.all([
     sb.from('classes').select('id,name').order('sort_order'),
-    sb.from('students').select('id,name,admission_no,class_id,mobile,sim_number,father_name,status,is_active')
-      .eq('is_active', true).eq('status', 'active')
+    sb.from('students').select('id,name,admission_no,class_id,section,mobile,sim_number,father_name,status,is_active').eq('is_active', true).eq('status', 'active')
   ]);
   state.classes = c.data || [];
   state.students = (s.data || []).sort(byAdm);
-  fillSelects();
 }
 
-/* ---------- ایک والد شامل کریں ---------- */
+/* ---------- والدین: ایک والد ---------- */
 $('pAdd').onclick = async () => {
   const name = $('pName').value.trim();
   const phone = normalizePK($('pPhone').value.trim());
@@ -438,8 +586,6 @@ function renderInvite() {
   $('pInvite').innerHTML = `<div class="invite"><b>${esc(T('inviteTitle'))}: ${esc(li.name)}</b><br><button class="btn wa sm" id="pWaNow" style="margin-top:8px">📲 ${esc(T('wa'))}</button></div>`;
   $('pWaNow').onclick = () => sendInvite(li.phone, li.name);
 }
-
-/* ---------- والدین کی فہرست ---------- */
 async function loadParents() {
   const { data, error } = await sb.rpc('admin_parent_list');
   if (error) return $('pList').innerHTML = `<p class="msg">${esc(error.message)}</p>`;
@@ -452,15 +598,15 @@ async function loadParents() {
       <td style="text-align:start">${esc(p.children || '—')}</td>
       <td><span class="chip ${p.is_active ? 'ok-chip' : 'bad-chip'}">${esc(p.is_active ? T('active') : T('off'))}</span></td>
       <td style="white-space:nowrap">
-        <button class="btn sm wa" data-act="pInv" data-phone="${esc(p.phone)}" data-name="${esc(p.full_name || '')}" title="${esc(T('tipWa'))}">📲 ${esc(T('wa'))}</button>
-        <button class="btn sm gold" data-act="pReset" data-uid="${p.user_id}" title="${esc(T('tipReset'))}">🔑</button>
-        <button class="btn sm ${p.is_active ? 'bad' : 'ok'}" data-act="pTog" data-uid="${p.user_id}" data-on="${p.is_active}" title="${esc(T('tipToggle'))}">${p.is_active ? '⏸' : '▶'}</button>
-        <button class="btn sm blue" data-act="pChild" data-phone="${esc(p.phone)}" title="${esc(T('tipChild'))}">➕</button>
+        <button class="btn sm wa" data-act="pInv" data-phone="${esc(p.phone)}" data-name="${esc(p.full_name || '')}" title="tipWa">📲</button>
+        <button class="btn sm gold" data-act="pReset" data-uid="${p.user_id}" title="tipReset">🔑</button>
+        <button class="btn sm ${p.is_active ? 'bad' : 'ok'}" data-act="pTog" data-uid="${p.user_id}" data-on="${p.is_active}" title="tipToggle">${p.is_active ? '⏸' : '▶'}</button>
+        <button class="btn sm blue" data-act="pChild" data-phone="${esc(p.phone)}" title="tipChild">➕</button>
       </td></tr>`).join('')}</tbody></table>` : `<p class="hint">${esc(T('noParents'))}</p>`;
   renderInvite();
 }
 
-/* ---------- کلاس وار اکاؤنٹ بنانا ---------- */
+/* ---------- کلاس / سیکشن وار اکاؤنٹ ---------- */
 function reasonOf(m) {
   m = String(m || '');
   if (/موبائل/.test(m)) return T('rBadPhone');
@@ -476,10 +622,7 @@ function addFail(cid, adm, phone, reason, raw) {
 function fillInfo(list) {
   list.forEach(s => {
     const adm = String(s.admission_no);
-    info.set(adm, {
-      name: s.name, father: s.father_name, cid: String(s.class_id), raw: s.mobile || s.sim_number || '',
-      pname: s.father_name || (T('parentOf') + ' ' + s.name)
-    });
+    info.set(adm, { name: s.name, father: s.father_name, cid: String(s.class_id), raw: s.mobile || s.sim_number || '', pname: s.father_name || (T('parentOf') + ' ' + s.name) });
   });
 }
 async function makeGroup(run, ph, name, adms) {
@@ -494,21 +637,19 @@ async function makeGroup(run, ph, name, adms) {
     adms.forEach(a => addFail(run.cid, a, ph, reasonOf(r.msg), r.msg));
   }
 }
-async function runBulk(cids) {
+async function runBulk(cids, sec) {
   $('runBtn').disabled = true;
   const { data: st, error } = await sb.from('students')
-    .select('name,admission_no,mobile,sim_number,father_name,class_id')
+    .select('name,admission_no,mobile,sim_number,father_name,class_id,section')
     .eq('is_active', true).eq('status', 'active');
   if (error) { $('runBtn').disabled = false; return toast(error.message, true); }
   fillInfo(st || []);
-
   for (const cid of cids) {
     const cname = (state.classes.find(c => String(c.id) === String(cid)) || {}).name || '';
     const run = { cid: String(cid), cname, ok: 0, okList: [] };
     fails = fails.filter(f => f.cid !== run.cid);
     runs = runs.filter(r => r.cid !== run.cid).concat([run]);
-
-    const kids = (st || []).filter(s => String(s.class_id) === String(cid)).sort(byAdm);
+    const kids = (st || []).filter(s => String(s.class_id) === String(cid) && (sec === 'all' || (s.section || '') === sec)).sort(byAdm);
     const groups = new Map();
     kids.forEach(s => {
       const ph = phoneOf(s);
@@ -528,9 +669,7 @@ async function runBulk(cids) {
   }
   $('runProg').innerHTML = `<div class="progress">${esc(T('runDone'))}</div>`;
   $('runBtn').disabled = false;
-  renderRuns();
-  toast(T('runDone'));
-  loadParents();
+  renderRuns(); toast(T('runDone')); loadParents();
 }
 async function retryClass(cid) {
   const run = runs.find(r => r.cid === cid); if (!run) return;
@@ -543,8 +682,7 @@ async function retryClass(cid) {
   for (const [ph, g] of groups) {
     g.adms.forEach(a => { fails = fails.filter(f => !(f.cid === cid && f.adm === a)); });
     await makeGroup(run, ph, g.name, g.adms);
-    renderRuns();
-    await sleep(250);
+    renderRuns(); await sleep(250);
   }
   toast(T('runDone'));
 }
@@ -561,8 +699,7 @@ async function fixOne(cid, adm) {
   const run = runs.find(r => r.cid === cid);
   fails = fails.filter(x => !(x.cid === cid && x.adm === adm));
   await makeGroup(run, ph, i.pname || 'Parent', [adm]);
-  renderRuns();
-  toast(T('fixDone'));
+  renderRuns(); toast(T('fixDone'));
 }
 function renderRuns() {
   if (!runs.length) { $('runRes').innerHTML = ''; return; }
@@ -570,27 +707,23 @@ function renderRuns() {
     const fl = fails.filter(f => f.cid === run.cid);
     return `<div class="card c-green" style="margin-top:10px">
       <div class="row" style="justify-content:space-between"><h3>🎓 ${esc(run.cname)}</h3>
-        <div class="chips"><span class="chip ok-chip">✅ ${esc(T('okCnt'))}: ${run.ok}</span><span class="chip bad-chip">❌ ${esc(T('failCnt'))}: ${fl.length}</span></div></div>
+        <div class="row" style="justify-content:flex-end;gap:6px"><span class="chip ok-chip">✅ ${esc(T('okCnt'))}: ${run.ok}</span><span class="chip bad-chip">❌ ${esc(T('failCnt'))}: ${fl.length}</span></div></div>
       ${fl.length ? `<div class="tw"><table>
         <thead><tr><th>${esc(T('colAdm'))}</th><th>${esc(T('colStu'))}</th><th>${esc(T('colPhone'))}</th><th>${esc(T('colReason'))}</th><th>${esc(T('colFix'))}</th></tr></thead>
         <tbody>${fl.map(f => `<tr>
           <td>${esc(f.adm)}</td><td>${esc(f.name)}</td><td>${esc(f.rawMobile || '—')}</td>
           <td style="text-align:start" title="${esc(f.raw)}">${esc(f.reason)}</td>
-          <td><button class="btn sm gold" data-act="fix" data-cid="${esc(run.cid)}" data-adm="${esc(f.adm)}" title="${esc(T('tipFix'))}">${esc(T('fixBtn'))}</button></td>
+          <td><button class="btn sm gold" data-act="fix" data-cid="${esc(run.cid)}" data-adm="${esc(f.adm)}" title="tipFix">${esc(T('fixBtn'))}</button></td>
         </tr>`).join('')}</tbody></table></div>` : `<p class="hint">${esc(T('allOk'))}</p>`}
       <div class="row" style="justify-content:flex-start;margin-top:8px">
-        <button class="btn sm blue" data-act="retry" data-cid="${esc(run.cid)}" title="${esc(T('tipRetry'))}">${esc(T('retryBtn'))}</button>
-        <button class="btn sm wa" data-act="clsWa" data-cid="${esc(run.cid)}" title="${esc(T('tipClassWa'))}">${esc(T('waClassBtn'))}</button>
+        <button class="btn sm blue" data-act="retry" data-cid="${esc(run.cid)}" title="tipRetry">${esc(T('retryBtn'))}</button>
+        <button class="btn sm wa" data-act="clsWa" data-cid="${esc(run.cid)}" title="tipClassWa">${esc(T('waClassBtn'))}</button>
       </div></div>`;
   }).join('');
 }
 
-/* ---------- WhatsApp قطار (ہر کلک = ایک والد) ---------- */
-function openQueue(list, title) {
-  Q = { list, i: 0, last: 0, timer: null, title };
-  drawQueue();
-  $('modal').hidden = false;
-}
+/* ---------- WhatsApp قطار ---------- */
+function openQueue(list, title) { Q = { list, i: 0, last: 0, timer: null, title }; drawQueue(); $('modal').hidden = false; }
 function drawQueue() {
   clearTimeout(Q.timer);
   const left = Q.last + 10000 - Date.now();
@@ -602,51 +735,359 @@ function drawQueue() {
     <span class="hint">${Q.i} / ${Q.list.length}</span></div>`;
   if (cur && left > 0) Q.timer = setTimeout(drawQueue, left + 50);
   const btn = $('qNext');
-  if (btn && cur) btn.onclick = () => {
-    const item = Q.list[Q.i];
-    Q.last = Date.now(); Q.i++;
-    sendInvite(item.phone, item.name);
-    drawQueue();
-  };
+  if (btn && cur) btn.onclick = () => { const item = Q.list[Q.i]; Q.last = Date.now(); Q.i++; sendInvite(item.phone, item.name); drawQueue(); };
 }
 $('queueAll').onclick = () => {
   if (!state.lastParents.length) return toast(T('noParents'), true);
   openQueue(state.lastParents.map(p => ({ phone: p.phone, name: p.full_name || '' })), '📨 WhatsApp');
 };
+$('runBtn').onclick = () => {
+  if (!confirm(T('confirmRun'))) return;
+  const v = $('runCls').value, sec = $('runSec').value;
+  runBulk(v === 'all' ? state.classes.map(c => String(c.id)) : [v], sec);
+};
 
-/* ---------- اعلان اور رزلٹ ---------- */
-$('nScope').onchange = () => {
-  const v = $('nScope').value;
-  $('nCls').disabled = v !== 'class';
-  $('nStu').disabled = v !== 'student';
+/* ---------- اعلانات: اختیارات (ڈیٹابیس سے) ---------- */
+const GROUP_OF = { category: 'category', holiday: 'holiday_reason', exam: 'exam_type', result: 'result_type', meeting: 'meeting_type', reopen: 'reopen_type', timing: 'timing_type' };
+async function loadOptions() {
+  const { data, error } = await sb.from('announcement_options').select('*').eq('active', true).order('sort_order').order('id');
+  if (error) return toast(error.message, true);
+  state.opts = {};
+  (data || []).forEach(o => { (state.opts[o.group_key] = state.opts[o.group_key] || []).push(o); });
+}
+function optLabel(o) { return lang === 'ur' ? o.label_ur : o.label_en; }
+function fillOptionSelects() {
+  const cats = state.opts.category || [];
+  $('annCat').innerHTML = cats.map(c => `<option value="${c.id}">${esc(optLabel(c))}</option>`).join('');
+  if (!$('annCat').value && cats[0]) $('annCat').value = cats[0].id;
+  onCatChange();
+}
+function currentCatKey() {
+  const cat = (state.opts.category || []).find(c => String(c.id) === $('annCat').value);
+  if (!cat) return null;
+  return ({ 'School Timing': 'timing', 'School Holiday / Closure': 'holiday', 'Examination': 'exam', 'Result': 'result', 'Parent-Teacher Meeting': 'meeting', 'School Reopening': 'reopen', 'General / Special': 'general' })[cat.label_en] || 'general';
+}
+function onCatChange() {
+  const k = currentCatKey();
+  const grp = k && GROUP_OF[k];
+  const list = grp ? (state.opts[grp] || []) : [];
+  $('annOpt').innerHTML = list.map(o => `<option value="${o.id}">${esc(optLabel(o))}</option>`).join('');
+  $('annOpt').disabled = !grp;
+  renderPreview();
+}
+function audUi() { $('audBox').style.display = ($('annAud').value === 'class' || $('annAud').value === 'section') ? '' : 'none'; }
+$('annCat').onchange = onCatChange;
+$('annOpt').onchange = () => { renderPreview(); };
+$('annAud').onchange = () => { audUi(); renderPreview(); };
+document.querySelectorAll('#app input, #app textarea, #app select').forEach(el => el.addEventListener('input', () => renderPreview()));
+
+async function addOptionFlow(group, title) {
+  const ur = prompt(T('addOptUr') || 'اردو', '');
+  if (!ur || !ur.trim()) return;
+  const en = prompt('English', '');
+  if (!en || !en.trim()) return;
+  const sort = ((state.opts[group] || []).length) + 1;
+  const { error } = await sb.from('announcement_options').insert({ group_key: group, label_ur: ur.trim(), label_en: en.trim(), is_custom: true, sort_order: sort });
+  if (error) return toast(T('failed') + ': ' + error.message, true);
+  toast(T('optSaved')); await loadOptions(); fillOptionSelects();
+  if (group === GROUP_OF[currentCatKey()]) onCatChange();
+  logEvt('option', `add ${group}: ${en.trim()}`);
+}
+$('addCat').onclick = () => addOptionFlow('category');
+$('addOpt').onclick = () => {
+  const k = currentCatKey(); const grp = GROUP_OF[k];
+  if (!grp) return toast(T('annEmptyCat'), true);
+  addOptionFlow(grp);
 };
-$('nPublish').onclick = async () => {
-  const title = $('nTitle').value.trim(), body = $('nBody').value.trim(), scope = $('nScope').value;
-  if (!title) return toast(T('nameReq'), true);
-  const row = {
-    title, body, created_by: state.me.uid,
-    class_id: scope === 'class' ? Number($('nCls').value) : null,
-    student_id: scope === 'student' ? Number($('nStu').value) : null
+$('editOpt').onclick = async () => {
+  const id = Number($('annOpt').value); if (!id) return;
+  const o = Object.values(state.opts).flat().find(x => x.id === id); if (!o) return;
+  const ur = prompt('اردو', o.label_ur); if (ur === null) return;
+  const en = prompt('English', o.label_en); if (en === null) return;
+  const { error } = await sb.from('announcement_options').update({ label_ur: ur.trim(), label_en: en.trim() }).eq('id', id);
+  if (error) return toast(T('failed') + ': ' + error.message, true);
+  toast(T('optSaved')); await loadOptions(); fillOptionSelects();
+};
+$('delOpt').onclick = async () => {
+  const id = Number($('annOpt').value); if (!id) return;
+  if (!confirm(T('optDelConfirm'))) return;
+  const { error } = await sb.from('announcement_options').update({ active: false }).eq('id', id);
+  if (error) return toast(T('failed') + ': ' + error.message, true);
+  toast(T('optDelDone')); await loadOptions(); fillOptionSelects();
+};
+
+/* ---------- اعلان: پیغام کی تیاری (کچھ بھی نہ گھڑے) ---------- */
+function getFields() {
+  return {
+    cat: currentCatKey(),
+    optId: $('annOpt').value,
+    optUr: ($('annOpt').selectedOptions[0] || {}).textContent || '',
+    date: $('fDate').value, date2: $('fDate2').value,
+    open: $('fOpen').value, close: $('fClose').value, time: $('fTime').value,
+    day: $('fDay').value.trim(), reason: $('fReason').value.trim(),
+    aud: $('annAud').value, audVal: $('annClass').value,
+    lang: $('annLang').value,
+    title: $('annTitleIn').value.trim(), body: $('annBody').value.trim(),
+    from: $('annFrom').value, to: $('annTo').value
   };
-  const { error } = await sb.from('announcements').insert(row);
+}
+function setVis() {
+  const k = currentCatKey();
+  const show = (id, v) => { const el = $(id); if (el) el.style.display = v ? '' : 'none'; };
+  show('fDates', k !== 'general');
+  show('fTimes', k === 'timing' || k === 'reopen');
+  show('fMore', k === 'holiday' || k === 'timing' || k === 'general');
+}
+function buildMessage(f) {
+  const optTxt = f.optUr;
+  const d1 = fdate(f.date), d2 = fdate(f.date2);
+  const aud = f.aud === 'all_parents' ? (f.lang === 'en' ? 'All parents' : 'تمام والدین')
+    : f.aud === 'all_students' ? (f.lang === 'en' ? 'All students' : 'تمام طلباء')
+    : f.aud === 'class' ? (f.lang === 'en' ? 'Selected class' : 'منتخب کلاس')
+    : (f.lang === 'en' ? 'Selected section' : 'منتخب سیکشن');
+  const lines = [];
+  if (f.lang === 'en') {
+    lines.push(`Important notice: ${f.title || optTxt}`, '', 'Dear Parents,', '');
+    if (f.cat === 'timing') {
+      lines.push(`School timing: ${optTxt}.`);
+      if (f.open) lines.push(`Opening time: ${hm(f.open)}`);
+      if (f.close) lines.push(`Closing time: ${hm(f.close)}`);
+      if (d1) lines.push(`Effective date: ${d1}`);
+    } else if (f.cat === 'holiday') {
+      lines.push(`School will remain closed: ${optTxt}.`);
+      if (d1) lines.push(`Date: ${d1}${f.day ? ' (' + f.day + ')' : ''}`);
+      if (d2) lines.push(`Reopening date: ${d2}`);
+      if (f.reason) lines.push(`Reason: ${f.reason}`);
+    } else if (f.cat === 'exam') {
+      lines.push(`${optTxt} will be held.`);
+      if (d1) lines.push(`Start date: ${d1}`);
+      if (d2) lines.push(`End date: ${d2}`);
+    } else if (f.cat === 'result') {
+      lines.push(`${optTxt} has been announced.`);
+      if (d1) lines.push(`Date: ${d1}`);
+      if (f.time) lines.push(`Distribution time: ${hm(f.time)}`);
+    } else if (f.cat === 'meeting') {
+      lines.push(`${optTxt}.`);
+      if (d1) lines.push(`Meeting date: ${d1}`);
+      if (f.time) lines.push(`Meeting time: ${hm(f.time)}`);
+    } else if (f.cat === 'reopen') {
+      lines.push(`${optTxt}.`);
+      if (d1) lines.push(`Reopening date: ${d1}`);
+      if (f.open) lines.push(`School timing: ${hm(f.open)}${f.close ? ' to ' + hm(f.close) : ''}`);
+    }
+    if (f.body) lines.push('', f.body);
+    lines.push('', 'Kindly note this notice.', '', 'Administration: Al Suffah Public High School');
+  } else {
+    lines.push(`اہم اعلان: ${f.title || optTxt}`, '', 'محترم والدین!', '');
+    if (f.cat === 'timing') {
+      lines.push(`سکول ٹائمنگ: ${optTxt}۔`);
+      if (f.open) lines.push(`کھلنے کا وقت: ${hm(f.open)}`);
+      if (f.close) lines.push(`بند ہونے کا وقت: ${hm(f.close)}`);
+      if (d1) lines.push(`نافذ ہونے کی تاریخ: ${d1}`);
+    } else if (f.cat === 'holiday') {
+      lines.push(`سکول ${optTxt} کی وجہ سے بند رہے گا۔`);
+      if (d1) lines.push(`تاریخ: ${d1}${f.day ? ' (' + f.day + ')' : ''}`);
+      if (d2) lines.push(`دوبارہ کھلنے کی تاریخ: ${d2}`);
+      if (f.reason) lines.push(`وجہ: ${f.reason}`);
+    } else if (f.cat === 'exam') {
+      lines.push(`${optTxt} منعقد ہوں گے۔`);
+      if (d1) lines.push(`آغاز: ${d1}`);
+      if (d2) lines.push(`اختتام: ${d2}`);
+    } else if (f.cat === 'result') {
+      lines.push(`${optTxt} کا اعلان کر دیا گیا ہے۔`);
+      if (d1) lines.push(`تاریخ: ${d1}`);
+      if (f.time) lines.push(`رزلٹ تقسیم کا وقت: ${hm(f.time)}`);
+    } else if (f.cat === 'meeting') {
+      lines.push(`${optTxt}۔`);
+      if (d1) lines.push(`میٹنگ کی تاریخ: ${d1}`);
+      if (f.time) lines.push(`میٹنگ کا وقت: ${hm(f.time)}`);
+    } else if (f.cat === 'reopen') {
+      lines.push(`${optTxt}۔`);
+      if (d1) lines.push(`دوبارہ کھلنے کی تاریخ: ${d1}`);
+      if (f.open) lines.push(`سکول ٹائمنگ: ${hm(f.open)}${f.close ? ' تا ' + hm(f.close) : ''}`);
+    }
+    if (f.body) lines.push('', f.body);
+    lines.push('', 'براہِ کرم اس اطلاع کو نوٹ فرما لیں۔', '', 'انتظامیہ: الصفہ پبلک ہائی سکول');
+  }
+  return { text: lines.join('\n'), aud, title: f.title || optTxt };
+}
+function renderPreview() {
+  setVis();
+  const f = getFields();
+  const m = buildMessage(f);
+  const el = $('preview');
+  el.className = 'preview' + (f.lang === 'en' ? ' en' : '');
+  el.textContent = m.text || '—';
+}
+function requireFields(f) {
+  if (!f.title) return T('annNeedTitle');
+  if (f.cat !== 'general' && !f.date && f.cat !== 'timing') return T('annNeedDate');
+  return null;
+}
+async function uploadImage() {
+  const file = $('annImg').files[0];
+  if (!file) return null;
+  const path = `${Date.now()}_${file.name.replace(/[^\w.\-]/g, '_')}`;
+  const { error } = await sb.storage.from('announcements').upload(path, file, { upsert: false, contentType: file.type });
+  if (error) { toast(T('annImgFail') + ': ' + error.message, true); return 'FAIL'; }
+  return sb.storage.from('announcements').getPublicUrl(path).data.publicUrl;
+}
+async function saveAnnouncement(status) {
+  const f = getFields();
+  const bad = requireFields(f);
+  if (bad) return toast(bad, true);
+  const m = buildMessage(f);
+  const img = await uploadImage();
+  if (img === 'FAIL') return;
+  const audience = { type: f.aud, value: f.audVal || null };
+  const row = {
+    title: m.title, body: f.body || null, body_en: f.lang === 'en' ? m.text : null,
+    category: f.cat, option_key: f.optId || null, status, lang: f.lang,
+    class_id: (f.aud === 'class' && f.audVal && !String(f.audVal).startsWith('sec:')) ? Number(f.audVal) : null,
+    student_id: null, audience,
+    image_url: img || null,
+    publish_at: f.from ? new Date(f.from).toISOString() : new Date().toISOString(),
+    expire_at: f.to ? new Date(f.to).toISOString() : null,
+    created_by: state.me.uid
+  };
+  if (!row.class_id && (f.aud === 'section' || (f.aud === 'class' && String(f.audVal).startsWith('sec:')))) {
+    row.audience = { type: 'section', value: String(f.audVal).replace('sec:', '') };
+  }
+  const { data, error } = await sb.from('announcements').insert(row).select('id').single();
   if (error) return toast(T('failed') + ': ' + error.message, true);
-  $('nTitle').value = ''; $('nBody').value = '';
-  toast(T('nDone'));
+  await logEvt('create', status, data.id);
+  if (status === 'published') toast(T('annDone')); else toast(T('annDraftDone'));
+  loadAnnHistory(); loadAnnStats();
+  return data.id;
+}
+async function logEvt(event, detail, annId) {
+  await sb.from('announcement_logs').insert({ announcement_id: annId || null, event, detail: String(detail || ''), created_by: state.me && state.me.uid });
+}
+$('btnPublish').onclick = async () => {
+  const f = getFields();
+  if (!confirm(lang === 'ur' ? 'یہ اعلان والدین کی ایپ میں شائع ہوگا اور بیل بجے گی۔ جاری رکھیں؟' : 'This notice will be published to the parent app with a bell. Continue?')) return;
+  await saveAnnouncement('published');
 };
-$('rSave').onclick = async () => {
-  const st = state.students.find(x => String(x.admission_no) === $('rAdm').value.trim());
-  if (!st) return toast(T('rNoStu'), true);
-  const obt = Number($('rObt').value), tot = Number($('rTot').value);
-  if (!$('rExam').value.trim() || !$('rSub').value.trim()) return toast(T('nameReq'), true);
-  if (!(tot > 0) || obt < 0 || obt > tot) return toast(T('pinReq'), true);
-  const { error } = await sb.from('results').insert({
-    student_id: st.id, exam: $('rExam').value.trim(), subject: $('rSub').value.trim(),
-    exam_date: $('rDate').value || new Date().toISOString().slice(0, 10),
-    total_marks: tot, obtained: obt, created_by: state.me.uid
+$('btnDraft').onclick = () => saveAnnouncement('draft');
+$('btnRegen').onclick = () => { renderPreview(); toast('🔄'); };
+$('btnCopy').onclick = () => { navigator.clipboard?.writeText(buildMessage(getFields()).text); toast(T('annCopied')); };
+$('btnCopyAll').onclick = () => { const f = getFields(); const m = buildMessage(f); navigator.clipboard?.writeText(`${m.title}\n\n${m.text}`); toast(T('annCopied')); };
+$('btnWa').onclick = () => {
+  const m = buildMessage(getFields());
+  const url = `https://wa.me/?text=${encodeURIComponent(m.text)}`;
+  window.open(url, '_blank');
+};
+
+/* ---------- اعلانات کی تاریخ اور اعداد ---------- */
+async function loadAnnStats() {
+  const { data } = await sb.from('announcements').select('status').limit(1000);
+  const c = { published: 0, scheduled: 0, draft: 0, all: 0 };
+  const now = Date.now();
+  (data || []).forEach(a => {
+    c.all++;
+    if (a.status === 'draft') c.draft++;
+    else if (a.status === 'published') c.published++;
   });
+  $('annStats').innerHTML = `
+    <div class="stat s1"><b>${c.all}</b><span>${esc(T('annStatAll'))}</span></div>
+    <div class="stat s2"><b>${c.published}</b><span>${esc(T('annStatPub'))}</span></div>
+    <div class="stat s3"><b>${c.scheduled}</b><span>${esc(T('annStatSch'))}</span></div>
+    <div class="stat s4"><b>${c.draft}</b><span>${esc(T('annStatDr'))}</span></div>`;
+}
+async function loadAnnHistory() {
+  const { data, error } = await sb.from('announcements').select('id,title,category,status,created_at,publish_at,expire_at,audience,recipients,image_url,body,body_en,lang,option_key').order('created_at', { ascending: false }).limit(100);
+  if (error) return $('histTb').innerHTML = `<p class="msg">${esc(error.message)}</p>`;
+  const now = Date.now();
+  const stLbl = a => {
+    if (a.status === 'draft') return T('stDr');
+    if (a.expire_at && new Date(a.expire_at).getTime() < now) return T('stExp');
+    if (a.publish_at && new Date(a.publish_at).getTime() > now) return T('stSch');
+    return T('stPub');
+  };
+  const catName = a => { const c = (state.opts.category || []).find(x => String(x.id) === String(a.option_key)) || null; return a.category || (c ? optLabel(c) : '—'); };
+  const audLbl = a => { const v = (a.audience || {}); return v.type ? `${v.type}${v.value ? ': ' + v.value : ''}` : '—'; };
+  $('histTb').innerHTML = (data || []).length ? `<table>
+    <thead><tr><th>${esc(T('annTitleL'))}</th><th>${esc(T('histCat'))}</th><th>${esc(T('histDate'))}</th><th>${esc(T('histSt'))}</th><th>${esc(T('histAud'))}</th><th>${esc(T('histAct'))}</th></tr></thead>
+    <tbody>${data.map(a => `<tr>
+      <td style="text-align:start"><b>${esc(a.title)}</b>${a.image_url ? ' 🖼️' : ''}</td>
+      <td>${esc(catName(a))}</td>
+      <td>${fdate(String(a.created_at).slice(0, 10))}</td>
+      <td><span class="chip ${a.status === 'draft' ? 'warn-chip' : 'ok-chip'}">${esc(stLbl(a))}</span></td>
+      <td>${esc(audLbl(a))}</td>
+      <td style="white-space:nowrap">
+        <button class="btn sm blue" data-act="annView" data-id="${a.id}">${esc(T('view'))}</button>
+        ${a.status === 'draft' ? `<button class="btn sm gold" data-act="annEdit" data-id="${a.id}">${esc(T('edit'))}</button>
+        <button class="btn sm bad" data-act="annDel" data-id="${a.id}">${esc(T('del'))}</button>` : ''}
+        <button class="btn sm dark" data-act="annDup" data-id="${a.id}">${esc(T('dup'))}</button>
+      </td></tr>`).join('')}</tbody></table>` : `<p class="hint">${esc(T('noLogs'))}</p>`;
+}
+async function annById(id) { const { data } = await sb.from('announcements').select('*').eq('id', id).single(); return data; }
+function annText(a) {
+  const d = new Date(a.created_at).toLocaleDateString('en-GB');
+  return `${a.title}\n\n${a.body_en && a.lang === 'en' ? a.body_en : (a.body || '')}\n\n(${d})`;
+}
+async function openAnn(id) {
+  const a = await annById(id); if (!a) return;
+  $('mT').textContent = `📢 ${a.title}`;
+  $('mB').innerHTML = `${a.image_url ? `<img src="${esc(a.image_url)}" style="max-width:100%;border-radius:12px;margin-bottom:10px">` : ''}
+    <div class="preview ${a.lang === 'en' ? 'en' : ''}">${esc(a.body_en && a.lang === 'en' ? a.body_en : (a.body || ''))}</div>
+    <p class="hint">${esc(T('histSt'))}: ${esc(a.status)} · ${esc(T('histDate'))}: ${fdate(String(a.created_at).slice(0, 10))}</p>`;
+  $('modal').hidden = false;
+}
+async function editDraft(id) {
+  const a = await annById(id); if (!a || a.status !== 'draft') return toast(T('failed'), true);
+  $('annTitleIn').value = a.title || '';
+  $('annBody').value = a.body || '';
+  $('annLang').value = a.lang || 'ur';
+  if (a.option_key) $('annCat').value = a.option_key;
+  state.editingAnn = id;
+  renderPreview();
+  toast('✏️ ' + T('edit'));
+}
+async function delDraft(id) {
+  if (!confirm(T('confirmDel'))) return;
+  const { error } = await sb.from('announcements').delete().eq('id', id).eq('status', 'draft');
   if (error) return toast(T('failed') + ': ' + error.message, true);
-  $('rObt').value = ''; $('rSub').value = '';
-  toast(T('rDone'));
+  await logEvt('delete', 'draft deleted', id);
+  loadAnnHistory(); loadAnnStats();
+}
+async function dupAnn(id) {
+  const a = await annById(id); if (!a) return;
+  const { id: _x, created_at: _c, ...rest } = a;
+  const { error } = await sb.from('announcements').insert({ ...rest, status: 'draft', title: a.title + ' (نقل / copy)', created_by: state.me.uid, publish_at: new Date().toISOString() });
+  if (error) return toast(T('failed') + ': ' + error.message, true);
+  toast(T('annDraftDone')); loadAnnHistory(); loadAnnStats();
+}
+
+/* ---------- سکول ٹائمنگ ---------- */
+async function loadTiming() {
+  const { data } = await sb.from('school_timing').select('*').eq('id', 1).maybeSingle();
+  state.timing = data || {};
+  const t = state.timing;
+  $('tOpen').value = t.regular_open ? String(t.regular_open).slice(0, 5) : '';
+  $('tClose').value = t.regular_close ? String(t.regular_close).slice(0, 5) : '';
+  $('tFOpen').value = t.friday_open ? String(t.friday_open).slice(0, 5) : '';
+  $('tFClose').value = t.friday_close ? String(t.friday_close).slice(0, 5) : '';
+  $('tNoteUr').value = t.note_ur || '';
+  $('tNoteEn').value = t.note_en || '';
+  $('timView').innerHTML = `
+    <div class="row"><span>${esc(T('timMonThu'))} · ${esc(T('timOpen'))}</span><b>${t.regular_open ? hm(t.regular_open) : esc(T('timeNone') || T('timNone'))}</b></div>
+    <div class="row"><span>${esc(T('timMonThu'))} · ${esc(T('timClose'))}</span><b>${t.regular_close ? hm(t.regular_close) : esc(T('timNone'))}</b></div>
+    <div class="row"><span>${esc(T('timFri'))} · ${esc(T('timOpen'))}</span><b>${t.friday_open ? hm(t.friday_open) : esc(T('timNone'))}</b></div>
+    <div class="row"><span>${esc(T('timFri'))} · ${esc(T('timClose'))}</span><b>${t.friday_close ? hm(t.friday_close) : esc(T('timNone'))}</b></div>`;
+}
+$('tSave').onclick = async () => {
+  const row = {
+    id: 1,
+    regular_open: $('tOpen').value || null, regular_close: $('tClose').value || null,
+    friday_open: $('tFOpen').value || null, friday_close: $('tFClose').value || null,
+    note_ur: $('tNoteUr').value.trim() || null, note_en: $('tNoteEn').value.trim() || null,
+    updated_at: new Date().toISOString()
+  };
+  const { error } = await sb.from('school_timing').upsert(row);
+  if (error) return toast(T('failed') + ': ' + error.message, true);
+  await logEvt('timing', 'timing updated');
+  toast(T('timSaved')); loadTiming();
 };
 
 /* ---------- ٹیچرز ---------- */
@@ -657,9 +1098,7 @@ $('linkBtn').onclick = async () => {
   if (!name) return toast(T('nameReq'), true);
   const { error } = await sb.rpc('admin_link_teacher', { p_phone: phone.replace(/^92/, '0'), p_name: name });
   if (error) return toast(T('failed') + ': ' + error.message, true);
-  toast(T('teacherLinked'));
-  $('tPhone').value = ''; $('tName').value = '';
-  loadTeachers();
+  toast(T('teacherLinked')); $('tPhone').value = ''; $('tName').value = ''; loadTeachers();
 };
 async function loadTeachers() {
   const { data, error } = await sb.from('user_profiles').select('*').eq('role', 'teacher').order('phone');
@@ -667,7 +1106,7 @@ async function loadTeachers() {
   $('tTb').innerHTML = (data || []).map(t => `<tr>
     <td>${esc(t.full_name || '—')}</td><td>${esc(t.phone)}</td>
     <td><span class="chip ${t.is_active ? 'ok-chip' : 'bad-chip'}">${esc(t.is_active ? T('active') : T('off'))}</span></td>
-    <td><button class="btn blue sm" data-act="perm" data-id="${t.user_id}" data-name="${esc(t.full_name || t.phone)}" title="${esc(T('tipPerm'))}">${esc(T('permBtn'))}</button></td>
+    <td><button class="btn blue sm" data-act="perm" data-id="${t.user_id}" data-name="${esc(t.full_name || t.phone)}">${esc(T('permBtn'))}</button></td>
     <td><button class="btn sm ${t.is_active ? 'bad' : 'ok'}" data-act="tToggle" data-id="${t.user_id}" data-on="${t.is_active}">${esc(t.is_active ? T('block') : T('unblock'))}</button></td>
   </tr>`).join('') || `<tr><td colspan="5">${esc(T('noTeachers'))}</td></tr>`;
 }
@@ -676,7 +1115,7 @@ async function openPerms(userId, name) {
   const map = new Map((rows || []).map(r => [r.module, r]));
   $('mT').textContent = T('permsFor') + ': ' + name;
   $('mB').innerHTML = `<p class="hint">${esc(T('permHint'))}</p>
-    <table><thead><tr><th>${esc(T('colMod'))}</th><th>${esc(T('view'))}</th><th>${esc(T('edit'))}</th></tr></thead><tbody>
+    <table><thead><tr><th>${esc(T('colMod'))}</th><th>${esc(T('view2'))}</th><th>${esc(T('edit2'))}</th></tr></thead><tbody>
     ${MODULES.map((k, idx) => { const r = map.get(k) || {}; const nm = X.modNames[idx]; return `<tr><td>${esc(lang === 'ur' ? nm[0] : nm[1])}</td>
       <td><input type="checkbox" data-mod="${k}" data-f="view" ${r.can_view ? 'checked' : ''}></td>
       <td><input type="checkbox" data-mod="${k}" data-f="edit" ${r.can_edit ? 'checked' : ''}></td></tr>`; }).join('')}
@@ -714,10 +1153,8 @@ async function loadLogs() {
 }
 $('reloadLogs').onclick = loadLogs;
 
-/* ---------- کلکس ---------- */
-document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  const a = b.dataset.act;
+/* ---------- والدین: فہرست کے بٹن ---------- */
+async function parentAction(a, b) {
   if (a === 'pInv') return sendInvite(b.dataset.phone, b.dataset.name);
   if (a === 'pReset') {
     const pin = prompt(T('resetPrompt'), '123456'); if (!pin) return;
@@ -738,6 +1175,13 @@ document.addEventListener('click', async e => {
     if (error) return toast(T('failed') + ': ' + error.message, true);
     toast(T('childLinked')); return loadParents();
   }
+}
+
+/* ---------- کلکس (ایک جگہ) ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (['pInv','pReset','pTog','pChild'].includes(a)) return parentAction(a, b);
   if (a === 'perm') return openPerms(b.dataset.id, b.dataset.name);
   if (a === 'savePerm') return savePerms(b.dataset.id);
   if (a === 'tToggle') return toggleTeacher(b.dataset.id, b.dataset.on === 'true');
@@ -748,12 +1192,11 @@ document.addEventListener('click', async e => {
     if (!run || !run.okList.length) return toast(T('noParents'), true);
     return openQueue(run.okList, '📨 ' + run.cname);
   }
+  if (a === 'annView') return openAnn(Number(b.dataset.id));
+  if (a === 'annEdit') return editDraft(Number(b.dataset.id));
+  if (a === 'annDel') return delDraft(Number(b.dataset.id));
+  if (a === 'annDup') return dupAnn(Number(b.dataset.id));
 });
-$('runBtn').onclick = () => {
-  if (!confirm(T('confirmRun'))) return;
-  const v = $('runCls').value;
-  runBulk(v === 'all' ? state.classes.map(c => String(c.id)) : [v]);
-};
 $('mC').onclick = () => $('modal').hidden = true;
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') $('modal').hidden = true; });
 

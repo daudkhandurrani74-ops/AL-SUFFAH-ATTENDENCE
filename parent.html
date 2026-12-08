@@ -33,22 +33,25 @@ header{background:linear-gradient(135deg,#4c1d95,#7c3aed,#2563eb,#0891b2);color:
 .btn.bad{background:linear-gradient(135deg,#f43f5e,#be123c)}
 .btn.dark{background:linear-gradient(135deg,#475569,#1e293b)}
 .btn.gold{background:linear-gradient(135deg,#f59e0b,#b45309)}
-.btn.wa{background:linear-gradient(135deg,#25d366,#128c7e)}
 .btn:disabled{opacity:.5}
 .bell{position:relative;background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:50%;width:42px;height:42px;font-size:18px;cursor:pointer}
 .bell .b{position:absolute;top:-4px;left:-4px;background:#ef4444;color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;font-weight:800}
+.bell.ring{animation:ring .8s}
+@keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}
 main{max-width:940px;margin:-16px auto 0;padding:0 12px}
 .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 8px 22px rgba(15,23,42,.07);border:1px solid var(--line);border-top:4px solid var(--acc,#6366f1)}
 .c-green{--acc:#10b981}.c-blue{--acc:#0ea5e9}.c-amber{--acc:#f59e0b}.c-pink{--acc:#ec4899}.c-purple{--acc:#8b5cf6}.c-red{--acc:#f43f5e}.c-teal{--acc:#14b8a6}
 h2{margin:0;font-size:20px}h3{margin:0 0 8px;font-size:17px}h4{margin:12px 0 6px}
 .sub{color:var(--mut);font-size:13px}
-input,select{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;background:#fff;color:var(--txt);font-family:inherit;margin-bottom:8px}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;background:#fff;color:var(--txt);font-family:inherit;margin-bottom:8px}
 label{font-size:13px;color:var(--mut);font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:10px 0}
 .kpi{border-radius:16px;padding:14px 10px;text-align:center;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.12)}
 .kpi b{display:block;font-size:21px}.kpi span{font-size:12px;opacity:.95}
 .k1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}.k2{background:linear-gradient(135deg,#0ea5e9,#0369a1)}.k3{background:linear-gradient(135deg,#f43f5e,#be123c)}.k4{background:linear-gradient(135deg,#10b981,#047857)}.k5{background:linear-gradient(135deg,#f59e0b,#d97706)}
 .notice{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#991b1b;padding:10px 12px;border-radius:12px;font-weight:700;margin:10px 0}
+.timing{background:linear-gradient(135deg,#ecfeff,#cffafe);border:2px solid #22d3ee;border-radius:16px;padding:14px}
+.timing b{font-size:18px;color:#0e7490}
 .item{border-inline-start:5px solid var(--acc,#6366f1);padding:10px 12px;background:var(--bg);border-radius:12px;margin-bottom:8px}
 .item .t{font-weight:700}.item .d{font-size:12px;color:var(--mut)}
 .chip{display:inline-block;background:rgba(99,102,241,.14);color:#4338ca;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
@@ -141,6 +144,7 @@ const today = () => iso(new Date());
 const money = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const fd = s => { if (!s) return '—'; const [y, m, d] = String(s).slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
 const fdt = s => { if (!s) return '—'; const d = new Date(s); return `${fd(iso(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const hm = t => { if (!t) return '—'; const [h, m] = String(t).split(':'); const H = Number(h); return `${(H % 12) || 12}:${m} ${H < 12 ? 'AM' : 'PM'}`; };
 const MU = ['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'];
 const ME = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const normalizePK = n => { let d = String(n ?? '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '92' + d.slice(1); else if (d.length === 10 && d.startsWith('3')) d = '92' + d; return d; };
@@ -151,7 +155,7 @@ const ST = { P: { ur: 'حاضر', en: 'Present', c: '#10b981' }, A: { ur: 'غی�
 const stL = k => L(ST[k].ur, ST[k].en);
 const CAT = { homework: ['ہوم ورک نہیں','Homework not done'], copy: ['کاپی نامکمل','Incomplete copy'], book: ['کتاب / کاپی نہیں لایا','Book not brought'], uniform: ['وردی نہیں','Uniform not worn'], shoes: ['مقررہ جوتے نہیں','Shoes not worn'], cleanliness: ['صفائی','Cleanliness'], property: ['املاک کو نقصان','Property damage'], other: ['دیگر','Other'] };
 const grade = p => p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B' : p >= 60 ? 'C' : p >= 50 ? 'D' : 'F';
-const EMPTY = { att: [], fee: [], pay: [], al: [], hw: [], rem: [], res: [], ann: [] };
+const EMPTY = { att: [], fee: [], pay: [], al: [], hw: [], rem: [], res: [], ann: [], timing: null };
 const TABS = [
   { k: 'home', ic: '🏠', ur: 'ہوم', en: 'Home', c: '#6366f1', dUR: 'بچے کا خلاصہ، بقایا اور تازہ اطلاعات', dEN: 'Child summary, dues and latest updates' },
   { k: 'att', ic: '📅', ur: 'حاضری', en: 'Attendance', c: '#10b981', dUR: 'ماہانہ کیلنڈر، حاضر/غیر حاضر', dEN: 'Monthly calendar, present/absent' },
@@ -192,7 +196,6 @@ function applyStatic() {
 function setLang(l) { lang = l; localStorage.setItem('plang', l); applyStatic(); render(); }
 $('lang0').onclick = $('lang1').onclick = () => setLang(lang === 'ur' ? 'en' : 'ur');
 
-/* ---------- انسٹال ---------- */
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('installBtn').hidden = false; });
 $('installBtn').onclick = async () => {
@@ -201,7 +204,6 @@ $('installBtn').onclick = async () => {
 };
 window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; toast(L('✅ ایپ انسٹال ہو گئی', '✅ App installed')); });
 
-/* ---------- لاگ اِن ---------- */
 $('lBtn').onclick = async () => {
   $('lMsg').textContent = '';
   const phone = normalizePK($('lPhone').value.trim());
@@ -230,13 +232,11 @@ async function handle(session) {
   if (p.role === 'parent') { await loadStudents(); startPoll(); } else render();
 }
 
-/* ---------- OneSignal ---------- */
 function registerPush(uid) {
   window.pendingLoginUid = uid;
   if (window.OS) { window.OS.login(uid); if (!window.OS.Notifications.permission) window.OS.Slidedown.promptPush(); }
 }
 
-/* ---------- ڈیٹا ---------- */
 async function loadStudents() {
   const { data, error } = await sb.rpc('parent_students');
   if (error) return toast(error.message, true);
@@ -250,8 +250,10 @@ async function loadStudents() {
   await loadData(); render();
 }
 async function loadData() {
-  if (!state.cur) { state.data = { ...EMPTY }; return; }
   const id = state.cur, f = new Date(); f.setMonth(f.getMonth() - 5); f.setDate(1);
+  const tm = await sb.rpc('parent_school_timing');
+  const timing = (tm.data && tm.data[0]) || null;
+  if (!id) { state.data = { ...EMPTY, timing }; return; }
   const [att, fee, pay, al, hw, rem, res, ann] = await Promise.all([
     sb.rpc('parent_attendance', { p_student: id, p_from: iso(f), p_to: today() }),
     sb.rpc('parent_fee', { p_student: id }), sb.rpc('parent_payments', { p_student: id }),
@@ -261,12 +263,11 @@ async function loadData() {
   ]);
   state.data = {
     att: att.data || [], fee: (fee.data || []).sort((a, b) => (a.fee_year * 100 + a.fee_month) - (b.fee_year * 100 + b.fee_month)),
-    pay: pay.data || [], al: al.data || [], hw: hw.data || [], rem: rem.data || [], res: res.data || [], ann: ann.data || []
+    pay: pay.data || [], al: al.data || [], hw: hw.data || [], rem: rem.data || [], res: res.data || [], ann: ann.data || [], timing
   };
 }
 $('stuSel').onchange = async e => { state.cur = Number(e.target.value); localStorage.setItem('pCur', state.cur); state.month = null; await loadData(); render(); };
 
-/* ---------- نیویگیشن ---------- */
 function renderNav() {
   const list = state.me && state.me.role === 'parent' ? TABS : TABS.filter(t => t.k === 'pw');
   $('nav').innerHTML = list.map(t => `<button data-tab="${t.k}" style="--c:${t.c}" class="${state.tab === t.k ? 'on' : ''}"><span class="i">${t.ic}</span>${L(t.ur, t.en)}</button>`).join('');
@@ -278,10 +279,22 @@ function render() {
 }
 const hwList = rows => rows.length ? rows.map(h => `<div class="item" style="--acc:#0ea5e9"><div class="t">${esc(h.subject)} <span class="chip">${fd(h.hw_date)}</span></div><div>${esc(h.task)}</div></div>`).join('') : `<p class="sub">${L('کوئی ہوم ورک نہیں', 'No homework')}</p>`;
 const annList = rows => rows.length ? rows.map(a => `<div class="item" style="--acc:#f43f5e"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div><div class="d">${fdt(a.created_at)}</div></div>`).join('') : `<p class="sub">${L('کوئی اعلان نہیں', 'No notices')}</p>`;
+const remList = rows => rows.length ? rows.slice(0, 5).map(r => `<div class="item" style="--acc:#ec4899"><div class="t">${esc(L(CAT[r.category]?.[0] || r.category, CAT[r.category]?.[1] || r.category))} ${r.subject ? `<span class="chip">${esc(r.subject)}</span>` : ''}</div>${r.detail ? `<div>${esc(r.detail)}</div>` : ''}<div class="d">${fd(r.remark_date)}</div></div>`).join('') : `<p class="sub">${L('کوئی ریمارک نہیں', 'No remarks')}</p>`;
+const timingCard = t => {
+  if (!t || (!t.regular_open && !t.friday_close)) return `<div class="card c-teal"><h3>🕘 ${L('سکول ٹائمنگ', 'School timing')}</h3><p class="sub">${L('ابھی مقرر نہیں', 'Not set yet')}</p></div>`;
+  return `<div class="card c-teal"><h3>🕘 ${L('سکول ٹائمنگ', 'School timing')}</h3>
+    <div class="timing">
+      <div class="row"><span>${L('پیر تا جمعرات: کھلنا', 'Mon–Thu: Opens')}</span><b>${hm(t.regular_open)}</b></div>
+      <div class="row"><span>${L('پیر تا جمعرات: بند ہونا', 'Mon–Thu: Closes')}</span><b>${hm(t.regular_close)}</b></div>
+      <div class="row"><span>${L('جمعہ: کھلنا', 'Friday: Opens')}</span><b>${hm(t.friday_open)}</b></div>
+      <div class="row"><span>${L('جمعہ: بند ہونا', 'Friday: Closes')}</span><b>${hm(t.friday_close)}</b></div>
+      <div class="sub" style="margin-top:8px">${L('ہفتہ اتوار کی چھٹی ہوگی', 'Sunday is a holiday')}${t.note_ur && lang === 'ur' ? ' · ' + esc(t.note_ur) : (t.note_en && lang !== 'ur' ? ' · ' + esc(t.note_en) : '')}</div>
+    </div></div>`;
+};
 const tabHead = t => `<div class="card" style="--acc:${t.c}"><h3>${t.ic} ${L(t.ur, t.en)}</h3><p class="sub">${L(t.dUR, t.dEN)}</p></div>`;
 
 function rHome() {
-  const s = curStu(); if (!s.id) return $('view').innerHTML = '';
+  const s = curStu(); if (!s.id) return $('view').innerHTML = timingCard(state.data.timing);
   const d = state.data, mk = today().slice(0, 7);
   const m = d.att.filter(a => String(a.att_date).startsWith(mk));
   const c = { P: 0, A: 0 }; m.forEach(a => { if (a.status === 'P') c.P++; if (a.status === 'A') c.A++; });
@@ -289,6 +302,7 @@ function rHome() {
   const due = d.fee.reduce((a, v) => a + Number(v.outstanding || 0), 0);
   const todayHw = d.hw.filter(h => String(h.hw_date).slice(0, 10) === today()).length;
   $('view').innerHTML = `
+  ${timingCard(d.timing)}
   <div class="card c-purple">
     <div class="row" style="justify-content:flex-start"><div style="width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;background:linear-gradient(135deg,#f59e0b,#ec4899)">${esc((s.name || '?')[0])}</div>
       <div><h2>${esc(s.name)}</h2><div class="sub">${esc(s.class_name || '')}${s.section ? ' · ' + esc(s.section) : ''} · ${esc(s.admission_no)}</div></div></div>
@@ -300,6 +314,7 @@ function rHome() {
     </div>
     ${due > 0 ? `<div class="notice">⚠️ ${L(`بقایا ${money(due)} روپے ہے۔ براہ کرم جلد ادا کریں۔`, `Balance Rs. ${money(due)}. Please pay soon.`)}</div>` : ''}
   </div>
+  <div class="card c-pink"><h3>📝 ${L('تازہ ریمارکس', 'Latest remarks')}</h3>${remList(d.rem)}</div>
   <div class="card c-blue"><h3>📚 ${L('تازہ ہوم ورک', 'Latest homework')}</h3>${hwList(d.hw.slice(0, 3))}</div>
   <div class="card c-red"><h3>📢 ${L('تازہ اعلانات', 'Latest notices')}</h3>${annList(d.ann.slice(0, 3))}</div>`;
 }
@@ -403,10 +418,9 @@ function rPw() {
   };
 }
 
-/* ---------- نئی اطلاعات (ہر 30 سیکنڈ) ---------- */
 function updBell() { $('badge').hidden = !state.badge; $('badge').textContent = state.badge; }
 async function checkUpdates() {
-  if (!state.me || state.me.role !== 'parent') return;
+  if (!state.me) return;
   const since = localStorage.getItem('pSince') || new Date(Date.now() - 864e5).toISOString();
   const { data, error } = await sb.rpc('parent_updates', { p_since: since });
   if (error || !data) return;

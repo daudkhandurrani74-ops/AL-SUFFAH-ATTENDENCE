@@ -227,6 +227,7 @@ async function handle(session) {
   state.me = { uid: session.user.id, name: p.full_name || '', phone: p.phone, role: p.role };
   state.tab = p.role === 'parent' ? 'home' : 'pw';
   show('app'); applyStatic();
+  sb.rpc('mark_app_view');
   registerPush(session.user.id);
   $('stuBar').hidden = p.role !== 'parent';
   if (p.role === 'parent') { await loadStudents(); startPoll(); } else render();
@@ -278,17 +279,19 @@ function render() {
   (m[state.tab] || rPw)();
 }
 const hwList = rows => rows.length ? rows.map(h => `<div class="item" style="--acc:#0ea5e9"><div class="t">${esc(h.subject)} <span class="chip">${fd(h.hw_date)}</span></div><div>${esc(h.task)}</div></div>`).join('') : `<p class="sub">${L('کوئی ہوم ورک نہیں', 'No homework')}</p>`;
-const annList = rows => rows.length ? rows.map(a => `<div class="item" style="--acc:#f43f5e"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div><div class="d">${fdt(a.created_at)}</div></div>`).join('') : `<p class="sub">${L('کوئی اعلان نہیں', 'No notices')}</p>`;
-const remList = rows => rows.length ? rows.slice(0, 5).map(r => `<div class="item" style="--acc:#ec4899"><div class="t">${esc(L(CAT[r.category]?.[0] || r.category, CAT[r.category]?.[1] || r.category))} ${r.subject ? `<span class="chip">${esc(r.subject)}</span>` : ''}</div>${r.detail ? `<div>${esc(r.detail)}</div>` : ''}<div class="d">${fd(r.remark_date)}</div></div>`).join('') : `<p class="sub">${L('کوئی ریمارک نہیں', 'No remarks')}</p>`;
+const annList = rows => rows.length ? rows.map(a => `<div class="item" style="--acc:#f43f5e"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div>${a.image_url ? `<img src="${esc(a.image_url)}" style="max-width:100%;border-radius:12px;margin-top:6px">` : ''}<div class="d">${fdt(a.created_at)}</div></div>`).join('') : `<p class="sub">${L('کوئی اعلان نہیں', 'No notices')}</p>`;
+const remList = (rows, n = 5) => rows.length ? rows.slice(0, n).map(r => `<div class="item" style="--acc:#ec4899"><div class="t">${esc(L(CAT[r.category]?.[0] || r.category, CAT[r.category]?.[1] || r.category))} ${r.subject ? `<span class="chip">${esc(r.subject)}</span>` : ''}</div>${r.detail ? `<div>${esc(r.detail)}</div>` : ''}<div class="d">${fd(r.remark_date)}</div></div>`).join('') : `<p class="sub">${L('کوئی ریمارک نہیں', 'No remarks')}</p>`;
 const timingCard = t => {
+  const days = L('ہفتہ پیر تا ہفتہ، اتوار چھٹی', 'Monday to Saturday, Sunday off');
   if (!t || (!t.regular_open && !t.friday_close)) return `<div class="card c-teal"><h3>🕘 ${L('سکول ٹائمنگ', 'School timing')}</h3><p class="sub">${L('ابھی مقرر نہیں', 'Not set yet')}</p></div>`;
+  const note = t.note_ur && lang === 'ur' ? ' · ' + esc(t.note_ur) : (t.note_en && lang !== 'ur' ? ' · ' + esc(t.note_en) : '');
   return `<div class="card c-teal"><h3>🕘 ${L('سکول ٹائمنگ', 'School timing')}</h3>
     <div class="timing">
-      <div class="row"><span>${L('پیر تا جمعرات: کھلنا', 'Mon–Thu: Opens')}</span><b>${hm(t.regular_open)}</b></div>
-      <div class="row"><span>${L('پیر تا جمعرات: بند ہونا', 'Mon–Thu: Closes')}</span><b>${hm(t.regular_close)}</b></div>
-      <div class="row"><span>${L('جمعہ: کھلنا', 'Friday: Opens')}</span><b>${hm(t.friday_open)}</b></div>
-      <div class="row"><span>${L('جمعہ: بند ہونا', 'Friday: Closes')}</span><b>${hm(t.friday_close)}</b></div>
-      <div class="sub" style="margin-top:8px">${L('ہفتہ اتوار کی چھٹی ہوگی', 'Sunday is a holiday')}${t.note_ur && lang === 'ur' ? ' · ' + esc(t.note_ur) : (t.note_en && lang !== 'ur' ? ' · ' + esc(t.note_en) : '')}</div>
+      <div class="row"><span>${L('پیر تا جمعرات: کھلنا', 'Mon–Thu: opens')}</span><b>${hm(t.regular_open)}</b></div>
+      <div class="row"><span>${L('پیر تا جمعرات: بند ہونا', 'Mon–Thu: closes')}</span><b>${hm(t.regular_close)}</b></div>
+      <div class="row"><span>${L('جمعہ: کھلنا', 'Friday: opens')}</span><b>${hm(t.friday_open)}</b></div>
+      <div class="row"><span>${L('جمعہ: بند ہونا', 'Friday: closes')}</span><b>${hm(t.friday_close)}</b></div>
+      <div class="sub" style="margin-top:8px">${days}${note}</div>
     </div></div>`;
 };
 const tabHead = t => `<div class="card" style="--acc:${t.c}"><h3>${t.ic} ${L(t.ur, t.en)}</h3><p class="sub">${L(t.dUR, t.dEN)}</p></div>`;
@@ -389,8 +392,7 @@ function rHw() {
   $('view').innerHTML = tabHead(TABS[3]) + `<div class="card c-blue">${html || `<p class="sub">${L('ابھی کوئی ہوم ورک نہیں', 'No homework yet')}</p>`}</div>`;
 }
 function rRem() {
-  const rows = state.data.rem;
-  $('view').innerHTML = tabHead(TABS[4]) + `<div class="card c-pink">${rows.length ? rows.map(r => `<div class="item" style="--acc:#ec4899"><div class="t">${esc(L(CAT[r.category]?.[0] || r.category, CAT[r.category]?.[1] || r.category))} ${r.subject ? `<span class="chip">${esc(r.subject)}</span>` : ''}</div>${r.detail ? `<div>${esc(r.detail)}</div>` : ''}<div class="d">${fd(r.remark_date)}</div></div>`).join('') : `<p class="sub">${L('کوئی ریمارک نہیں', 'No remarks')}</p>`}</div>`;
+  $('view').innerHTML = tabHead(TABS[4]) + `<div class="card c-pink">${remList(state.data.rem, 500)}</div>`;
 }
 function rRes() {
   const by = {}; state.data.res.forEach(r => (by[r.exam] = by[r.exam] || []).push(r));

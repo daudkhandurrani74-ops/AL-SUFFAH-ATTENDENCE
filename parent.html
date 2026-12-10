@@ -225,12 +225,12 @@ async function handle(session) {
   if (my !== bootSeq) return;
   if (!p || !p.is_active || !['parent', 'teacher', 'admin'].includes(p.role)) { show('denied'); applyStatic(); return; }
   state.me = { uid: session.user.id, name: p.full_name || '', phone: p.phone, role: p.role };
-  state.tab = p.role === 'parent' ? 'home' : 'pw';
+  state.tab = 'home';
   show('app'); applyStatic();
   sb.rpc('mark_app_view');
   registerPush(session.user.id);
-  $('stuBar').hidden = p.role !== 'parent';
-  if (p.role === 'parent') { await loadStudents(); startPoll(); } else render();
+  await loadStudents();
+  startPoll();
 }
 
 function registerPush(uid) {
@@ -243,7 +243,7 @@ async function loadStudents() {
   if (error) return toast(error.message, true);
   state.students = data || [];
   $('empty').hidden = state.students.length > 0;
-  $('stuBar').hidden = state.students.length < 2;
+  $('stuBar').hidden = state.students.length < 1;
   $('stuSel').innerHTML = state.students.map(s => `<option value="${s.id}">${esc(s.name)} — ${esc(s.class_name || '')}${s.section ? ' · ' + esc(s.section) : ''}</option>`).join('');
   const saved = Number(localStorage.getItem('pCur'));
   state.cur = state.students.some(s => s.id === saved) ? saved : (state.students[0]?.id ?? null);
@@ -270,13 +270,12 @@ async function loadData() {
 $('stuSel').onchange = async e => { state.cur = Number(e.target.value); localStorage.setItem('pCur', state.cur); state.month = null; await loadData(); render(); };
 
 function renderNav() {
-  const list = state.me && state.me.role === 'parent' ? TABS : TABS.filter(t => t.k === 'pw');
-  $('nav').innerHTML = list.map(t => `<button data-tab="${t.k}" style="--c:${t.c}" class="${state.tab === t.k ? 'on' : ''}"><span class="i">${t.ic}</span>${L(t.ur, t.en)}</button>`).join('');
+  $('nav').innerHTML = TABS.map(t => `<button data-tab="${t.k}" style="--c:${t.c}" class="${state.tab === t.k ? 'on' : ''}"><span class="i">${t.ic}</span>${L(t.ur, t.en)}</button>`).join('');
   $('nav').querySelectorAll('button').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; if (b.dataset.tab === 'ann') { state.badge = 0; updBell(); } renderNav(); render(); });
 }
 function render() {
   const m = { home: rHome, att: rAtt, fee: rFee, hw: rHw, rem: rRem, res: rRes, ann: rAnn, pw: rPw };
-  (m[state.tab] || rPw)();
+  (m[state.tab] || rHome)();
 }
 const hwList = rows => rows.length ? rows.map(h => `<div class="item" style="--acc:#0ea5e9"><div class="t">${esc(h.subject)} <span class="chip">${fd(h.hw_date)}</span></div><div>${esc(h.task)}</div></div>`).join('') : `<p class="sub">${L('کوئی ہوم ورک نہیں', 'No homework')}</p>`;
 const annList = rows => rows.length ? rows.map(a => `<div class="item" style="--acc:#f43f5e"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div>${a.image_url ? `<img src="${esc(a.image_url)}" style="max-width:100%;border-radius:12px;margin-top:6px">` : ''}<div class="d">${fdt(a.created_at)}</div></div>`).join('') : `<p class="sub">${L('کوئی اعلان نہیں', 'No notices')}</p>`;

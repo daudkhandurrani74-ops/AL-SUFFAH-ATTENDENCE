@@ -23,11 +23,12 @@ body{font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:#
 .c-green{--acc:#10b981}.c-blue{--acc:#0ea5e9}.c-amber{--acc:#f59e0b}.c-pink{--acc:#ec4899}.c-purple{--acc:#8b5cf6}.c-red{--acc:#f43f5e}
 h3{margin:0 0 8px;font-size:16px}
 .hint{font-size:12px;color:#64748b;margin:4px 0 8px;line-height:1.7}
+.red{color:#dc2626;font-weight:800}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 @media(max-width:600px){.grid2,.grid3{grid-template-columns:1fr}}
 input,select,textarea{padding:10px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;background:#fff;color:#0f172a;font-family:inherit;width:100%;margin-bottom:6px}
-textarea{resize:vertical;min-height:80px}
+textarea{resize:vertical;min-height:70px}
 label{font-size:12px;color:#64748b;font-weight:700}
 .btn{border:none;color:#fff;background:linear-gradient(135deg,#6366f1,#8b5cf6);padding:9px 12px;border-radius:11px;cursor:pointer;font-weight:700;font-size:13px;box-shadow:0 4px 10px rgba(99,102,241,.3);font-family:inherit;white-space:nowrap}
 .btn:active{transform:translateY(1px)}
@@ -48,21 +49,21 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
 .ok-chip{background:rgba(16,185,129,.16);color:#047857}
 .bad-chip{background:rgba(244,63,94,.14);color:#be123c}
 .warn-chip{background:rgba(245,158,11,.16);color:#b45309}
-.blue-chip{background:rgba(14,165,233,.15);color:#0369a1}
 .invite{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border:1px solid #86efac;color:#14532d;padding:12px;border-radius:12px;margin:10px 0}
 .progress{background:#ede9fe;border-radius:10px;padding:10px;font-weight:700;color:#4c1d95;margin:8px 0}
 .timing{background:linear-gradient(135deg,#ecfeff,#cffafe);border:2px solid #22d3ee;border-radius:14px;padding:12px}
+.alert{background:linear-gradient(135deg,#fee2e2,#fecaca);border:2px solid #f87171;color:#991b1b;border-radius:14px;padding:12px;font-weight:800;margin-bottom:10px;font-size:15px}
 .msg{color:#dc2626;font-weight:700;min-height:18px}
 .preview{background:#fff7ed;border:2px dashed #fb923c;border-radius:14px;padding:14px;white-space:pre-wrap;font-size:15px;line-height:1.9;direction:rtl;min-height:110px}
 .preview.en{direction:ltr;text-align:left}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
 .stat{border-radius:14px;padding:12px;color:#fff;text-align:center;box-shadow:0 6px 14px rgba(0,0,0,.12)}
 .stat b{display:block;font-size:20px}.stat span{font-size:12px;opacity:.95}
-.s1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}.s2{background:linear-gradient(135deg,#10b981,#047857)}.s3{background:linear-gradient(135deg,#f59e0b,#d97706)}.s4{background:linear-gradient(135deg,#94a3b8,#475569)}.s5{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
+.s1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}.s2{background:linear-gradient(135deg,#10b981,#047857)}.s3{background:linear-gradient(135deg,#f59e0b,#d97706)}.s4{background:linear-gradient(135deg,#94a3b8,#475569)}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-12px;background:linear-gradient(135deg,#6f42c1,#2563eb,#0dcaf0)}
 .lc{width:min(360px,92vw);display:grid;gap:10px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:10px;z-index:50}
-.mbox{background:#fff;border-radius:18px;padding:18px;width:min(640px,100%);max-height:90vh;overflow:auto}
+.mbox{background:#fff;border-radius:18px;padding:18px;width:min(680px,100%);max-height:90vh;overflow:auto}
 .ma{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap}
 #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#059669;color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:70;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 #toast.show{opacity:1}#toast.err{background:#dc2626}
@@ -101,6 +102,7 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
 
   <div class="tabs">
     <button class="t1" data-tab="parents" data-u="👨‍👩‍👧 والدین" data-e="👨‍👩‍👧 Parents"></button>
+    <button class="t4" data-tab="remarks" data-u="📝 ریمارکس" data-e="📝 Remarks"></button>
     <button class="t4" data-tab="notices" data-u="📢 اعلانات" data-e="📢 Notices"></button>
     <button class="t5" data-tab="timing" data-u="🕘 سکول ٹائمنگ" data-e="🕘 School timing"></button>
     <button class="t3" data-tab="records" data-u="📜 ریکارڈ" data-e="📜 Records"></button>
@@ -111,7 +113,6 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
   <section data-sec="parents">
     <div class="card c-green">
       <h3 data-u="⚡ کلاس / سیکشن وار والدین اکاؤنٹ" data-e="⚡ Parent accounts by class / section"></h3>
-      <p class="hint" data-u="منتخب کلاس اور سیکشن کے طلباء کے موبائل (یا SIM) سے والد کا اکاؤنٹ بنے گا، پاس ورڈ 123456 ہوگا، اور بچے جڑ جائیں گے۔ ایک نمبر پر کئی بچے ہوں تو ایک ہی والد بنے گا۔" data-e="Parent accounts are created from each student's mobile (or SIM), password 123456. Several children on one number share one parent."></p>
       <div class="grid3">
         <div><label data-u="کلاس" data-e="Class"></label><select id="runCls"></select></div>
         <div><label data-u="سیکشن" data-e="Section"></label><select id="runSec"></select></div>
@@ -149,12 +150,67 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
     </div>
   </section>
 
+  <!-- ریمارکس: مضمون، قسم، پیغام، رپورٹ -->
+  <section data-sec="remarks" hidden>
+    <div class="card c-pink">
+      <h3 data-u="📝 نیا ریمارک" data-e="📝 New remark"></h3>
+      <p class="hint" data-u="کلاس، سیکشن اور طالب علم چنیں، قسم اور مضمون چنیں، پیغام لکھیں۔ 'شائع کریں' سے والدین کی ایپ میں پیغام جائے گا اور قسم/مضمون بولڈ دکھے گا۔" data-e="Choose class, section and student, then the type and subject, and write the message. 'Publish' sends it to the parent app with the type and subject in bold."></p>
+      <div class="grid3">
+        <div><label data-u="کلاس" data-e="Class"></label><select id="rCls"></select></div>
+        <div><label data-u="سیکشن" data-e="Section"></label><select id="rSec"></select></div>
+        <div><label data-u="طالب علم" data-e="Student"></label><select id="rStu"></select></div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label data-u="ریمارک کی قسم" data-e="Remark type"></label>
+          <div class="row" style="justify-content:flex-start;flex-wrap:nowrap"><select id="rType" style="flex:1"></select>
+            <button class="btn sm" id="addType" data-u="＋ Add" data-e="＋ Add" title="نئی قسم شامل کریں"></button></div>
+        </div>
+        <div>
+          <label data-u="مضمون" data-e="Subject"></label>
+          <div class="row" style="justify-content:flex-start;flex-wrap:nowrap"><select id="rSub" style="flex:1"></select>
+            <button class="btn sm" id="addSub" data-u="＋ Add" data-e="＋ Add" title="نیا مضمون شامل کریں"></button></div>
+        </div>
+      </div>
+      <label data-u="تاریخ" data-e="Date"></label>
+      <input id="rDate" type="date">
+      <label data-u="پیغام (والدین کو جائے گا)" data-e="Message (sent to parents)"></label>
+      <textarea id="rMsg" data-pu="مثلاً ہوم ورک مکمل نہیں کیا" data-pe="e.g. Homework not completed"></textarea>
+      <div class="ma" style="justify-content:flex-start;flex-wrap:wrap">
+        <button class="btn ok" id="rPublish" data-u="📢 شائع کریں (والدین کو بھیجیں)" data-e="📢 Publish (send to parents)"></button>
+        <button class="btn dark" id="rSave" data-u="💾 محفوظ کریں" data-e="💾 Save"></button>
+      </div>
+    </div>
+
+    <div class="card c-blue">
+      <h3 data-u="📑 ریمارک کی رپورٹ" data-e="📑 Remark report"></h3>
+      <div class="grid3">
+        <div><label data-u="رپورٹ" data-e="Report"></label>
+          <select id="repKind"><option value="week" data-u="ہفتہ وار" data-e="Weekly"></option><option value="month" data-u="ماہانہ" data-e="Monthly"></option></select></div>
+        <div><label data-u="کلاس" data-e="Class"></label><select id="repCls"></select></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn blue" id="repShow" data-u="👁 دیکھیں" data-e="👁 View" style="width:100%"></button></div>
+      </div>
+      <div class="ma" style="justify-content:flex-start;flex-wrap:wrap">
+        <button class="btn dark sm" id="repPrint" data-u="🖨 پرنٹ" data-e="🖨 Print"></button>
+        <button class="btn wa sm" id="repWa" data-u="📲 WhatsApp" data-e="📲 WhatsApp"></button>
+        <button class="btn sm" id="repSms" data-u="✉️ SMS" data-e="✉️ SMS"></button>
+      </div>
+      <div id="repOut" class="tw"></div>
+    </div>
+
+    <div class="card c-amber">
+      <h3 data-u="🗂️ محفوظ ریمارکس" data-e="🗂️ Saved remarks"></h3>
+      <div class="tw" id="remTb"></div>
+    </div>
+  </section>
+
   <!-- اعلانات -->
   <section data-sec="notices" hidden>
+    <div id="holidayAlert"></div>
     <div class="stats" id="annStats"></div>
 
     <div class="card c-red">
-      <h3 data-u="📢 اعلان / چھٹی / امتحان / رزلٹ بنائیں" data-e="📢 Create notice / holiday / exam / result"></h3>
+      <h3 data-u="📢 اعلان بنائیں" data-e="📢 Create notice"></h3>
       <p class="hint" data-u="زمرہ اور اختیار چنیں، تفصیل بھریں۔ پیغام خودکار بنے گا اور لائیو دکھے گا۔ شائع کرنے سے پہلے تصدیق مانگی جائے گی۔" data-e="Choose category and option, fill details. The message is generated and shown live. You will be asked to confirm before publishing."></p>
       <div class="grid2">
         <div><label data-u="زمرہ" data-e="Category"></label><select id="annCat"></select></div>
@@ -218,7 +274,7 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
   <section data-sec="timing" hidden>
     <div class="card c-green">
       <h3 data-u="🕘 سکول ٹائمنگ" data-e="🕘 School timing"></h3>
-      <p class="hint" data-u="ہفتہ پیر تا ہفتہ کھلنے کا وقت ایک ہی ہے، اتوار چھٹی۔ جمعہ کو صرف بند ہونے کا وقت مختلف ہو سکتا ہے۔ یہی وقت والدین کی ایپ میں دکھے گا۔" data-e="Monday to Saturday share the opening time, Sunday is off. Friday may differ only in closing time. The same times show in the parent app."></p>
+      <p class="hint" data-u="پیر تا ہفتہ سکول کھلا رہے گا، اتوار چھٹی۔ کھلنے کا وقت ہفتے بھر ایک ہی ہے، جمعہ کو صرف بند ہونے کا وقت مختلف ہو سکتا ہے۔ یہی وقت والدین کی ایپ میں دکھے گا۔" data-e="School is open Monday to Saturday, Sunday is off. Opening time is the same all week; Friday may differ only in closing time. The same times show in the parent app."></p>
       <div id="timView" class="timing"></div>
       <div class="grid2" style="margin-top:10px">
         <div><label data-u="کھلنے کا وقت (پیر تا ہفتہ)" data-e="Opening time (Mon–Sat)"></label><input id="tOpen" type="time"></div>
@@ -227,9 +283,9 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
         <div><label data-u="جمعہ: بند ہونے کا وقت" data-e="Friday: closing time"></label><input id="tFClose" type="time"></div>
       </div>
       <label data-u="اردو نوٹ (اختیاری)" data-e="Urdu note (optional)"></label>
-      <input id="tNoteUr" data-pu="مثلاً گرمیوں کا ٹائم" data-pe="e.g. summer timing">
+      <input id="tNoteUr">
       <label data-u="انگلش نوٹ (اختیاری)" data-e="English note (optional)"></label>
-      <input id="tNoteEn" data-pu="e.g. Summer timing" data-pe="e.g. Summer timing">
+      <input id="tNoteEn">
       <div class="ma" style="justify-content:flex-start"><button class="btn ok" id="tSave" data-u="💾 ٹائمنگ محفوظ کریں" data-e="💾 Save timing"></button></div>
     </div>
     <div class="card c-amber">
@@ -296,12 +352,30 @@ let lang = localStorage.getItem('alang') || 'ur';
 let curTab = 'parents';
 let me = null;
 let classes = [], students = [], parents = [], opts = {}, runs = [], fails = [], info = new Map();
+let remTypes = [], remSubjects = [];
 let lastInvite = null;
 let Q = { list: [], i: 0, last: 0, timer: null, title: '' };
 const SECTIONS = ['Green', 'Yellow'];
-const MODS = { attendance: ['حاضری', 'Attendance'], remarks: ['ریمارکس', 'Remarks'], homework: ['ہوم ورک', 'Homework'], results: ['رزلٹ', 'Results'], announcements: ['اعلانات', 'Notices'], fees: ['فیس', 'Fees'], timing: ['ٹائمنگ', 'Timing'], admin: ['ایڈمن', 'Admin'], admission: ['داخلہ', 'Admission'], permissions: ['اجازتیں', 'Permissions'] };
+const MODS = { attendance: ['حاضری', 'Attendance'], remarks: ['ریمارکس', 'Remarks'], homework: ['ہوم ورک', 'Homework'], results: ['رزلٹ', 'Results'], announcements: ['اعلانات', 'Notices'], fees: ['فیس', 'Fees'], timing: ['ٹائمنگ', 'Timing'], admin: ['ایڈمن', 'Admin'], admission: ['داخلہ', 'Admission'], permissions: ['اجازتیں', 'Permissions'], holidays: ['چھٹیاں', 'Holidays'] };
 const CAT_OPTS = { timing: 'School Timing', holiday: 'School Holiday / Closure', exam: 'Examination', result: 'Result', meeting: 'Parent-Teacher Meeting', reopen: 'School Reopening', general: 'General / Special' };
 const GROUP_OF = { timing: 'timing_type', holiday: 'holiday_reason', exam: 'exam_type', result: 'result_type', meeting: 'meeting_type', reopen: 'reopen_type' };
+const RAMADAN_EID = [
+  { ur: 'عید الفطر (پہلا دن)', en: 'Eid ul Fitr (Day 1)', md: '03-30' },
+  { ur: 'عید الفطر (دوسرا دن)', en: 'Eid ul Fitr (Day 2)', md: '03-31' },
+  { ur: 'عید الفطر (تیسرا دن)', en: 'Eid ul Fitr (Day 3)', md: '04-01' },
+  { ur: 'عید الاضحیٰ (پہلا دن)', en: 'Eid ul Adha (Day 1)', md: '06-07' },
+  { ur: 'عید الاضحیٰ (دوسرا دن)', en: 'Eid ul Adha (Day 2)', md: '06-08' },
+  { ur: 'عید الاضحیٰ (تیسرا دن)', en: 'Eid ul Adha (Day 3)', md: '06-09' }
+];
+const FIXED_HOLIDAYS = [
+  { ur: 'یوم کشمیر', en: 'Kashmir Day', md: '02-05' },
+  { ur: 'یوم پاکستان', en: 'Pakistan Day', md: '03-23' },
+  { ur: 'یوم مزدور', en: 'Labour Day', md: '05-01' },
+  { ur: 'یوم یکجہتی کشمیر', en: 'Youm-e-Istehsal', md: '08-05' },
+  { ur: 'یوم آزادی', en: 'Independence Day', md: '08-14' },
+  { ur: 'علامہ اقبال ڈے', en: 'Allama Iqbal Day', md: '11-09' },
+  { ur: 'قائداعظم ڈے', en: 'Quaid-e-Azam Day', md: '12-25' }
+];
 
 const L = (u, e) => lang === 'ur' ? u : e;
 const $ = id => document.getElementById(id);
@@ -318,6 +392,7 @@ const hm = t => { if (!t) return '—'; const [h, m] = String(t).split(':'); con
 const fdate = s => { if (!s) return ''; const [y, m, d] = String(s).slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
 const fdt = s => { if (!s) return '—'; const d = new Date(s); return `${fdate(d.toISOString().slice(0, 10))} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const optLabel = o => lang === 'ur' ? o.label_ur : o.label_en;
+const todayIso = () => new Date().toISOString().slice(0, 10);
 
 async function fn(body) {
   const { data, error } = await sb.functions.invoke('parent-admin', { body });
@@ -340,17 +415,34 @@ function applyStatic() {
   document.querySelectorAll('[data-lang]').forEach(el => el.textContent = L('English', 'اردو'));
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === curTab));
   if (me) $('who').textContent = '👤 ' + ADMIN_PHONE;
-  fillStatic();
 }
 function fillStatic() {
   const keep = id => $(id).value;
-  const fill = (id, html, val) => { const cur = val ?? keep(id); $(id).innerHTML = html; if (cur) $(id).value = cur; };
+  const fill = (id, html) => { const cur = keep(id); $(id).innerHTML = html; if (cur) $(id).value = cur; };
   fill('runCls', `<option value="all">${L('تمام کلاسیں', 'All classes')}</option>` + classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join(''));
   fill('runSec', `<option value="all">${L('دونوں سیکشن', 'Both sections')}</option>` + SECTIONS.map(s => `<option value="${s}">${s}</option>`).join(''));
   fill('annCls', classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('') + SECTIONS.map(s => `<option value="sec:${s}">${s} ${L('سیکشن', 'section')}</option>`).join(''));
   fill('recMod', `<option value="">${L('تمام ماڈیول', 'All modules')}</option>` + Object.keys(MODS).map(k => `<option value="${k}">${L(MODS[k][0], MODS[k][1])}</option>`).join(''));
+  fill('rCls', classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join(''));
+  fill('rSec', `<option value="all">${L('دونوں', 'Both')}</option>` + SECTIONS.map(s => `<option value="${s}">${s}</option>`).join(''));
+  fill('repCls', `<option value="all">${L('تمام کلاسیں', 'All classes')}</option>` + classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join(''));
+  fillRemarkSelects();
+  fillStudents();
 }
-function setLang(l) { lang = l; localStorage.setItem('alang', l); applyStatic(); showTab(curTab); }
+function fillRemarkSelects() {
+  const curT = $('rType').value, curS = $('rSub').value;
+  $('rType').innerHTML = remTypes.map(t => `<option value="${t.id}">${esc(L(t.label_ur, t.label_en || t.label_ur))}</option>`).join('');
+  $('rSub').innerHTML = remSubjects.map(s => `<option value="${s.id}">${esc(L(s.label_ur, s.label_en || s.label_ur))}</option>`).join('');
+  if (curT) $('rType').value = curT; if (curS) $('rSub').value = curS;
+}
+function fillStudents() {
+  const cid = $('rCls').value, sec = $('rSec').value;
+  const list = students.filter(s => (!cid || String(s.class_id) === cid) && (sec === 'all' || (s.section || '') === sec));
+  const cur = $('rStu').value;
+  $('rStu').innerHTML = list.map(s => `<option value="${s.id}">${esc(s.admission_no)} — ${esc(s.name)}</option>`).join('');
+  if (cur && list.some(s => String(s.id) === cur)) $('rStu').value = cur;
+}
+function setLang(l) { lang = l; localStorage.setItem('alang', l); applyStatic(); fillStatic(); showTab(curTab); }
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(lang === 'ur' ? 'en' : 'ur'));
 
 /* ---------- ٹیبز ---------- */
@@ -359,6 +451,7 @@ function showTab(t) {
   document.querySelectorAll('[data-sec]').forEach(s => s.hidden = s.dataset.sec !== t);
   applyStatic();
   if (t === 'parents') { loadParents(); loadViews(); renderRuns(); updClassInfo(); }
+  if (t === 'remarks') { loadRemarkMeta().then(loadSavedRemarks); }
   if (t === 'notices') loadNotices();
   if (t === 'timing') loadTiming();
   if (t === 'records') loadRecords();
@@ -386,16 +479,21 @@ async function handleSession(session) {
   $('login').hidden = true; $('denied').hidden = true; $('app').hidden = false;
   await loadBase();
   sb.rpc('mark_app_view');
-  applyStatic();
+  applyStatic(); fillStatic();
+  checkHolidayAlert();
   showTab(curTab);
 }
 async function loadBase() {
-  const [c, s] = await Promise.all([
+  const [c, s, t, sb2] = await Promise.all([
     sb.from('classes').select('id,name').order('sort_order'),
-    sb.from('students').select('id,name,admission_no,class_id,section,mobile,sim_number,father_name,status,is_active').eq('is_active', true).eq('status', 'active')
+    sb.from('students').select('id,name,admission_no,class_id,section,mobile,sim_number,father_name,status,is_active').eq('is_active', true).eq('status', 'active'),
+    sb.from('remark_types').select('*').eq('active', true).order('sort_order').order('id'),
+    sb.from('remark_subjects').select('*').eq('active', true).order('sort_order').order('id')
   ]);
   classes = c.data || [];
   students = (s.data || []).sort(byAdm);
+  remTypes = t.data || [];
+  remSubjects = sb2.data || [];
   updClassInfo();
 }
 
@@ -413,7 +511,7 @@ function updClassInfo() {
 $('runCls').onchange = () => { updClassInfo(); loadParents(); };
 $('runSec').onchange = () => { updClassInfo(); loadParents(); };
 
-/* ---------- والدین کی فہرست (کلاس کے مطابق) ---------- */
+/* ---------- والدین کی فہرست ---------- */
 async function loadParents() {
   const { data, error } = await sb.rpc('admin_parent_list');
   if (error) return $('pList').innerHTML = `<p class="msg">${esc(error.message)}</p>`;
@@ -612,7 +710,111 @@ $('queueAll').onclick = () => {
   openQueue(list.map(p => ({ phone: p.phone, name: p.full_name || '' })), '📨 WhatsApp');
 };
 
-/* ---------- اعلانات: اختیارات اور لائیو پیغام ---------- */
+/* ---------- ریمارکس: نیا ریمارک، Add، شائع/محفوظ ---------- */
+async function loadRemarkMeta() {
+  const [t, s] = await Promise.all([
+    sb.from('remark_types').select('*').eq('active', true).order('sort_order').order('id'),
+    sb.from('remark_subjects').select('*').eq('active', true).order('sort_order').order('id')
+  ]);
+  remTypes = t.data || []; remSubjects = s.data || [];
+  fillRemarkSelects(); fillStudents();
+}
+$('rCls').onchange = fillStudents;
+$('rSec').onchange = fillStudents;
+async function addMaster(table, title) {
+  const ur = prompt(L('اردو نام', 'Urdu name'), ''); if (!ur || !ur.trim()) return;
+  const en = prompt(L('انگلش نام', 'English name'), '') || ur.trim();
+  const row = table === 'remark_types'
+    ? { code: 'custom_' + Date.now(), label_ur: ur.trim(), label_en: en.trim(), sort_order: 50 }
+    : { label_ur: ur.trim(), label_en: en.trim(), sort_order: 50 };
+  const { error } = await sb.from(table).insert(row);
+  if (error) return toast(L('ناکام', 'Failed') + ': ' + error.message, true);
+  await logEvt('remarks', table === 'remark_types' ? 'remark type added' : 'subject added', ur.trim());
+  toast(L('✅ شامل ہو گیا', '✅ Added'));
+  loadRemarkMeta();
+}
+$('addType').onclick = () => addMaster('remark_types');
+$('addSub').onclick = () => addMaster('remark_subjects');
+
+function remarkRow() {
+  const stuId = Number($('rStu').value);
+  const st = students.find(s => s.id === stuId);
+  const type = remTypes.find(t => String(t.id) === $('rType').value);
+  const sub = remSubjects.find(s => String(s.id) === $('rSub').value);
+  return { st, type, sub, msg: $('rMsg').value.trim(), date: $('rDate').value || todayIso() };
+}
+async function saveRemark(publish) {
+  const { st, type, sub, msg, date } = remarkRow();
+  if (!st) return toast(L('طالب علم چنیں', 'Choose student'), true);
+  if (!type) return toast(L('ریمارک کی قسم چنیں', 'Choose remark type'), true);
+  if (!msg) return toast(L('پیغام لکھیں', 'Write the message'), true);
+  if (publish && !confirm(L('یہ پیغام والدین کی ایپ میں جائے گا اور بیل بجے گی۔ جاری رکھیں؟', 'This message goes to the parent app with a bell. Continue?'))) return;
+  const label = L(type.label_ur, type.label_en || type.label_ur);
+  const subj = sub ? L(sub.label_ur, sub.label_en || sub.label_ur) : '';
+  const { error } = await sb.from('student_remarks').insert({
+    student_id: st.id, remark_date: date, category: type.code || label, subject: subj,
+    detail: msg, subject_label: subj, message_ur: msg, published: publish,
+    published_at: publish ? new Date().toISOString() : null, created_by: me.uid
+  });
+  if (error) return toast(L('ناکام', 'Failed') + ': ' + error.message, true);
+  await logEvt('remarks', publish ? 'remark published' : 'remark saved', `${st.name} (${st.admission_no}) · ${label}${subj ? ' · ' + subj : ''}`);
+  toast(publish ? L('✅ والدین کو بھیج دیا گیا', '✅ Sent to parents') : L('💾 محفوظ ہو گیا', '💾 Saved'));
+  $('rMsg').value = '';
+  loadSavedRemarks();
+}
+$('rPublish').onclick = () => saveRemark(true);
+$('rSave').onclick = () => saveRemark(false);
+
+/* ---------- محفوظ ریمارکس اور رپورٹ ---------- */
+async function loadSavedRemarks() {
+  const { data, error } = await sb.from('student_remarks').select('*').order('remark_date', { ascending: false }).order('id', { ascending: false }).limit(200);
+  if (error) return $('remTb').innerHTML = `<p class="msg">${esc(error.message)}</p>`;
+  const sMap = new Map(students.map(s => [s.id, s]));
+  $('remTb').innerHTML = (data || []).length ? `<table>
+    <thead><tr><th>${L('تاریخ', 'Date')}</th><th>${L('طالب علم', 'Student')}</th><th>${L('قسم', 'Type')}</th><th>${L('مضمون', 'Subject')}</th><th>${L('پیغام', 'Message')}</th><th>${L('حالت', 'Status')}</th></tr></thead>
+    <tbody>${data.map(r => { const s = sMap.get(r.student_id) || {}; return `<tr>
+      <td>${fdate(r.remark_date)}</td><td>${esc(s.name || '—')} (${esc(s.admission_no || '')})</td>
+      <td>${esc(r.category || '—')}</td><td>${esc(r.subject_label || r.subject || '—')}</td>
+      <td style="text-align:start">${esc(r.message_ur || r.detail || '—')}</td>
+      <td><span class="chip ${r.published ? 'ok-chip' : 'warn-chip'}">${L(r.published ? 'بھیجا گیا' : 'محفوظ', r.published ? 'Sent' : 'Saved')}</span></td></tr>`; }).join('')}</tbody></table>`
+    : `<p class="hint">${L('ابھی کوئی ریمارک محفوظ نہیں', 'No remarks saved yet')}</p>`;
+}
+function periodStart() {
+  const d = new Date();
+  if ($('repKind').value === 'week') d.setDate(d.getDate() - 6); else d.setDate(d.getDate() - 29);
+  return d.toISOString().slice(0, 10);
+}
+let repRows = [];
+$('repShow').onclick = async () => {
+  const from = periodStart(), to = todayIso();
+  let q = sb.from('student_remarks').select('*').gte('remark_date', from).lte('remark_date', to).order('remark_date');
+  const { data, error } = await q;
+  if (error) return toast(error.message, true);
+  const cid = $('repCls').value;
+  const sMap = new Map(students.map(s => [s.id, s]));
+  repRows = (data || []).filter(r => { const s = sMap.get(r.student_id); return s && (cid === 'all' || String(s.class_id) === cid); });
+  const kindTxt = L($('repKind').value === 'week' ? 'ہفتہ وار' : 'ماہانہ', $('repKind').value === 'week' ? 'Weekly' : 'Monthly');
+  $('repOut').innerHTML = `<h4>${kindTxt} ${L('ریمارک رپورٹ', 'remark report')} · ${fdate(from)} — ${fdate(to)}</h4>` + (repRows.length ? `<table>
+    <tr><th>${L('تاریخ', 'Date')}</th><th>${L('طالب علم', 'Student')}</th><th>${L('قسم', 'Type')}</th><th>${L('مضمون', 'Subject')}</th><th>${L('پیغام', 'Message')}</th></tr>
+    ${repRows.map(r => { const s = sMap.get(r.student_id); return `<tr><td>${fdate(r.remark_date)}</td><td>${esc(s.name)} (${esc(s.admission_no)})</td><td>${esc(r.category || '')}</td><td>${esc(r.subject_label || r.subject || '')}</td><td style="text-align:start">${esc(r.message_ur || r.detail || '')}</td></tr>`; }).join('')}</table>`
+    : `<p class="hint">${L('اس مدت میں کوئی ریمارک نہیں', 'No remarks in this period')}</p>`);
+};
+function reportText() {
+  const kindTxt = L($('repKind').value === 'week' ? 'ہفتہ وار' : 'ماہانہ', $('repKind').value === 'week' ? 'Weekly' : 'Monthly');
+  const sMap = new Map(students.map(s => [s.id, s]));
+  const lines = repRows.map(r => { const s = sMap.get(r.student_id) || {}; return `${fdate(r.remark_date)} | ${s.name || ''} (${s.admission_no || ''}) | ${r.category || ''} | ${r.subject_label || r.subject || ''} | ${r.message_ur || r.detail || ''}`; });
+  return `${kindTxt} ${L('ریمارک رپورٹ', 'remark report')}\nالصفہ پبلک ہائی اسکول\n\n` + (lines.join('\n') || L('کوئی ریمارک نہیں', 'No remarks'));
+}
+$('repPrint').onclick = () => {
+  if (!repRows.length) return toast(L('پہلے رپورٹ دیکھیں', 'View the report first'), true);
+  const w = window.open('', '_blank'); if (!w) return toast(L('پاپ اپ کی اجازت دیں', 'Allow pop-ups'), true);
+  w.document.write(`<!DOCTYPE html><html dir="${lang === 'ur' ? 'rtl' : 'ltr'}"><head><meta charset="UTF-8"><style>body{font-family:Tahoma,Arial;padding:16px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #888;padding:6px;font-size:13px;text-align:center}</style></head><body><h3 style="text-align:center">AL SUFFAH PUBLIC HIGH SCHOOL</h3>${$('repOut').innerHTML}</body></html>`);
+  w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 400);
+};
+$('repWa').onclick = () => { if (!repRows.length) return toast(L('پہلے رپورٹ دیکھیں', 'View the report first'), true); window.open(`https://wa.me/?text=${encodeURIComponent(reportText())}`, '_blank'); };
+$('repSms').onclick = () => { if (!repRows.length) return toast(L('پہلے رپورٹ دیکھیں', 'View the report first'), true); location.href = `sms:?body=${encodeURIComponent(reportText())}`; };
+
+/* ---------- اعلانات: زمرہ، اختیار، لائیو پیغام ---------- */
 async function loadOptions() {
   const { data, error } = await sb.from('announcement_options').select('*').eq('active', true).order('sort_order').order('id');
   if (error) return toast(error.message, true);
@@ -689,13 +891,12 @@ function renderPreview() {
   el.className = 'preview' + (f.lang === 'en' ? ' en' : '');
   el.textContent = m.text;
 }
-document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#curtain-off')) return; if (['annTitleIn','annBody','fDate','fDate2','fOpen','fClose','fTime','fDay','fReason','annFrom','annTo','annLang','annOpt','annCat','annAud','annCls'].includes(e.target.id)) renderPreview(); });
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#app') && ['annTitleIn','annBody','fDate','fDate2','fOpen','fClose','fTime','fDay','fReason','annFrom','annTo'].includes(e.target.id)) renderPreview(); });
 document.addEventListener('change', e => {
   if (e.target.id === 'annCat') { fillCats(); renderPreview(); }
   if (e.target.id === 'annAud') { audUi(); renderPreview(); }
   if (['annOpt','annCls','annLang'].includes(e.target.id)) renderPreview();
 });
-
 async function uploadImage() {
   const file = $('annImg').files[0];
   if (!file) return null;
@@ -711,10 +912,10 @@ async function saveNotice(status) {
   const m = buildMessage(f);
   const img = await uploadImage();
   if (img === 'FAIL') return;
-  let audience = { type: f.aud, value: null };
+  const audience = { type: f.aud, value: null };
   let classId = null;
   if (f.aud === 'class') { audience.value = f.audVal; classId = Number(f.audVal) || null; }
-  if (f.aud === 'section') { audience.value = f.audVal; }
+  if (f.aud === 'section') audience.value = f.audVal;
   const row = {
     title: m.title, body: f.body || null, body_en: f.lang === 'en' ? m.text : null,
     category: f.cat, option_key: f.optId || null, status, lang: f.lang,
@@ -764,9 +965,8 @@ async function loadNotices() {
       <td>${fdate(String(a.created_at).slice(0, 10))}</td>
       <td><span class="chip ${a.status === 'draft' ? 'warn-chip' : 'ok-chip'}">${esc(s)}</span></td>
       <td>${esc((a.audience && a.audience.type) || '—')}</td>
-      <td style="white-space:nowrap">
-        ${a.status === 'draft' ? `<button class="btn sm bad" data-act="annDel" data-id="${a.id}">🗑️ ${L('حذف', 'Delete')}</button>` : ''}
-      </td></tr>`).join('')}</tbody></table>` : `<p class="hint">${L('ابھی کوئی اعلان نہیں', 'No notices yet')}</p>`;
+      <td style="white-space:nowrap">${a.status === 'draft' ? `<button class="btn sm bad" data-act="annDel" data-id="${a.id}">🗑️ ${L('حذف', 'Delete')}</button>` : ''}</td></tr>`).join('')}</tbody></table>`
+    : `<p class="hint">${L('ابھی کوئی اعلان نہیں', 'No notices yet')}</p>`;
 }
 async function delDraft(id) {
   if (!confirm(L('یہ ڈرافٹ حذف کریں؟', 'Delete this draft?'))) return;
@@ -775,6 +975,65 @@ async function delDraft(id) {
   await logEvt('announcements', 'draft deleted', 'ID ' + id);
   loadNotices();
 }
+
+/* ---------- سرکاری چھٹیاں اور یاددہانی ---------- */
+function holidayDate(md, year) { return `${year}-${md}`; }
+function checkHolidayAlert() {
+  if (!$('holidayAlert')) return;
+  const now = new Date();
+  const soon = [];
+  const all = [...FIXED_HOLIDAYS, ...RAMADAN_EID];
+  for (const h of all) {
+    for (const y of [now.getFullYear(), now.getFullYear() + 1]) {
+      const d = new Date(holidayDate(h.md, y) + 'T00:00:00');
+      const diff = Math.round((d - now) / 864e5);
+      if (diff >= 0 && diff <= 7) soon.push({ h, d, diff });
+    }
+  }
+  $('holidayAlert').innerHTML = soon.map(x => `<div class="alert">🚨 ${L(`${x.h.ur} ${x.diff === 0 ? 'آج ہے' : x.diff + ' دن بعد ہے'}۔ اعلان بھیجنا نہ بھولیں۔`, `${x.h.en} ${x.diff === 0 ? 'is today' : 'is in ' + x.diff + ' days'}. Do not forget to publish a notice.`)}</div>`).join('');
+  const ti = $('holidayAlertTiming');
+}
+async function loadHolidayBox() {
+  const box = $('holBox'); if (!box) return;
+  const y = new Date().getFullYear();
+  const rows = [...FIXED_HOLIDAYS.map(h => ({ ...h, date: `${y}-${h.md}` })), ...RAMADAN_EID.map(h => ({ ...h, date: `${y}-${h.md}` }))];
+  box.innerHTML = `<table><tr><th>${L('چھٹی', 'Holiday')}</th><th>${L('تاریخ', 'Date')}</th><th>${L('عمل', 'Action')}</th></tr>
+    ${rows.map((h, i) => `<tr><td>${L(h.ur, h.en)}</td><td><input type="date" id="hd${i}" value="${h.date}"></td>
+      <td><button class="btn sm ok" data-act="holMsg" data-i="${i}">📝 ${L('میسج بنائیں', 'Make message')}</button></td></tr>`).join('')}</table>
+    <div id="holOut"></div>`;
+  window._hol = rows;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act="holMsg"]'); if (!b) return;
+  const i = Number(b.dataset.i), h = window._hol[i];
+  const date = fdate($('hd' + i).value);
+  const ur = `اہم اعلان: ${h.ur}\n\nمحترم والدین!\n\nسکول ${date} کو ${h.ur} کی وجہ سے بند رہے گا۔\n\nبراہِ کرم اس اطلاع کو نوٹ فرما لیں۔\n\nانتظامیہ: الصفہ پبلک ہائی سکول`;
+  const en = `Important notice: ${h.en}\n\nDear Parents,\n\nThe school will remain closed on ${date} for ${h.en}.\n\nKindly note this notice.\n\nAdministration: Al Suffah Public High School`;
+  $('holOut').innerHTML = `<div class="preview">${esc(L(ur, en))}</div><div class="ma" style="justify-content:flex-start"><button class="btn ok" id="holPub">📢 ${L('شائع کریں', 'Publish')}</button></div>`;
+  $('holPub').onclick = async () => {
+    if (!confirm(L('یہ چھٹی کا اعلان والدین کی ایپ میں جائے گا؟', 'Send this holiday notice to the parent app?'))) return;
+    const { error } = await sb.from('announcements').insert({ title: h.ur, body: L(ur, en), category: 'holiday', status: 'published', lang: lang, publish_at: new Date().toISOString(), created_by: me.uid, audience: { type: 'all_parents', value: null } });
+    if (error) return toast(error.message, true);
+    await logEvt('holidays', 'holiday notice published', h.ur + ' ' + date);
+    toast(L('✅ شائع ہو گیا', '✅ Published'));
+  };
+});
+function holidayCard() {
+  return `<div class="card c-red"><h3>🎉 ${L('سرکاری چھٹیاں (رمضان، عیدین وغیرہ)', 'Public holidays (Ramadan, Eids etc.)')}</h3>
+    <p class="hint">${L('ہر تاریخ بدل سکتے ہیں۔ میسج خودکار بنے گا، پھر شائع کریں۔ چاند کے حساب سے تاریخیں بدل سکتی ہیں، اس لیے اعلان سے پہلے تصدیق کریں۔', 'You can change any date. The message is generated automatically, then publish it. Moon-based dates may shift, so confirm before publishing.')}</p>
+    <div id="holBox" class="tw"></div></div>`;
+}
+
+/* ---------- اعلانات کے اسکرین کے اجزاء ---------- */
+(function injectNoticeExtras() {
+  const sec = document.querySelector('[data-sec="notices"]');
+  if (!sec) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = holidayCard();
+  sec.insertBefore(wrap, sec.children[1]);
+})();
+const oldShow = showTab;
+showTab = function (t) { oldShow(t); if (t === 'notices') loadHolidayBox(); };
 
 /* ---------- سکول ٹائمنگ ---------- */
 async function loadTiming() {
@@ -787,11 +1046,11 @@ async function loadTiming() {
   $('tNoteUr').value = t.note_ur || '';
   $('tNoteEn').value = t.note_en || '';
   const row = (a, b) => `<div class="row"><span>${a}</span><b>${b}</b></div>`;
-  $('timView').innerHTML = row(L('پیر تا جمعرات: کھلنا', 'Mon–Thu: opens'), hm(t.regular_open))
+  $('timView').innerHTML = `<div style="font-size:14px;margin-bottom:6px">📅 ${L('پیر تا ہفتہ کھلا · اتوار چھٹی', 'Monday to Saturday open · Sunday off')}</div>`
+    + row(L('پیر تا جمعرات: کھلنا', 'Mon–Thu: opens'), hm(t.regular_open))
     + row(L('پیر تا جمعرات: بند ہونا', 'Mon–Thu: closes'), hm(t.regular_close))
     + row(L('جمعہ: کھلنا', 'Friday: opens'), hm(t.friday_open))
-    + row(L('جمعہ: بند ہونا', 'Friday: closes'), hm(t.friday_close))
-    + `<div class="hint">${L('اتوار چھٹی', 'Sunday off')}</div>`;
+    + row(L('جمعہ: بند ہونا', 'Friday: closes'), hm(t.friday_close));
   const { data: hist } = await sb.from('school_timing_history').select('*').order('changed_at', { ascending: false }).limit(50);
   const names = await nameMap((hist || []).map(h => h.changed_by));
   $('tHist').innerHTML = (hist || []).length ? `<table>
@@ -823,7 +1082,7 @@ async function nameMap(ids) {
   return m;
 }
 
-/* ---------- ریکارڈ ---------- */
+/* ---------- ریکارڈ (ٹیچر اور والدین دونوں) ---------- */
 async function loadRecords() {
   const mod = $('recMod').value;
   let q = sb.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(200);
@@ -911,7 +1170,7 @@ async function parentAction(a, b) {
     if (!/^\d{6}$/.test(pin.trim())) return toast(L('6 ہندسے لکھیں', 'Enter 6 digits'), true);
     const r = await fn({ action: 'reset', uid: b.dataset.uid, pin: pin.trim() });
     if (r.ok) await logEvt('admin', 'password reset', 'user ' + b.dataset.uid);
-    return toast(r.ok ? L('✅ پاس ورڈ ری سیٹ', '✅ Password reset') : r.msg, !r.ok);
+    return toast(r.ok ? L('✅ پاس ورڈ ری سیٹ', '✅ Password reset') : L('ناکام', 'Failed') + ': ' + r.msg, !r.ok);
   }
   if (a === 'pTog') {
     const on = b.dataset.on === 'true';
@@ -930,7 +1189,7 @@ async function parentAction(a, b) {
   }
 }
 
-/* ---------- کلکس ---------- */
+/* ---------- کلکس (ایک جگہ) ---------- */
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;

@@ -24,58 +24,71 @@ OneSignalDeferred.push(async function (OneSignal) {
 [hidden]{display:none!important}
 *{box-sizing:border-box}
 :root{--bg:#f3f5ff;--card:#fff;--txt:#0f172a;--mut:#64748b;--line:#e2e8f0;--ok:#059669;--bad:#e11d48}
-body{margin:0;font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;padding-bottom:90px}
+body{margin:0;font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;padding-bottom:110px}
 header{background:linear-gradient(135deg,#4c1d95,#7c3aed,#2563eb,#0891b2);color:#fff;padding:16px 16px 26px;border-radius:0 0 26px 26px;box-shadow:0 12px 30px rgba(76,29,149,.35)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.btn{border:none;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#6366f1,#8b5cf6);box-shadow:0 4px 12px rgba(99,102,241,.35);font-family:inherit}
-.btn.sm{padding:6px 10px;font-size:12px}
-.btn.ok{background:linear-gradient(135deg,#10b981,#047857)}
-.btn.bad{background:linear-gradient(135deg,#f43f5e,#be123c)}
-.btn.dark{background:linear-gradient(135deg,#475569,#1e293b)}
-.btn.gold{background:linear-gradient(135deg,#f59e0b,#b45309)}
+/* تھری ڈی بٹن */
+.btn{position:relative;border:none;border-radius:14px;padding:11px 16px;font-weight:800;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(145deg,#8b5cf6,#4f46e5);box-shadow:0 6px 0 #3730a3,0 12px 22px rgba(79,70,229,.35);transform:translateY(0);transition:transform .08s,box-shadow .08s;font-family:inherit;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #3730a3,0 4px 8px rgba(79,70,229,.25)}
+.btn.sm{padding:7px 12px;font-size:12px;border-radius:11px;box-shadow:0 4px 0 #3730a3,0 8px 14px rgba(79,70,229,.3)}
+.btn.sm:active{box-shadow:0 1px 0 #3730a3}
+.btn.ok{background:linear-gradient(145deg,#34d399,#059669);box-shadow:0 6px 0 #065f46,0 12px 22px rgba(5,150,105,.35)}
+.btn.ok:active{box-shadow:0 1px 0 #065f46}
+.btn.bad{background:linear-gradient(145deg,#fb7185,#e11d48);box-shadow:0 6px 0 #9f1239,0 12px 22px rgba(225,29,72,.35)}
+.btn.bad:active{box-shadow:0 1px 0 #9f1239}
+.btn.dark{background:linear-gradient(145deg,#64748b,#1e293b);box-shadow:0 6px 0 #0f172a,0 12px 22px rgba(15,23,42,.35)}
+.btn.dark:active{box-shadow:0 1px 0 #0f172a}
+.btn.gold{background:linear-gradient(145deg,#fbbf24,#b45309);box-shadow:0 6px 0 #78350f,0 12px 22px rgba(180,83,9,.35)}
+.btn.gold:active{box-shadow:0 1px 0 #78350f}
 .btn:disabled{opacity:.5}
-.bell{position:relative;background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:50%;width:42px;height:42px;font-size:18px;cursor:pointer}
+.bell{position:relative;background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2),0 8px 14px rgba(0,0,0,.2)}
 .bell .b{position:absolute;top:-4px;left:-4px;background:#ef4444;color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;font-weight:800}
 .bell.ring{animation:ring .8s}
 @keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}
 main{max-width:940px;margin:-16px auto 0;padding:0 12px}
-.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 8px 22px rgba(15,23,42,.07);border:1px solid var(--line);border-top:4px solid var(--acc,#6366f1)}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 10px 26px rgba(15,23,42,.08);border:1px solid var(--line);border-top:5px solid var(--acc,#6366f1)}
 .c-green{--acc:#10b981}.c-blue{--acc:#0ea5e9}.c-amber{--acc:#f59e0b}.c-pink{--acc:#ec4899}.c-purple{--acc:#8b5cf6}.c-red{--acc:#f43f5e}.c-teal{--acc:#14b8a6}
 h2{margin:0;font-size:20px}h3{margin:0 0 8px;font-size:17px}h4{margin:12px 0 6px}
 .sub{color:var(--mut);font-size:13px}
 input,select{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;background:#fff;color:var(--txt);font-family:inherit;margin-bottom:8px}
 label{font-size:13px;color:var(--mut);font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:10px 0}
-.kpi{border-radius:16px;padding:14px 10px;text-align:center;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.12)}
-.kpi b{display:block;font-size:21px}.kpi span{font-size:12px;opacity:.95}
-.k1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}.k2{background:linear-gradient(135deg,#0ea5e9,#0369a1)}.k3{background:linear-gradient(135deg,#f43f5e,#be123c)}.k4{background:linear-gradient(135deg,#10b981,#047857)}.k5{background:linear-gradient(135deg,#f59e0b,#d97706)}
-.notice{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#991b1b;padding:10px 12px;border-radius:12px;font-weight:700;margin:10px 0}
-.timing{background:linear-gradient(135deg,#ecfeff,#cffafe);border:2px solid #22d3ee;border-radius:16px;padding:14px}
-.timing b{font-size:18px;color:#0e7490}
-.item{border-inline-start:5px solid var(--acc,#6366f1);padding:10px 12px;background:var(--bg);border-radius:12px;margin-bottom:8px}
-.item .t{font-weight:700}.item .d{font-size:12px;color:var(--mut)}
-.chip{display:inline-block;background:rgba(99,102,241,.14);color:#4338ca;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.kpi{border-radius:18px;padding:14px 10px;text-align:center;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.12),0 14px 22px rgba(0,0,0,.15)}
+.kpi b{display:block;font-size:22px}.kpi span{font-size:12px;opacity:.95}
+.k1{background:linear-gradient(145deg,#8b5cf6,#4f46e5)}.k2{background:linear-gradient(145deg,#38bdf8,#0369a1)}.k3{background:linear-gradient(145deg,#fb7185,#be123c)}.k4{background:linear-gradient(145deg,#34d399,#047857)}.k5{background:linear-gradient(145deg,#fbbf24,#d97706)}
+.notice{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#991b1b;padding:10px 12px;border-radius:14px;font-weight:700;margin:10px 0;box-shadow:0 4px 0 #fca5a5}
+.timing{background:linear-gradient(135deg,#0ea5e9,#6366f1 60%,#ec4899);color:#fff;border-radius:20px;padding:14px;box-shadow:0 8px 0 #3730a3,0 14px 22px rgba(79,70,229,.3)}
+.timing .tr{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.16);border-radius:14px;padding:9px 12px;margin-bottom:8px;font-weight:700}
+.timing .tr b{font-size:17px;background:#fff;color:#4338ca;border-radius:10px;padding:3px 10px;box-shadow:0 3px 0 #c7d2fe}
+.hol{background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:16px;padding:10px 12px;margin-bottom:8px;box-shadow:0 5px 0 #f59e0b;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;color:#78350f}
+.item{border-inline-start:6px solid var(--acc,#6366f1);padding:11px 13px;background:var(--bg);border-radius:14px;margin-bottom:9px;box-shadow:0 3px 0 rgba(15,23,42,.06)}
+.item .t{font-weight:800}.item .d{font-size:12px;color:var(--mut)}
+.chip{display:inline-block;background:linear-gradient(135deg,#ddd6fe,#c4b5fd);color:#4c1d95;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;margin-inline-start:4px;box-shadow:0 2px 0 #a78bfa}
+.seg{display:flex;gap:8px;margin:8px 0}
+.seg .btn{flex:1}
+.seg .btn.off{opacity:.55;transform:translateY(3px);box-shadow:0 2px 0 #3730a3}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
 th{color:#fff;background:linear-gradient(90deg,#6366f1,#8b5cf6)}
-.cell{aspect-ratio:1/1;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px;border:1px solid var(--line)}
+.cell{aspect-ratio:1/1;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:13px;border:1px solid var(--line);box-shadow:0 3px 0 rgba(15,23,42,.08)}
 .week,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
 .week div{font-size:11px;color:var(--mut);font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;font-size:12px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-start:4px;vertical-align:middle}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -8px 22px rgba(15,23,42,.1)}
-nav button{flex:0 0 auto;min-width:66px;background:none;border:none;color:var(--c);font-size:12px;font-weight:700;padding:6px 8px;border-radius:12px;cursor:pointer;font-family:inherit}
-nav button .i{display:block;font-size:20px}
-nav button.on{background:color-mix(in srgb,var(--c) 16%,transparent)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -10px 26px rgba(15,23,42,.12)}
+nav button{flex:0 0 auto;min-width:68px;margin:0 3px;background:linear-gradient(180deg,#fff,#f1f5f9);border:none;color:var(--c);font-size:12px;font-weight:800;padding:7px 8px 6px;border-radius:16px;cursor:pointer;font-family:inherit;box-shadow:0 5px 0 color-mix(in srgb,var(--c) 45%,#000),0 8px 12px rgba(15,23,42,.15);transform:translateY(0);transition:transform .08s,box-shadow .08s}
+nav button:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 45%,#000)}
+nav button .i{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 3px;border-radius:12px;font-size:19px;color:#fff;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 60%,#000));box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 0 color-mix(in srgb,var(--c) 50%,#000)}
+nav button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 18%,#fff),color-mix(in srgb,var(--c) 30%,#fff))}
 .login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#6f42c1,#2563eb,#0dcaf0)}
-.lc{width:min(380px,100%);background:var(--card);border-radius:24px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.lc{width:min(380px,100%);background:var(--card);border-radius:26px;padding:24px;box-shadow:0 22px 0 rgba(0,0,0,.12),0 30px 60px rgba(0,0,0,.3)}
 .msg{color:var(--bad);font-weight:700;min-height:18px}
-.install{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#422006;border:none;border-radius:12px;padding:8px 12px;font-weight:800;cursor:pointer;font-family:inherit}
-#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:92vw;text-align:center}
-#toast.show{opacity:1}#toast.err{background:var(--bad)}
+.install{background:linear-gradient(145deg,#fde68a,#f59e0b);color:#422006;border:none;border-radius:12px;padding:8px 12px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 #b45309}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:11px 16px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:92vw;text-align:center;box-shadow:0 8px 0 #065f46}
+#toast.show{opacity:1}#toast.err{background:var(--bad);box-shadow:0 8px 0 #9f1239}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:12px;z-index:50}
-.mbox{background:var(--card);border-radius:18px;padding:18px;width:min(560px,100%);max-height:88vh;overflow:auto}
+.mbox{background:var(--card);border-radius:20px;padding:18px;width:min(560px,100%);max-height:88vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -155,18 +168,18 @@ const ST = { P: { ur: 'حاضر', en: 'Present', c: '#10b981' }, A: { ur: 'غی�
 const stL = k => L(ST[k].ur, ST[k].en);
 const CAT = { homework: ['ہوم ورک نہیں','Homework not done'], copy: ['کاپی نامکمل','Incomplete copy'], book: ['کتاب / کاپی نہیں لایا','Book not brought'], uniform: ['وردی نہیں','Uniform not worn'], shoes: ['مقررہ جوتے نہیں','Shoes not worn'], cleanliness: ['صفائی','Cleanliness'], property: ['املاک کو نقصان','Property damage'], other: ['دیگر','Other'] };
 const grade = p => p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B' : p >= 60 ? 'C' : p >= 50 ? 'D' : 'F';
-const EMPTY = { att: [], fee: [], pay: [], al: [], hw: [], rem: [], res: [], ann: [], timing: null };
+const EMPTY = { att: [], fee: [], pay: [], al: [], hw: [], rem: [], res: [], ann: [], timing: null, hol: [] };
 const TABS = [
   { k: 'home', ic: '🏠', ur: 'ہوم', en: 'Home', c: '#6366f1', dUR: 'بچے کا خلاصہ، بقایا اور تازہ اطلاعات', dEN: 'Child summary, dues and latest updates' },
   { k: 'att', ic: '📅', ur: 'حاضری', en: 'Attendance', c: '#10b981', dUR: 'ماہانہ کیلنڈر، حاضر/غیر حاضر', dEN: 'Monthly calendar, present/absent' },
   { k: 'fee', ic: '💰', ur: 'فیس', en: 'Fees', c: '#f59e0b', dUR: 'بل، ادائیگی اور بقایا', dEN: 'Bills, payments and dues' },
   { k: 'hw', ic: '📚', ur: 'ہوم ورک', en: 'Homework', c: '#0ea5e9', dUR: 'روزانہ کا ہوم ورک', dEN: 'Daily homework' },
-  { k: 'rem', ic: '📝', ur: 'ریمارکس', en: 'Remarks', c: '#ec4899', dUR: 'اساتذہ کے ریمارکس', dEN: 'Teacher remarks' },
+  { k: 'rem', ic: '📝', ur: 'ریمارکس', en: 'Remarks', c: '#ec4899', dUR: 'ہفتہ وار اور ماہانہ ریمارک رپورٹ', dEN: 'Weekly and monthly remark reports' },
   { k: 'res', ic: '🏆', ur: 'رزلٹ', en: 'Results', c: '#8b5cf6', dUR: 'امتحانات کے نمبر اور گریڈ', dEN: 'Exam marks and grades' },
   { k: 'ann', ic: '📢', ur: 'اعلانات', en: 'Notices', c: '#f43f5e', dUR: 'اسکول کے اعلانات', dEN: 'School notices' },
   { k: 'pw', ic: '🔑', ur: 'پاس ورڈ', en: 'Password', c: '#14b8a6', dUR: 'اپنا 6 ہندسوں کا پاس ورڈ بدلیں', dEN: 'Change your 6-digit password' }
 ];
-const state = { me: null, students: [], cur: null, tab: 'home', data: { ...EMPTY }, month: null, badge: 0 };
+const state = { me: null, students: [], cur: null, tab: 'home', data: { ...EMPTY }, month: null, badge: 0, rtypes: [], remKind: 'week' };
 const curStu = () => state.students.find(s => s.id === state.cur) || {};
 
 function toast(m, err = false) { const el = $('toast'); el.textContent = m; el.className = 'show' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 3000); }
@@ -239,8 +252,12 @@ function registerPush(uid) {
 }
 
 async function loadStudents() {
-  const { data, error } = await sb.rpc('parent_students');
+  const [{ data, error }, rt] = await Promise.all([
+    sb.rpc('parent_students'),
+    sb.from('remark_types').select('code,label_ur,label_en')
+  ]);
   if (error) return toast(error.message, true);
+  state.rtypes = rt.data || [];
   state.students = data || [];
   $('empty').hidden = state.students.length > 0;
   $('stuBar').hidden = state.students.length < 1;
@@ -252,9 +269,13 @@ async function loadStudents() {
 }
 async function loadData() {
   const id = state.cur, f = new Date(); f.setMonth(f.getMonth() - 5); f.setDate(1);
-  const tm = await sb.rpc('parent_school_timing');
+  const [tm, hol] = await Promise.all([
+    sb.rpc('parent_school_timing'),
+    sb.from('public_holidays').select('name_ur,name_en,holiday_date').eq('active', true).gte('holiday_date', today()).order('holiday_date').limit(8)
+  ]);
   const timing = (tm.data && tm.data[0]) || null;
-  if (!id) { state.data = { ...EMPTY, timing }; return; }
+  const holidays = hol.data || [];
+  if (!id) { state.data = { ...EMPTY, timing, hol: holidays }; return; }
   const [att, fee, pay, al, hw, rem, res, ann] = await Promise.all([
     sb.rpc('parent_attendance', { p_student: id, p_from: iso(f), p_to: today() }),
     sb.rpc('parent_fee', { p_student: id }), sb.rpc('parent_payments', { p_student: id }),
@@ -264,7 +285,7 @@ async function loadData() {
   ]);
   state.data = {
     att: att.data || [], fee: (fee.data || []).sort((a, b) => (a.fee_year * 100 + a.fee_month) - (b.fee_year * 100 + b.fee_month)),
-    pay: pay.data || [], al: al.data || [], hw: hw.data || [], rem: rem.data || [], res: res.data || [], ann: ann.data || [], timing
+    pay: pay.data || [], al: al.data || [], hw: hw.data || [], rem: rem.data || [], res: res.data || [], ann: ann.data || [], timing, hol: holidays
   };
 }
 $('stuSel').onchange = async e => { state.cur = Number(e.target.value); localStorage.setItem('pCur', state.cur); state.month = null; await loadData(); render(); };
@@ -277,26 +298,40 @@ function render() {
   const m = { home: rHome, att: rAtt, fee: rFee, hw: rHw, rem: rRem, res: rRes, ann: rAnn, pw: rPw };
   (m[state.tab] || rHome)();
 }
+
+const typeLabel = code => {
+  const t = state.rtypes.find(x => x.code === code);
+  if (t) return L(t.label_ur, t.label_en || t.label_ur);
+  if (CAT[code]) return L(CAT[code][0], CAT[code][1]);
+  return code || '—';
+};
 const hwList = rows => rows.length ? rows.map(h => `<div class="item" style="--acc:#0ea5e9"><div class="t">${esc(h.subject)} <span class="chip">${fd(h.hw_date)}</span></div><div>${esc(h.task)}</div></div>`).join('') : `<p class="sub">${L('کوئی ہوم ورک نہیں', 'No homework')}</p>`;
-const annList = rows => rows.length ? rows.map(a => `<div class="item" style="--acc:#f43f5e"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div>${a.image_url ? `<img src="${esc(a.image_url)}" style="max-width:100%;border-radius:12px;margin-top:6px">` : ''}<div class="d">${fdt(a.created_at)}</div></div>`).join('') : `<p class="sub">${L('کوئی اعلان نہیں', 'No notices')}</p>`;
-const remList = (rows, n = 5) => rows.length ? rows.slice(0, n).map(r => `<div class="item" style="--acc:#ec4899"><div class="t">${esc(L(CAT[r.category]?.[0] || r.category, CAT[r.category]?.[1] || r.category))} ${r.subject ? `<span class="chip">${esc(r.subject)}</span>` : ''}</div>${r.detail ? `<div>${esc(r.detail)}</div>` : ''}<div class="d">${fd(r.remark_date)}</div></div>`).join('') : `<p class="sub">${L('کوئی ریمارک نہیں', 'No remarks')}</p>`;
+const annList = rows => rows.length ? rows.map(a => `<div class="item" style="--acc:#f43f5e"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div>${a.image_url ? `<img src="${esc(a.image_url)}" style="max-width:100%;border-radius:14px;margin-top:6px">` : ''}<div class="d">${fdt(a.created_at)}</div></div>`).join('') : `<p class="sub">${L('کوئی اعلان نہیں', 'No notices')}</p>`;
+const remItem = r => `<div class="item" style="--acc:#ec4899">
+  <div class="t"><b>${esc(typeLabel(r.category))}</b>${r.subject ? ` <span class="chip">📚 ${esc(r.subject)}</span>` : ''}</div>
+  ${(r.detail || r.message_ur) ? `<div style="margin-top:4px">${esc(r.message_ur || r.detail)}</div>` : ''}
+  <div class="d">${fd(r.remark_date)}</div></div>`;
+const remList = (rows, n = 5) => rows.length ? rows.slice(0, n).map(remItem).join('') : `<p class="sub">${L('کوئی ریمارک نہیں', 'No remarks')}</p>`;
+const holList = rows => rows.length ? rows.map(h => `<div class="hol"><span>🎉 ${esc(L(h.name_ur, h.name_en || h.name_ur))}</span><span>${fd(h.holiday_date)}</span></div>`).join('') : `<p class="sub">${L('کوئی آنے والی چھٹی درج نہیں', 'No upcoming holiday listed')}</p>`;
+
 const timingCard = t => {
-  const days = L('ہفتہ پیر تا ہفتہ، اتوار چھٹی', 'Monday to Saturday, Sunday off');
   if (!t || (!t.regular_open && !t.friday_close)) return `<div class="card c-teal"><h3>🕘 ${L('سکول ٹائمنگ', 'School timing')}</h3><p class="sub">${L('ابھی مقرر نہیں', 'Not set yet')}</p></div>`;
-  const note = t.note_ur && lang === 'ur' ? ' · ' + esc(t.note_ur) : (t.note_en && lang !== 'ur' ? ' · ' + esc(t.note_en) : '');
+  const note = t.note_ur && lang === 'ur' ? esc(t.note_ur) : (t.note_en && lang !== 'ur' ? esc(t.note_en) : '');
   return `<div class="card c-teal"><h3>🕘 ${L('سکول ٹائمنگ', 'School timing')}</h3>
     <div class="timing">
-      <div class="row"><span>${L('پیر تا جمعرات: کھلنا', 'Mon–Thu: opens')}</span><b>${hm(t.regular_open)}</b></div>
-      <div class="row"><span>${L('پیر تا جمعرات: بند ہونا', 'Mon–Thu: closes')}</span><b>${hm(t.regular_close)}</b></div>
-      <div class="row"><span>${L('جمعہ: کھلنا', 'Friday: opens')}</span><b>${hm(t.friday_open)}</b></div>
-      <div class="row"><span>${L('جمعہ: بند ہونا', 'Friday: closes')}</span><b>${hm(t.friday_close)}</b></div>
-      <div class="sub" style="margin-top:8px">${days}${note}</div>
+      <div style="margin-bottom:10px;font-weight:800">📅 ${L('پیر تا ہفتہ سکول کھلا · اتوار چھٹی', 'Monday to Saturday open · Sunday off')}</div>
+      <div class="tr"><span>🌅 ${L('پیر تا جمعرات: کھلنا', 'Mon–Thu: opens')}</span><b>${hm(t.regular_open)}</b></div>
+      <div class="tr"><span>🌇 ${L('پیر تا جمعرات: بند ہونا', 'Mon–Thu: closes')}</span><b>${hm(t.regular_close)}</b></div>
+      <div class="tr"><span>🕌 ${L('جمعہ: کھلنا', 'Friday: opens')}</span><b>${hm(t.friday_open)}</b></div>
+      <div class="tr"><span>🏁 ${L('جمعہ: بند ہونا', 'Friday: closes')}</span><b>${hm(t.friday_close)}</b></div>
+      ${note ? `<div style="margin-top:6px;font-weight:700">📝 ${note}</div>` : ''}
     </div></div>`;
 };
 const tabHead = t => `<div class="card" style="--acc:${t.c}"><h3>${t.ic} ${L(t.ur, t.en)}</h3><p class="sub">${L(t.dUR, t.dEN)}</p></div>`;
 
 function rHome() {
-  const s = curStu(); if (!s.id) return $('view').innerHTML = timingCard(state.data.timing);
+  const s = curStu();
+  if (!s.id) return $('view').innerHTML = timingCard(state.data.timing) + `<div class="card c-red"><h3>🎉 ${L('آنے والی چھٹیاں', 'Upcoming holidays')}</h3>${holList(state.data.hol)}</div>`;
   const d = state.data, mk = today().slice(0, 7);
   const m = d.att.filter(a => String(a.att_date).startsWith(mk));
   const c = { P: 0, A: 0 }; m.forEach(a => { if (a.status === 'P') c.P++; if (a.status === 'A') c.A++; });
@@ -306,7 +341,7 @@ function rHome() {
   $('view').innerHTML = `
   ${timingCard(d.timing)}
   <div class="card c-purple">
-    <div class="row" style="justify-content:flex-start"><div style="width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;background:linear-gradient(135deg,#f59e0b,#ec4899)">${esc((s.name || '?')[0])}</div>
+    <div class="row" style="justify-content:flex-start"><div style="width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;background:linear-gradient(145deg,#f59e0b,#ec4899);box-shadow:0 5px 0 #9d174d">${esc((s.name || '?')[0])}</div>
       <div><h2>${esc(s.name)}</h2><div class="sub">${esc(s.class_name || '')}${s.section ? ' · ' + esc(s.section) : ''} · ${esc(s.admission_no)}</div></div></div>
     <div class="grid">
       <div class="kpi k1"><b>${pct}%</b><span>${L('حاضری (اس مہینے)', 'Attendance (this month)')}</span></div>
@@ -316,6 +351,7 @@ function rHome() {
     </div>
     ${due > 0 ? `<div class="notice">⚠️ ${L(`بقایا ${money(due)} روپے ہے۔ براہ کرم جلد ادا کریں۔`, `Balance Rs. ${money(due)}. Please pay soon.`)}</div>` : ''}
   </div>
+  <div class="card c-red"><h3>🎉 ${L('آنے والی چھٹیاں', 'Upcoming holidays')}</h3>${holList(d.hol)}</div>
   <div class="card c-pink"><h3>📝 ${L('تازہ ریمارکس', 'Latest remarks')}</h3>${remList(d.rem)}</div>
   <div class="card c-blue"><h3>📚 ${L('تازہ ہوم ورک', 'Latest homework')}</h3>${hwList(d.hw.slice(0, 3))}</div>
   <div class="card c-red"><h3>📢 ${L('تازہ اعلانات', 'Latest notices')}</h3>${annList(d.ann.slice(0, 3))}</div>`;
@@ -390,9 +426,39 @@ function rHw() {
   const html = Object.keys(g).sort().reverse().map(k => `<h4>${fd(k)}</h4>${g[k].map(h => `<div class="item" style="--acc:#0ea5e9"><div class="t">${esc(h.subject)}</div><div>${esc(h.task)}</div></div>`).join('')}`).join('');
   $('view').innerHTML = tabHead(TABS[3]) + `<div class="card c-blue">${html || `<p class="sub">${L('ابھی کوئی ہوم ورک نہیں', 'No homework yet')}</p>`}</div>`;
 }
-function rRem() {
-  $('view').innerHTML = tabHead(TABS[4]) + `<div class="card c-pink">${remList(state.data.rem, 500)}</div>`;
+
+function remRange() {
+  const to = new Date(), from = new Date();
+  from.setDate(to.getDate() - (state.remKind === 'week' ? 6 : 29));
+  return { from: iso(from), to: iso(to) };
 }
+function rRem() {
+  const { from, to } = remRange();
+  const rows = state.data.rem.filter(r => String(r.remark_date).slice(0, 10) >= from && String(r.remark_date).slice(0, 10) <= to)
+    .sort((a, b) => String(b.remark_date).localeCompare(String(a.remark_date)));
+  const kindTxt = state.remKind === 'week' ? L('ہفتہ وار', 'Weekly') : L('ماہانہ', 'Monthly');
+  $('view').innerHTML = tabHead(TABS[4]) + `<div class="card c-pink">
+    <div class="seg">
+      <button class="btn ${state.remKind === 'week' ? '' : 'off'}" data-rk="week">📆 ${L('ہفتہ وار', 'Weekly')}</button>
+      <button class="btn ${state.remKind === 'month' ? '' : 'off'}" data-rk="month">🗓️ ${L('ماہانہ', 'Monthly')}</button>
+    </div>
+    <div class="row" style="margin-bottom:8px"><b>${kindTxt} · ${fd(from)} — ${fd(to)} (${rows.length})</b>
+      <button class="btn sm dark" id="remPrint">🖨 ${L('پرنٹ', 'Print')}</button></div>
+    ${rows.length ? rows.map(remItem).join('') : `<p class="sub">${L('اس مدت میں کوئی ریمارک نہیں', 'No remarks in this period')}</p>`}
+  </div>`;
+  document.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => { state.remKind = b.dataset.rk; rRem(); });
+  $('remPrint').onclick = () => {
+    const w = window.open('', '_blank'); if (!w) return toast(L('پاپ اپ کی اجازت دیں', 'Allow pop-ups'), true);
+    const s = curStu();
+    const body = rows.map(r => `<tr><td>${fd(r.remark_date)}</td><td><b>${esc(typeLabel(r.category))}</b></td><td><b>${esc(r.subject || '—')}</b></td><td style="text-align:start">${esc(r.message_ur || r.detail || '—')}</td></tr>`).join('');
+    w.document.write(`<!DOCTYPE html><html dir="${lang === 'ur' ? 'rtl' : 'ltr'}"><head><meta charset="UTF-8"><title>Remarks</title><style>body{font-family:Tahoma,Arial;padding:16px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #888;padding:6px;font-size:13px;text-align:center}@page{size:A4;margin:10mm}</style></head><body>
+    <h3 style="text-align:center">AL SUFFAH PUBLIC HIGH SCHOOL</h3>
+    <p style="text-align:center">${esc(s.name || '')} (${esc(s.admission_no || '')}) · ${kindTxt} · ${fd(from)} — ${fd(to)}</p>
+    <table><tr><th>${L('تاریخ', 'Date')}</th><th>${L('قسم', 'Type')}</th><th>${L('مضمون', 'Subject')}</th><th>${L('پیغام', 'Message')}</th></tr>${body || '<tr><td colspan="4">—</td></tr>'}</table></body></html>`);
+    w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 400);
+  };
+}
+
 function rRes() {
   const by = {}; state.data.res.forEach(r => (by[r.exam] = by[r.exam] || []).push(r));
   const colors = ['#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'];

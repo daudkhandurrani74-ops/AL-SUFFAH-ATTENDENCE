@@ -23,7 +23,6 @@ body{font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:#
 .c-green{--acc:#10b981}.c-blue{--acc:#0ea5e9}.c-amber{--acc:#f59e0b}.c-pink{--acc:#ec4899}.c-purple{--acc:#8b5cf6}.c-red{--acc:#f43f5e}
 h3{margin:0 0 8px;font-size:16px}
 .hint{font-size:12px;color:#64748b;margin:4px 0 8px;line-height:1.7}
-.red{color:#dc2626;font-weight:800}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 @media(max-width:600px){.grid2,.grid3{grid-template-columns:1fr}}
@@ -53,6 +52,7 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
 .progress{background:#ede9fe;border-radius:10px;padding:10px;font-weight:700;color:#4c1d95;margin:8px 0}
 .timing{background:linear-gradient(135deg,#ecfeff,#cffafe);border:2px solid #22d3ee;border-radius:14px;padding:12px}
 .alert{background:linear-gradient(135deg,#fee2e2,#fecaca);border:2px solid #f87171;color:#991b1b;border-radius:14px;padding:12px;font-weight:800;margin-bottom:10px;font-size:15px}
+.alert.big{font-size:17px;padding:16px;box-shadow:0 6px 0 #f87171}
 .msg{color:#dc2626;font-weight:700;min-height:18px}
 .preview{background:#fff7ed;border:2px dashed #fb923c;border-radius:14px;padding:14px;white-space:pre-wrap;font-size:15px;line-height:1.9;direction:rtl;min-height:110px}
 .preview.en{direction:ltr;text-align:left}
@@ -150,7 +150,7 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
     </div>
   </section>
 
-  <!-- ریمارکس: مضمون، قسم، پیغام، رپورٹ -->
+  <!-- ریمارکس -->
   <section data-sec="remarks" hidden>
     <div class="card c-pink">
       <h3 data-u="📝 نیا ریمارک" data-e="📝 New remark"></h3>
@@ -211,7 +211,10 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
 
     <div class="card c-red">
       <h3 data-u="📢 اعلان بنائیں" data-e="📢 Create notice"></h3>
-      <p class="hint" data-u="زمرہ اور اختیار چنیں، تفصیل بھریں۔ پیغام خودکار بنے گا اور لائیو دکھے گا۔ شائع کرنے سے پہلے تصدیق مانگی جائے گی۔" data-e="Choose category and option, fill details. The message is generated and shown live. You will be asked to confirm before publishing."></p>
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <span class="hint" data-u="زمرہ اور اختیار چنیں، تفصیل بھریں۔ پیغام خودکار بنے گا اور لائیو دکھے گا۔" data-e="Choose category and option, fill details. The message is generated and shown live."></span>
+        <select id="tplPick" style="width:auto;min-width:200px"></select>
+      </div>
       <div class="grid2">
         <div><label data-u="زمرہ" data-e="Category"></label><select id="annCat"></select></div>
         <div><label data-u="اختیار" data-e="Option"></label><select id="annOpt"></select></div>
@@ -257,11 +260,17 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
       <div class="ma" style="justify-content:flex-start;flex-wrap:wrap">
         <button class="btn" id="btnCopy" data-u="📋 کاپی" data-e="📋 Copy"></button>
         <button class="btn dark" id="btnCopyAll" data-u="📋 عنوان + پیغام کاپی" data-e="📋 Copy title + message"></button>
+        <button class="btn gold" id="btnTpl" data-u="⭐ ٹیمپلیٹ محفوظ" data-e="⭐ Save as template"></button>
         <button class="btn blue" id="btnDraft" data-u="💾 ڈرافٹ محفوظ" data-e="💾 Save draft"></button>
         <button class="btn ok" id="btnPublish" data-u="📢 شائع کریں" data-e="📢 Publish"></button>
         <button class="btn wa" id="btnWa" data-u="📲 WhatsApp" data-e="📲 WhatsApp"></button>
       </div>
       <p class="hint" data-u="خودکار بھیجا نہیں جاتا۔ آپ کی تصدیق کے بغیر کچھ نہیں بھیجا جائے گا۔" data-e="Nothing is sent automatically. Nothing goes out without your confirmation."></p>
+    </div>
+
+    <div class="card c-amber">
+      <h3 data-u="⭐ محفوظ ٹیمپلیٹ (اگلے سال دوبارہ بھیجیں)" data-e="⭐ Saved templates (resend next year)"></h3>
+      <div class="tw" id="tplTb"></div>
     </div>
 
     <div class="card c-amber">
@@ -272,6 +281,7 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
 
   <!-- سکول ٹائمنگ -->
   <section data-sec="timing" hidden>
+    <div id="timingAlert"></div>
     <div class="card c-green">
       <h3 data-u="🕘 سکول ٹائمنگ" data-e="🕘 School timing"></h3>
       <p class="hint" data-u="پیر تا ہفتہ سکول کھلا رہے گا، اتوار چھٹی۔ کھلنے کا وقت ہفتے بھر ایک ہی ہے، جمعہ کو صرف بند ہونے کا وقت مختلف ہو سکتا ہے۔ یہی وقت والدین کی ایپ میں دکھے گا۔" data-e="School is open Monday to Saturday, Sunday is off. Opening time is the same all week; Friday may differ only in closing time. The same times show in the parent app."></p>
@@ -352,7 +362,7 @@ let lang = localStorage.getItem('alang') || 'ur';
 let curTab = 'parents';
 let me = null;
 let classes = [], students = [], parents = [], opts = {}, runs = [], fails = [], info = new Map();
-let remTypes = [], remSubjects = [];
+let remTypes = [], remSubjects = [], templates = [];
 let lastInvite = null;
 let Q = { list: [], i: 0, last: 0, timer: null, title: '' };
 const SECTIONS = ['Green', 'Yellow'];
@@ -393,6 +403,14 @@ const fdate = s => { if (!s) return ''; const [y, m, d] = String(s).slice(0, 10)
 const fdt = s => { if (!s) return '—'; const d = new Date(s); return `${fdate(d.toISOString().slice(0, 10))} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const optLabel = o => lang === 'ur' ? o.label_ur : o.label_en;
 const todayIso = () => new Date().toISOString().slice(0, 10);
+const pad2 = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const daysUntil = md => {
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  let d = new Date(`${now.getFullYear()}-${md}T00:00:00`);
+  if (d < now) d = new Date(`${now.getFullYear() + 1}-${md}T00:00:00`);
+  return Math.round((d - now) / 864e5);
+};
 
 async function fn(body) {
   const { data, error } = await sb.functions.invoke('parent-admin', { body });
@@ -480,21 +498,45 @@ async function handleSession(session) {
   await loadBase();
   sb.rpc('mark_app_view');
   applyStatic(); fillStatic();
-  checkHolidayAlert();
+  checkAlerts();
   showTab(curTab);
 }
 async function loadBase() {
-  const [c, s, t, sb2] = await Promise.all([
+  const [c, s, t, sb2, tp] = await Promise.all([
     sb.from('classes').select('id,name').order('sort_order'),
     sb.from('students').select('id,name,admission_no,class_id,section,mobile,sim_number,father_name,status,is_active').eq('is_active', true).eq('status', 'active'),
     sb.from('remark_types').select('*').eq('active', true).order('sort_order').order('id'),
-    sb.from('remark_subjects').select('*').eq('active', true).order('sort_order').order('id')
+    sb.from('remark_subjects').select('*').eq('active', true).order('sort_order').order('id'),
+    sb.from('announcement_templates').select('*').order('created_at', { ascending: false })
   ]);
   classes = c.data || [];
   students = (s.data || []).sort(byAdm);
   remTypes = t.data || [];
   remSubjects = sb2.data || [];
+  templates = tp.data || [];
   updClassInfo();
+}
+
+/* ---------- سرخ الرٹ: چھٹی، ٹائمنگ کی تبدیلی، ایک ہفتہ پہلے ---------- */
+async function checkAlerts() {
+  const box = [];
+  // 1) چھٹیاں: 7 دن کے اندر
+  const all = [...FIXED_HOLIDAYS, ...RAMADAN_EID];
+  all.forEach(h => {
+    const d = daysUntil(h.md);
+    if (d >= 0 && d <= 7) box.push(L(`🚨 ${h.ur} ${d === 0 ? 'آج ہے' : d + ' دن بعد ہے'} (${h.md.replace('-', '/')})۔ اعلان بھیجنا نہ بھولیں۔`, `🚨 ${h.en} ${d === 0 ? 'is today' : 'is in ' + d + ' days'}. Do not forget to publish a notice.`));
+  });
+  // 2) ٹائمنگ: پچھلی تبدیلی کی تاریخ سے ایک سال بعد، ایک ہفتہ پہلے
+  const { data: t } = await sb.from('timing_alerts').select('*').limit(1);
+  if (t && t[0]) {
+    const ch = new Date(t[0].changed_at);
+    const next = new Date(ch); next.setFullYear(ch.getFullYear() + 1);
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const diff = Math.round((next - now) / 864e5);
+    if (diff >= 0 && diff <= 7) box.push(L(`🕘 اسکول کی ٹائمنگ ${diff === 0 ? 'آج' : diff + ' دن بعد'} (${isoOf(next).split('-').reverse().join('/')}) تبدیل کرنی ہے۔ پچھلی ٹائمنگ کا ریکارڈ "سکول ٹائمنگ" میں دیکھیں۔`, `🕘 School timing must be changed ${diff === 0 ? 'today' : 'in ' + diff + ' days'} (${isoOf(next)}). See the previous timing in "School timing".`));
+  }
+  $('holidayAlert').innerHTML = box.filter(x => x.includes('🚨')).map(x => `<div class="alert big">${esc(x)}</div>`).join('');
+  $('timingAlert').innerHTML = box.filter(x => x.includes('🕘')).map(x => `<div class="alert big">${esc(x)}</div>`).join('');
 }
 
 /* ---------- کلاس / سیکشن کا فلٹر ---------- */
@@ -710,7 +752,7 @@ $('queueAll').onclick = () => {
   openQueue(list.map(p => ({ phone: p.phone, name: p.full_name || '' })), '📨 WhatsApp');
 };
 
-/* ---------- ریمارکس: نیا ریمارک، Add، شائع/محفوظ ---------- */
+/* ---------- ریمارکس ---------- */
 async function loadRemarkMeta() {
   const [t, s] = await Promise.all([
     sb.from('remark_types').select('*').eq('active', true).order('sort_order').order('id'),
@@ -721,7 +763,7 @@ async function loadRemarkMeta() {
 }
 $('rCls').onchange = fillStudents;
 $('rSec').onchange = fillStudents;
-async function addMaster(table, title) {
+async function addMaster(table) {
   const ur = prompt(L('اردو نام', 'Urdu name'), ''); if (!ur || !ur.trim()) return;
   const en = prompt(L('انگلش نام', 'English name'), '') || ur.trim();
   const row = table === 'remark_types'
@@ -736,15 +778,13 @@ async function addMaster(table, title) {
 $('addType').onclick = () => addMaster('remark_types');
 $('addSub').onclick = () => addMaster('remark_subjects');
 
-function remarkRow() {
+async function saveRemark(publish) {
   const stuId = Number($('rStu').value);
   const st = students.find(s => s.id === stuId);
   const type = remTypes.find(t => String(t.id) === $('rType').value);
   const sub = remSubjects.find(s => String(s.id) === $('rSub').value);
-  return { st, type, sub, msg: $('rMsg').value.trim(), date: $('rDate').value || todayIso() };
-}
-async function saveRemark(publish) {
-  const { st, type, sub, msg, date } = remarkRow();
+  const msg = $('rMsg').value.trim();
+  const date = $('rDate').value || todayIso();
   if (!st) return toast(L('طالب علم چنیں', 'Choose student'), true);
   if (!type) return toast(L('ریمارک کی قسم چنیں', 'Choose remark type'), true);
   if (!msg) return toast(L('پیغام لکھیں', 'Write the message'), true);
@@ -757,7 +797,7 @@ async function saveRemark(publish) {
     published_at: publish ? new Date().toISOString() : null, created_by: me.uid
   });
   if (error) return toast(L('ناکام', 'Failed') + ': ' + error.message, true);
-  await logEvt('remarks', publish ? 'remark published' : 'remark saved', `${st.name} (${st.admission_no}) · ${label}${subj ? ' · ' + subj : ''}`);
+  await logEvt('remarks', publish ? 'remark published' : 'remark saved', `${st.name} (${st.admission_no}) · ${label}${subj ? ' · ' + subj : ''} · ${msg}`);
   toast(publish ? L('✅ والدین کو بھیج دیا گیا', '✅ Sent to parents') : L('💾 محفوظ ہو گیا', '💾 Saved'));
   $('rMsg').value = '';
   loadSavedRemarks();
@@ -765,38 +805,41 @@ async function saveRemark(publish) {
 $('rPublish').onclick = () => saveRemark(true);
 $('rSave').onclick = () => saveRemark(false);
 
-/* ---------- محفوظ ریمارکس اور رپورٹ ---------- */
 async function loadSavedRemarks() {
   const { data, error } = await sb.from('student_remarks').select('*').order('remark_date', { ascending: false }).order('id', { ascending: false }).limit(200);
   if (error) return $('remTb').innerHTML = `<p class="msg">${esc(error.message)}</p>`;
   const sMap = new Map(students.map(s => [s.id, s]));
+  const names = await nameMap((data || []).map(r => r.created_by));
   $('remTb').innerHTML = (data || []).length ? `<table>
-    <thead><tr><th>${L('تاریخ', 'Date')}</th><th>${L('طالب علم', 'Student')}</th><th>${L('قسم', 'Type')}</th><th>${L('مضمون', 'Subject')}</th><th>${L('پیغام', 'Message')}</th><th>${L('حالت', 'Status')}</th></tr></thead>
+    <thead><tr><th>${L('تاریخ', 'Date')}</th><th>${L('طالب علم', 'Student')}</th><th>${L('قسم', 'Type')}</th><th>${L('مضمون', 'Subject')}</th><th>${L('پیغام', 'Message')}</th><th>${L('لکھنے والا', 'By')}</th><th>${L('حالت', 'Status')}</th></tr></thead>
     <tbody>${data.map(r => { const s = sMap.get(r.student_id) || {}; return `<tr>
       <td>${fdate(r.remark_date)}</td><td>${esc(s.name || '—')} (${esc(s.admission_no || '')})</td>
       <td>${esc(r.category || '—')}</td><td>${esc(r.subject_label || r.subject || '—')}</td>
       <td style="text-align:start">${esc(r.message_ur || r.detail || '—')}</td>
+      <td><b>${esc(names[r.created_by] || '—')}</b></td>
       <td><span class="chip ${r.published ? 'ok-chip' : 'warn-chip'}">${L(r.published ? 'بھیجا گیا' : 'محفوظ', r.published ? 'Sent' : 'Saved')}</span></td></tr>`; }).join('')}</tbody></table>`
     : `<p class="hint">${L('ابھی کوئی ریمارک محفوظ نہیں', 'No remarks saved yet')}</p>`;
 }
+
+/* ---------- ریمارک رپورٹ ---------- */
 function periodStart() {
   const d = new Date();
-  if ($('repKind').value === 'week') d.setDate(d.getDate() - 6); else d.setDate(d.getDate() - 29);
-  return d.toISOString().slice(0, 10);
+  d.setDate(d.getDate() - ($('repKind').value === 'week' ? 6 : 29));
+  return isoOf(d);
 }
 let repRows = [];
 $('repShow').onclick = async () => {
-  const from = periodStart(), to = todayIso();
-  let q = sb.from('student_remarks').select('*').gte('remark_date', from).lte('remark_date', to).order('remark_date');
-  const { data, error } = await q;
+  const from = periodStart(), to = isoOf(new Date());
+  const { data, error } = await sb.from('student_remarks').select('*').gte('remark_date', from).lte('remark_date', to).order('remark_date');
   if (error) return toast(error.message, true);
   const cid = $('repCls').value;
   const sMap = new Map(students.map(s => [s.id, s]));
   repRows = (data || []).filter(r => { const s = sMap.get(r.student_id); return s && (cid === 'all' || String(s.class_id) === cid); });
+  const names = await nameMap(repRows.map(r => r.created_by));
   const kindTxt = L($('repKind').value === 'week' ? 'ہفتہ وار' : 'ماہانہ', $('repKind').value === 'week' ? 'Weekly' : 'Monthly');
   $('repOut').innerHTML = `<h4>${kindTxt} ${L('ریمارک رپورٹ', 'remark report')} · ${fdate(from)} — ${fdate(to)}</h4>` + (repRows.length ? `<table>
-    <tr><th>${L('تاریخ', 'Date')}</th><th>${L('طالب علم', 'Student')}</th><th>${L('قسم', 'Type')}</th><th>${L('مضمون', 'Subject')}</th><th>${L('پیغام', 'Message')}</th></tr>
-    ${repRows.map(r => { const s = sMap.get(r.student_id); return `<tr><td>${fdate(r.remark_date)}</td><td>${esc(s.name)} (${esc(s.admission_no)})</td><td>${esc(r.category || '')}</td><td>${esc(r.subject_label || r.subject || '')}</td><td style="text-align:start">${esc(r.message_ur || r.detail || '')}</td></tr>`; }).join('')}</table>`
+    <tr><th>${L('تاریخ', 'Date')}</th><th>${L('طالب علم', 'Student')}</th><th>${L('قسم', 'Type')}</th><th>${L('مضمون', 'Subject')}</th><th>${L('پیغام', 'Message')}</th><th>${L('لکھنے والا', 'By')}</th></tr>
+    ${repRows.map(r => { const s = sMap.get(r.student_id); return `<tr><td>${fdate(r.remark_date)}</td><td>${esc(s.name)} (${esc(s.admission_no)})</td><td>${esc(r.category || '')}</td><td>${esc(r.subject_label || r.subject || '')}</td><td style="text-align:start">${esc(r.message_ur || r.detail || '')}</td><td>${esc(names[r.created_by] || '—')}</td></tr>`; }).join('')}</table>`
     : `<p class="hint">${L('اس مدت میں کوئی ریمارک نہیں', 'No remarks in this period')}</p>`);
 };
 function reportText() {
@@ -814,7 +857,7 @@ $('repPrint').onclick = () => {
 $('repWa').onclick = () => { if (!repRows.length) return toast(L('پہلے رپورٹ دیکھیں', 'View the report first'), true); window.open(`https://wa.me/?text=${encodeURIComponent(reportText())}`, '_blank'); };
 $('repSms').onclick = () => { if (!repRows.length) return toast(L('پہلے رپورٹ دیکھیں', 'View the report first'), true); location.href = `sms:?body=${encodeURIComponent(reportText())}`; };
 
-/* ---------- اعلانات: زمرہ، اختیار، لائیو پیغام ---------- */
+/* ---------- اعلانات: اختیارات اور لائیو پیغام ---------- */
 async function loadOptions() {
   const { data, error } = await sb.from('announcement_options').select('*').eq('active', true).order('sort_order').order('id');
   if (error) return toast(error.message, true);
@@ -836,6 +879,18 @@ function fillCats() {
   $('annOpt').innerHTML = list.map(o => `<option value="${o.id}">${esc(optLabel(o))}</option>`).join('');
   if (curO) $('annOpt').value = curO;
   $('annOpt').disabled = !grp;
+}
+function fillTemplates() {
+  $('tplPick').innerHTML = `<option value="">📂 ${L('محفوظ ٹیمپلیٹ چنیں', 'Load a saved template')}</option>` +
+    templates.map(t => `<option value="${t.id}">${esc(t.title)}</option>`).join('');
+  $('tplTb').innerHTML = templates.length ? `<table>
+    <tr><th>${L('عنوان', 'Title')}</th><th>${L('زمرہ', 'Category')}</th><th>${L('تاریخ', 'Saved')}</th><th>${L('عمل', 'Actions')}</th></tr>
+    ${templates.map(t => `<tr><td style="text-align:start"><b>${esc(t.title)}</b></td><td>${esc(t.category || '—')}</td><td>${fdate(String(t.created_at).slice(0, 10))}</td>
+      <td style="white-space:nowrap">
+        <button class="btn sm blue" data-act="tplUse" data-id="${t.id}">📑 ${L('استعمال', 'Use')}</button>
+        <button class="btn sm bad" data-act="tplDel" data-id="${t.id}">🗑️</button>
+      </td></tr>`).join('')}</table>`
+    : `<p class="hint">${L('ابھی کوئی ٹیمپلیٹ محفوظ نہیں', 'No templates saved yet')}</p>`;
 }
 function audUi() { $('audBox').style.display = ($('annAud').value === 'class' || $('annAud').value === 'section') ? '' : 'none'; }
 function setVis() {
@@ -896,6 +951,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'annCat') { fillCats(); renderPreview(); }
   if (e.target.id === 'annAud') { audUi(); renderPreview(); }
   if (['annOpt','annCls','annLang'].includes(e.target.id)) renderPreview();
+  if (e.target.id === 'tplPick' && e.target.value) loadTemplate(Number(e.target.value));
 });
 async function uploadImage() {
   const file = $('annImg').files[0];
@@ -926,7 +982,7 @@ async function saveNotice(status) {
   };
   const { error } = await sb.from('announcements').insert(row);
   if (error) return toast(L('ناکام', 'Failed') + ': ' + error.message, true);
-  await logEvt('announcements', status === 'published' ? 'published' : 'draft saved', m.title);
+  await logEvt('announcements', status === 'published' ? 'published' : 'draft saved', `${m.title}\n${m.text}`);
   toast(status === 'published' ? L('✅ اعلان شائع ہو گیا', '✅ Notice published') : L('💾 ڈرافٹ محفوظ ہو گیا', '💾 Draft saved'));
   loadNotices();
 }
@@ -935,13 +991,40 @@ $('btnPublish').onclick = () => {
   saveNotice('published');
 };
 $('btnDraft').onclick = () => saveNotice('draft');
+$('btnTpl').onclick = async () => {
+  const f = getFields();
+  if (!f.title) return toast(L('عنوان لکھیں', 'Enter a title'), true);
+  const m = buildMessage(f);
+  const { error } = await sb.from('announcement_templates').insert({
+    title: f.title, body_ur: f.lang === 'ur' ? m.text : null, body_en: f.lang === 'en' ? m.text : null,
+    category: f.cat, created_by: me.uid
+  });
+  if (error) return toast(error.message, true);
+  await logEvt('announcements', 'template saved', f.title);
+  toast(L('⭐ ٹیمپلیٹ محفوظ ہو گیا', '⭐ Template saved'));
+  loadNotices();
+};
+function loadTemplate(id) {
+  const t = templates.find(x => x.id === id); if (!t) return;
+  $('annTitleIn').value = t.title || '';
+  $('annBody').value = '';
+  if (t.category) {
+    const cat = (opts.category || []).find(c => CAT_OPTS[Object.keys(CAT_OPTS).find(k => CAT_OPTS[k] === c.label_en)] !== undefined && Object.keys(CAT_OPTS).find(k => CAT_OPTS[k] === c.label_en) === t.category);
+    if (cat) { $('annCat').value = String(cat.id); fillCats(); }
+  }
+  $('annLang').value = t.body_en ? 'en' : 'ur';
+  renderPreview();
+  toast(L('📑 ٹیمپلیٹ لوڈ ہو گیا۔ تاریخیں نئی بھریں۔', '📑 Template loaded. Enter new dates.'));
+}
 $('btnCopy').onclick = () => { navigator.clipboard?.writeText(buildMessage(getFields()).text); toast(L('📋 کاپی ہو گیا', '📋 Copied')); };
 $('btnCopyAll').onclick = () => { const m = buildMessage(getFields()); navigator.clipboard?.writeText(`${m.title}\n\n${m.text}`); toast(L('📋 کاپی ہو گیا', '📋 Copied')); };
 $('btnWa').onclick = () => { const m = buildMessage(getFields()); window.open(`https://wa.me/?text=${encodeURIComponent(m.text)}`, '_blank'); };
 
 async function loadNotices() {
   await loadOptions();
-  fillCats(); audUi(); renderPreview();
+  const { data: tp } = await sb.from('announcement_templates').select('*').order('created_at', { ascending: false });
+  templates = tp || [];
+  fillCats(); audUi(); renderPreview(); fillTemplates();
   const { data, error } = await sb.from('announcements').select('id,title,category,status,created_at,publish_at,expire_at,audience,image_url').order('created_at', { ascending: false }).limit(100);
   if (error) return $('histTb').innerHTML = `<p class="msg">${esc(error.message)}</p>`;
   const rows = data || [];
@@ -975,65 +1058,12 @@ async function delDraft(id) {
   await logEvt('announcements', 'draft deleted', 'ID ' + id);
   loadNotices();
 }
-
-/* ---------- سرکاری چھٹیاں اور یاددہانی ---------- */
-function holidayDate(md, year) { return `${year}-${md}`; }
-function checkHolidayAlert() {
-  if (!$('holidayAlert')) return;
-  const now = new Date();
-  const soon = [];
-  const all = [...FIXED_HOLIDAYS, ...RAMADAN_EID];
-  for (const h of all) {
-    for (const y of [now.getFullYear(), now.getFullYear() + 1]) {
-      const d = new Date(holidayDate(h.md, y) + 'T00:00:00');
-      const diff = Math.round((d - now) / 864e5);
-      if (diff >= 0 && diff <= 7) soon.push({ h, d, diff });
-    }
-  }
-  $('holidayAlert').innerHTML = soon.map(x => `<div class="alert">🚨 ${L(`${x.h.ur} ${x.diff === 0 ? 'آج ہے' : x.diff + ' دن بعد ہے'}۔ اعلان بھیجنا نہ بھولیں۔`, `${x.h.en} ${x.diff === 0 ? 'is today' : 'is in ' + x.diff + ' days'}. Do not forget to publish a notice.`)}</div>`).join('');
-  const ti = $('holidayAlertTiming');
+async function delTemplate(id) {
+  if (!confirm(L('یہ ٹیمپلیٹ حذف کریں؟', 'Delete this template?'))) return;
+  const { error } = await sb.from('announcement_templates').delete().eq('id', id);
+  if (error) return toast(error.message, true);
+  loadNotices();
 }
-async function loadHolidayBox() {
-  const box = $('holBox'); if (!box) return;
-  const y = new Date().getFullYear();
-  const rows = [...FIXED_HOLIDAYS.map(h => ({ ...h, date: `${y}-${h.md}` })), ...RAMADAN_EID.map(h => ({ ...h, date: `${y}-${h.md}` }))];
-  box.innerHTML = `<table><tr><th>${L('چھٹی', 'Holiday')}</th><th>${L('تاریخ', 'Date')}</th><th>${L('عمل', 'Action')}</th></tr>
-    ${rows.map((h, i) => `<tr><td>${L(h.ur, h.en)}</td><td><input type="date" id="hd${i}" value="${h.date}"></td>
-      <td><button class="btn sm ok" data-act="holMsg" data-i="${i}">📝 ${L('میسج بنائیں', 'Make message')}</button></td></tr>`).join('')}</table>
-    <div id="holOut"></div>`;
-  window._hol = rows;
-}
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-act="holMsg"]'); if (!b) return;
-  const i = Number(b.dataset.i), h = window._hol[i];
-  const date = fdate($('hd' + i).value);
-  const ur = `اہم اعلان: ${h.ur}\n\nمحترم والدین!\n\nسکول ${date} کو ${h.ur} کی وجہ سے بند رہے گا۔\n\nبراہِ کرم اس اطلاع کو نوٹ فرما لیں۔\n\nانتظامیہ: الصفہ پبلک ہائی سکول`;
-  const en = `Important notice: ${h.en}\n\nDear Parents,\n\nThe school will remain closed on ${date} for ${h.en}.\n\nKindly note this notice.\n\nAdministration: Al Suffah Public High School`;
-  $('holOut').innerHTML = `<div class="preview">${esc(L(ur, en))}</div><div class="ma" style="justify-content:flex-start"><button class="btn ok" id="holPub">📢 ${L('شائع کریں', 'Publish')}</button></div>`;
-  $('holPub').onclick = async () => {
-    if (!confirm(L('یہ چھٹی کا اعلان والدین کی ایپ میں جائے گا؟', 'Send this holiday notice to the parent app?'))) return;
-    const { error } = await sb.from('announcements').insert({ title: h.ur, body: L(ur, en), category: 'holiday', status: 'published', lang: lang, publish_at: new Date().toISOString(), created_by: me.uid, audience: { type: 'all_parents', value: null } });
-    if (error) return toast(error.message, true);
-    await logEvt('holidays', 'holiday notice published', h.ur + ' ' + date);
-    toast(L('✅ شائع ہو گیا', '✅ Published'));
-  };
-});
-function holidayCard() {
-  return `<div class="card c-red"><h3>🎉 ${L('سرکاری چھٹیاں (رمضان، عیدین وغیرہ)', 'Public holidays (Ramadan, Eids etc.)')}</h3>
-    <p class="hint">${L('ہر تاریخ بدل سکتے ہیں۔ میسج خودکار بنے گا، پھر شائع کریں۔ چاند کے حساب سے تاریخیں بدل سکتی ہیں، اس لیے اعلان سے پہلے تصدیق کریں۔', 'You can change any date. The message is generated automatically, then publish it. Moon-based dates may shift, so confirm before publishing.')}</p>
-    <div id="holBox" class="tw"></div></div>`;
-}
-
-/* ---------- اعلانات کے اسکرین کے اجزاء ---------- */
-(function injectNoticeExtras() {
-  const sec = document.querySelector('[data-sec="notices"]');
-  if (!sec) return;
-  const wrap = document.createElement('div');
-  wrap.innerHTML = holidayCard();
-  sec.insertBefore(wrap, sec.children[1]);
-})();
-const oldShow = showTab;
-showTab = function (t) { oldShow(t); if (t === 'notices') loadHolidayBox(); };
 
 /* ---------- سکول ٹائمنگ ---------- */
 async function loadTiming() {
@@ -1045,8 +1075,8 @@ async function loadTiming() {
   $('tFClose').value = t.friday_close ? String(t.friday_close).slice(0, 5) : '';
   $('tNoteUr').value = t.note_ur || '';
   $('tNoteEn').value = t.note_en || '';
-  const row = (a, b) => `<div class="row"><span>${a}</span><b>${b}</b></div>`;
-  $('timView').innerHTML = `<div style="font-size:14px;margin-bottom:6px">📅 ${L('پیر تا ہفتہ کھلا · اتوار چھٹی', 'Monday to Saturday open · Sunday off')}</div>`
+  const row = (a, b) => `<div class="row" style="justify-content:space-between;background:rgba(255,255,255,.7);border-radius:10px;padding:8px 10px;margin-bottom:6px"><span>${a}</span><b>${b}</b></div>`;
+  $('timView').innerHTML = `<div style="font-size:14px;margin-bottom:8px">📅 ${L('پیر تا ہفتہ کھلا · اتوار چھٹی', 'Monday to Saturday open · Sunday off')}</div>`
     + row(L('پیر تا جمعرات: کھلنا', 'Mon–Thu: opens'), hm(t.regular_open))
     + row(L('پیر تا جمعرات: بند ہونا', 'Mon–Thu: closes'), hm(t.regular_close))
     + row(L('جمعہ: کھلنا', 'Friday: opens'), hm(t.friday_open))
@@ -1071,7 +1101,7 @@ $('tSave').onclick = async () => {
   if (error) return toast(error.message, true);
   await logEvt('timing', 'timing changed', `پیر تا جمعرات ${row.regular_open || '—'} تا ${row.regular_close || '—'} · جمعہ ${row.friday_open || '—'} تا ${row.friday_close || '—'}`);
   toast(L('✅ ٹائمنگ محفوظ ہو گئی', '✅ Timing saved'));
-  loadTiming();
+  loadTiming(); checkAlerts();
 };
 async function nameMap(ids) {
   const uniq = [...new Set(ids.filter(Boolean))];
@@ -1097,7 +1127,7 @@ async function loadRecords() {
       <td><b>${esc(names[l.user_id] || '—')}</b></td>
       <td>${esc((MODS[l.module] && L(MODS[l.module][0], MODS[l.module][1])) || l.module || '—')}</td>
       <td>${esc(l.action || '—')}</td>
-      <td style="text-align:start">${esc(l.detail || '—')}</td></tr>`).join('')}</tbody></table>`
+      <td style="text-align:start;white-space:pre-line">${esc(l.detail || '—')}</td></tr>`).join('')}</tbody></table>`
     : `<p class="hint">${L('کوئی ریکارڈ نہیں', 'No records')}</p>`;
   loadViews();
 }
@@ -1189,7 +1219,7 @@ async function parentAction(a, b) {
   }
 }
 
-/* ---------- کلکس (ایک جگہ) ---------- */
+/* ---------- کلکس ---------- */
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
@@ -1205,6 +1235,8 @@ document.addEventListener('click', async e => {
     return openQueue(run.okList, '📨 ' + run.cname);
   }
   if (a === 'annDel') return delDraft(Number(b.dataset.id));
+  if (a === 'tplUse') return loadTemplate(Number(b.dataset.id));
+  if (a === 'tplDel') return delTemplate(Number(b.dataset.id));
 });
 $('mC').onclick = () => $('modal').hidden = true;
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') $('modal').hidden = true; });

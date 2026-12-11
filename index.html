@@ -845,7 +845,22 @@ function remarkBuild(type, name, subject, detail) {
   return tpl.replace(/\{name\}/g, name || '').replace(/\{subject\}/g, subject || '').replace(/\{detail\}/g, detail || '');
 }
 
+/* ---------- ریمارک: مضمون اور قسم (ڈیٹابیس سے، Add کے ساتھ) ---------- */
+let RM_TYPES = [], RM_SUBJ = [];
+async function loadRemarkLists() {
+  const [t1, s1] = await Promise.all([
+    sb.from('remark_types').select('*').eq('active', true).order('sort_order').order('id'),
+    sb.from('remark_subjects').select('*').eq('active', true).order('sort_order').order('id')
+  ]);
+  RM_TYPES = (t1.data && t1.data.length) ? t1.data : REMARK_TYPES.map(r => ({ code: r.k, label_ur: r.ur, label_en: r.en }));
+  RM_SUBJ = (s1.data && s1.data.length) ? s1.data : REMARK_SUBJECTS.map((x, i) => ({ id: 'L' + i, label_ur: x, label_en: x }));
+}
+const typeLabelEn = code => (RM_TYPES.find(x => x.code === code) || {}).label_en || code;
+const typeLabelUr = code => (RM_TYPES.find(x => x.code === code) || {}).label_ur || code;
+const typeName = code => lang === 'ur' ? typeLabelUr(code) : typeLabelEn(code);
+
 async function openRemarks(preS = null) {
+  await loadRemarkLists();
   const clsOpts = state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   openModal('📝 Remarks / ریمارکس', `
     <div class="grid2">
@@ -855,10 +870,12 @@ async function openRemarks(preS = null) {
       <label>📅 Date<input type="date" id="rmDate" value="${state.date}"></label>
     </div>
     <div id="rmInfo" class="hint" style="margin-top:6px"></div>
-    <div class="sec">ریمارک کی قسم / Remark type</div>
-    <div class="chk">${REMARK_TYPES.map(r => `<label><input type="radio" name="rmType" value="${r.k}"> ${esc(r.ur)}</label>`).join('')}</div>
+    <div class="row2"><b>ریمارک کی قسم / Remark type</b><button class="btn sm b-green" id="rmAddType" type="button">➕ Add</button></div>
+    <div class="chk" id="rmTypeBox"></div>
     <div class="grid2">
-      <label>📚 مضمون / Subject<select id="rmSubj">${REMARK_SUBJECTS.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
+      <label>📚 مضمون / Subject
+        <div class="row2" style="margin:0;flex-wrap:nowrap"><select id="rmSubj" style="flex:1"></select><button class="btn sm b-green" id="rmAddSubj" type="button">➕ Add</button></div>
+      </label>
       <label>تفصیل (صرف "دیگر" کے لیے) / Detail<input id="rmDetail"></label>
     </div>
     <div class="sec">پیغام کا پریویو (نوٹ / تبدیلی یہاں لکھیں) / Message preview</div>
@@ -876,8 +893,29 @@ async function openRemarks(preS = null) {
   const cls = $('rmCls'), sec = $('rmSec'), stu = $('rmStu');
   let rmList = [], firstLoad = true;
   if (preS) { cls.value = String(preS.class_id); sec.value = sectionName(preS.section) || 'all'; }
+
   const current = () => rmList.find(s => String(s.id) === stu.value) || null;
   const getType = () => (document.querySelector('input[name="rmType"]:checked') || {}).value || '';
+  const getSubj = () => { const o = $('rmSubj').selectedOptions[0]; return o ? o.textContent : ''; };
+
+  const renderTypes = sel => {
+    $('rmTypeBox').innerHTML = RM_TYPES.map(r => `<label><input type="radio" name="rmType" value="${esc(r.code)}" ${r.code === sel ? 'checked' : ''}> ${esc(r.label_ur)}</label>`).join('');
+    document.querySelectorAll('input[name="rmType"]').forEach(r => r.onchange = refreshPreview);
+  };
+  const renderSubj = sel => {
+    $('rmSubj').innerHTML = RM_SUBJ.map(x => `<option value="${esc(x.id)}">${esc(x.label_ur)}</option>`).join('');
+    if (sel) $('rmSubj').value = String(sel);
+  };
+
+  const buildMsg = () => {
+    const s = current(), type = getType();
+    if (!s || !type) return null;
+    const detail = $('rmDetail').value.trim();
+    if (type === 'other' && !detail) return null;
+    return remarkBuild(type, s.name, getSubj(), detail || typeLabelUr(type));
+  };
+  const refreshPreview = () => { const m = buildMsg(); if (m) $('rmPreview').value = m; };
+
   const updInfo = () => {
     const s = current();
     $('rmInfo').textContent = s ? `${s.name} · ${s.admission_no} · ${classNameOf(s.class_id)}${sectionName(s.section) ? ' · ' + sectionName(s.section) : ''} · موبائل: ${s.mobile}` : '';
@@ -886,15 +924,9 @@ async function openRemarks(preS = null) {
     const s = current();
     if (!s) { $('rmHist').innerHTML = ''; return; }
     const { data } = await sb.from('student_remarks').select('*').eq('student_id', s.id).order('remark_date', { ascending: false }).limit(50);
-    $('rmHist').innerHTML = (data || []).length ? `<table><tr><th>Date</th><th>Type</th><th>Subject</th><th>Detail</th></tr>${data.map(r => `<tr><td>${prettyDate(r.remark_date)}</td><td>${esc(remarkLabel(r.category))}</td><td>${esc(r.subject || '—')}</td><td>${esc(r.detail || '—')}</td></tr>`).join('')}</table>` : '<p class="hint">کوئی ریمارک نہیں</p>';
-  };
-  const buildMsg = () => {
-    const s = current(), type = getType();
-    if (!s) { toast('طالب علم منتخب کریں', true); return null; }
-    if (!type) { toast('ریمارک کی قسم منتخب کریں', true); return null; }
-    const detail = $('rmDetail').value.trim();
-    if (type === 'other' && !detail) { toast('تفصیل لکھیں', true); return null; }
-    return remarkBuild(type, s.name, $('rmSubj').value, detail);
+    $('rmHist').innerHTML = (data || []).length
+      ? `<table><tr><th>Date</th><th>Type</th><th>Subject</th><th>Detail</th></tr>${data.map(r => `<tr><td>${prettyDate(r.remark_date)}</td><td>${esc(typeName(r.category))}</td><td>${esc(r.subject || '—')}</td><td>${esc(r.detail || '—')}</td></tr>`).join('')}</table>`
+      : '<p class="hint">کوئی ریمارک نہیں</p>';
   };
   const loadStudents = async () => {
     const { data, error } = await sb.from('students').select('*')
@@ -910,12 +942,50 @@ async function openRemarks(preS = null) {
     loadHist();
   };
 
+  renderTypes('');
+  renderSubj('');
+
   cls.onchange = loadStudents;
   sec.onchange = loadStudents;
   stu.onchange = () => { updInfo(); loadHist(); };
-  document.querySelectorAll('input[name="rmType"]').forEach(r => r.onchange = () => { const m = buildMsg(); if (m) $('rmPreview').value = m; });
-  $('rmSubj').onchange = () => { const m = buildMsg(); if (m) $('rmPreview').value = m; };
-  $('rmMake').onclick = () => { const m = buildMsg(); if (m) $('rmPreview').value = m; };
+  $('rmSubj').onchange = refreshPreview;
+  $('rmDetail').addEventListener('input', refreshPreview);
+
+  $('rmAddType').onclick = async () => {
+    const ur = prompt('نئی ریمارک قسم (اردو نام)', '');
+    if (!ur || !ur.trim()) return;
+    const en = prompt('English name', '') || ur.trim();
+    const code = 'custom_' + Date.now();
+    const { error } = await sb.from('remark_types').insert({ code, label_ur: ur.trim(), label_en: en.trim(), sort_order: 50 });
+    if (error) return toast(error.message, true);
+    plog('remarks', `نئی ریمارک قسم: ${ur.trim()}`);
+    toast('✅ قسم شامل ہو گئی');
+    await loadRemarkLists();
+    renderTypes(code);
+    refreshPreview();
+  };
+
+  $('rmAddSubj').onclick = async () => {
+    const ur = prompt('نیا مضمون (اردو نام)', '');
+    if (!ur || !ur.trim()) return;
+    const en = prompt('English name', '') || ur.trim();
+    const { data, error } = await sb.from('remark_subjects')
+      .insert({ label_ur: ur.trim(), label_en: en.trim(), sort_order: 50 }).select('id').single();
+    if (error) return toast(error.message, true);
+    plog('remarks', `نیا مضمون: ${ur.trim()}`);
+    toast('✅ مضمون شامل ہو گیا');
+    await loadRemarkLists();
+    renderSubj(data.id);
+    refreshPreview();
+  };
+
+  $('rmMake').onclick = () => {
+    const s = current(), type = getType();
+    if (!s) return toast('طالب علم منتخب کریں', true);
+    if (!type) return toast('ریمارک کی قسم منتخب کریں', true);
+    if (type === 'other' && !$('rmDetail').value.trim()) return toast('تفصیل لکھیں', true);
+    refreshPreview();
+  };
 
   $('rmSave').onclick = async () => {
     const s = current(), type = getType();
@@ -923,17 +993,19 @@ async function openRemarks(preS = null) {
     if (!type) return toast('ریمارک کی قسم منتخب کریں', true);
     const detail = $('rmDetail').value.trim();
     if (type === 'other' && !detail) return toast('تفصیل لکھیں', true);
+    const subj = type === 'other' ? '' : getSubj();
     const { error } = await sb.from('student_remarks').insert({
       student_id: s.id, remark_date: $('rmDate').value || state.date, category: type,
-      subject: type === 'other' ? null : $('rmSubj').value, detail: detail || null, created_by: state.user.id
+      subject: subj || null, detail: detail || null, created_by: state.user.id
     });
     if (error) return toast(error.message, true);
-    plog('remarks', `ریمارک: ${s.name} (${s.admission_no}) · ${remarkOf(type).en}${type !== 'other' ? ' · ' + $('rmSubj').value : ''}`);
+    plog('remarks', `ریمارک: ${s.name} (${s.admission_no}) · ${typeLabelEn(type)}${subj ? ' · ' + subj : ''}`);
     toast('✅ Remark saved');
     await loadRemarkCounts();
     loadHist();
     render();
   };
+
   const msgText = () => $('rmPreview').value.trim() || buildMsg() || '';
   $('rmWa').onclick = () => { const s = current(); const m = msgText(); if (s && m) sendRaw(s, 'wa', m); };
   $('rmSms').onclick = () => { const s = current(); const m = msgText(); if (s && m) sendRaw(s, 'sms', m); };

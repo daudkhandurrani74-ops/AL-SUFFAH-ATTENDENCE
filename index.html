@@ -30,6 +30,7 @@ input[type=color]{padding:2px;height:38px;width:50px}
 .btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
 .b-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
 .b-green{background:linear-gradient(135deg,#22c55e,#15803d)}
+.b-publish{background:linear-gradient(135deg,#f43f5e,#be123c)}
 .b-wa{background:linear-gradient(135deg,#25d366,#128c7e)}
 .b-sms{background:linear-gradient(135deg,#06b6d4,#0e7490)}
 .b-purple{background:linear-gradient(135deg,#a855f7,#6d28d9)}
@@ -878,11 +879,12 @@ async function openRemarks(preS = null) {
       </label>
       <label>تفصیل (صرف "دیگر" کے لیے) / Detail<input id="rmDetail"></label>
     </div>
-    <div class="sec">پیغام کا پریویو (نوٹ / تبدیلی یہاں لکھیں) / Message preview</div>
+    <div class="sec">پیغام کا پریویو (یہی متن والدین کی ایپ میں جائے گا) / Message preview</div>
     <textarea id="rmPreview" rows="8" style="width:100%;direction:rtl;font-size:15px"></textarea>
     <div class="actions" style="margin-top:8px">
       <button class="btn b-indigo" id="rmMake">👁 پیغام بنائیں / Preview</button>
-      <button class="btn b-green" id="rmSave">💾 ریمارک محفوظ کریں</button>
+      <button class="btn b-green" id="rmSave">💾 محفوظ کریں</button>
+      <button class="btn b-publish" id="rmPublish">📢 شائع کریں (والدین کی ایپ میں)</button>
       <button class="btn b-wa" id="rmWa">📲 WhatsApp</button>
       <button class="btn b-sms" id="rmSms">📱 SMS</button>
       <button class="btn b-orange" id="rmCopy">📋 Copy</button>
@@ -925,7 +927,7 @@ async function openRemarks(preS = null) {
     if (!s) { $('rmHist').innerHTML = ''; return; }
     const { data } = await sb.from('student_remarks').select('*').eq('student_id', s.id).order('remark_date', { ascending: false }).limit(50);
     $('rmHist').innerHTML = (data || []).length
-      ? `<table><tr><th>Date</th><th>Type</th><th>Subject</th><th>Detail</th></tr>${data.map(r => `<tr><td>${prettyDate(r.remark_date)}</td><td>${esc(typeName(r.category))}</td><td>${esc(r.subject || '—')}</td><td>${esc(r.detail || '—')}</td></tr>`).join('')}</table>`
+      ? `<table><tr><th>Date</th><th>Type</th><th>Subject</th><th>Message</th><th>Status</th></tr>${data.map(r => `<tr><td>${prettyDate(r.remark_date)}</td><td>${esc(typeName(r.category))}</td><td>${esc(r.subject_label || r.subject || '—')}</td><td style="text-align:start">${esc(r.message_ur || r.detail || '—')}</td><td><span class="chip ${r.published ? 'P' : 'L'}">${r.published ? 'بھیجا گیا' : 'محفوظ'}</span></td></tr>`).join('')}</table>`
       : '<p class="hint">کوئی ریمارک نہیں</p>';
   };
   const loadStudents = async () => {
@@ -987,24 +989,34 @@ async function openRemarks(preS = null) {
     refreshPreview();
   };
 
-  $('rmSave').onclick = async () => {
+  // محفوظ یا شائع: دونوں میں وہی پری ویو کا متن جائے گا
+  const saveRem = async publish => {
     const s = current(), type = getType();
     if (!s) return toast('طالب علم منتخب کریں', true);
     if (!type) return toast('ریمارک کی قسم منتخب کریں', true);
     const detail = $('rmDetail').value.trim();
     if (type === 'other' && !detail) return toast('تفصیل لکھیں', true);
+    const msg = $('rmPreview').value.trim() || buildMsg() || '';
+    if (!msg) return toast('پہلے پیغام بنائیں (Preview)', true);
+    if (publish && !confirm('یہ پیغام والدین کی ایپ میں جائے گا اور بیل بجے گی۔ جاری رکھیں؟')) return;
     const subj = type === 'other' ? '' : getSubj();
     const { error } = await sb.from('student_remarks').insert({
       student_id: s.id, remark_date: $('rmDate').value || state.date, category: type,
-      subject: subj || null, detail: detail || null, created_by: state.user.id
+      subject: subj || null, subject_label: subj || null,
+      detail: msg, message_ur: msg,
+      published: publish, published_at: publish ? new Date().toISOString() : null,
+      created_by: state.user.id
     });
-    if (error) return toast(error.message, true);
-    plog('remarks', `ریمارک: ${s.name} (${s.admission_no}) · ${typeLabelEn(type)}${subj ? ' · ' + subj : ''}`);
-    toast('✅ Remark saved');
+    if (error) return toast('ناکام: ' + error.message, true);
+    plog('remarks', `${publish ? 'ریمارک شائع' : 'ریمارک محفوظ'}: ${s.name} (${s.admission_no}) · ${typeLabelEn(type)}${subj ? ' · ' + subj : ''}`);
+    toast(publish ? '✅ والدین کی ایپ میں بھیج دیا گیا' : '💾 Remark saved');
+    $('rmDetail').value = '';
     await loadRemarkCounts();
     loadHist();
     render();
   };
+  $('rmSave').onclick = () => saveRem(false);
+  $('rmPublish').onclick = () => saveRem(true);
 
   const msgText = () => $('rmPreview').value.trim() || buildMsg() || '';
   $('rmWa').onclick = () => { const s = current(); const m = msgText(); if (s && m) sendRaw(s, 'wa', m); };

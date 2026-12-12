@@ -303,4 +303,444 @@ async function loadStudents() {
   state.students = data || [];
   $('empty').hidden = state.students.length > 0;
   $('stuBar').hidden = state.students.length < 1;
-  $('stuSel').innerHTML = state.students.map(s => `<option value="${s.id}">${esc(s.name)} — ${esc(s.class_name || '')}${s.section ? ' · ' + esc(s.section) :
+  $('stuSel').innerHTML = state.students.map(s => `<option value="${s.id}">${esc(s.name)} — ${esc(s.class_name || '')}${s.section ? ' · ' + esc(s.section) : ''}</option>`).join('');
+  const saved = Number(localStorage.getItem('pCur'));
+  state.cur = state.students.some(s => s.id === saved) ? saved : (state.students[0]?.id ?? null);
+  if (state.cur) $('stuSel').value = String(state.cur);
+  await loadData(); render();
+}
+async function loadData() {
+  const id = state.cur, f = new Date(); f.setMonth(f.getMonth() - 5); f.setDate(1);
+  const [tm, hol, msgs] = await Promise.all([
+    sb.rpc('parent_school_timing'),
+    sb.from('public_holidays').select('name_ur,name_en,holiday_date').eq('active', true).gte('holiday_date', today()).order('holiday_date').limit(8),
+    sb.from('parent_messages').select('*').order('created_at', { ascending: false }).limit(100)
+  ]);
+  const timing = (tm.data && tm.data[0]) || null;
+  const holidays = hol.data || [];
+  const myMsgs = msgs.data || [];
+  if (!id) { state.data = { ...EMPTY, timing, hol: holidays, msgs: myMsgs }; return; }
+  const [att, fee, pay, al, hw, rem, res, ann] = await Promise.all([
+    sb.rpc('parent_attendance', { p_student: id, p_from: iso(f), p_to: today() }),
+    sb.rpc('parent_fee', { p_student: id }), sb.rpc('parent_payments', { p_student: id }),
+    sb.rpc('parent_allocs', { p_student: id }), sb.rpc('parent_homework', { p_student: id }),
+    sb.rpc('parent_remarks', { p_student: id }), sb.rpc('parent_results', { p_student: id }),
+    sb.rpc('parent_announcements')
+  ]);
+  state.data = {
+    att: att.data || [], fee: (fee.data || []).sort((a, b) => (a.fee_year * 100 + a.fee_month) - (b.fee_year * 100 + b.fee_month)),
+    pay: pay.data || [], al: al.data || [], hw: hw.data || [], rem: rem.data || [], res: res.data || [], ann: ann.data || [],
+    timing, hol: holidays, msgs: myMsgs
+  };
+}
+$('stuSel').onchange = async e => { state.cur = Number(e.target.value); localStorage.setItem('pCur', state.cur); state.month = null; await loadData(); render(); };
+
+function renderNav() {
+  $('nav').innerHTML = TABS.map(t => `<button data-tab="${t.k}" style="--c:${t.c}" class="${state.tab === t.k ? 'on' : ''}"><span class="i">${t.ic}</span>${L(t.ur, t.en)}</button>`).join('');
+  $('nav').querySelectorAll('button').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; if (b.dataset.tab === 'ann') { state.badge = 0; updBell(); } renderNav(); render(); });
+}
+function render() {
+  const m = { home: rHome, att: rAtt, fee: rFee, hw: rHw, rem: rRem, res: rRes, ann: rAnn, msg: rMsg, pw: rPw };
+  (m[state.tab] || rHome)();
+}
+
+const typeLabel = code => {
+  const t = state.rtypes.find(x => x.code === code);
+  if (t) return L(t.label_ur, t.label_en || t.label_ur);
+  if (CAT[code]) return L(CAT[code][0], CAT[code][1]);
+  return code || '—';
+};
+const hwList = rows => rows.length ? rows.map(h => `<div class="item" style="--acc:#0ea5e9"><div class="t">${esc(h.subject)} <span class="chip">${fd(h.hw_date)}</span></div><div>${esc(h.task)}</div></div>`).join('') : `<p class="sub">${L('کوئی ہوم ورک نہیں', 'No homework')}</p>`;
+const annList = rows => rows.length ? rows.map(a => `<div class="item" style="--acc:#f43f5e"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div>${a.image_url ? `<img src="${esc(a.image_url)}" style="max-width:100%;border-radius:14px;margin-top:6px">` : ''}<div class="d">${fdt(a.created_at)}</div></div>`).join('') : `<p class="sub">${L('کوئی اعلان نہیں', 'No notices')}</p>`;
+const remItem = r => `<div class="item" style="--acc:#ec4899">
+  <div class="t"><b>${esc(typeLabel(r.category))}</b>${r.subject ? ` <span class="chip">📚 ${esc(r.subject)}</span>` : ''}</div>
+  ${(r.detail || r.message_ur) ? `<div style="margin-top:4px">${esc(r.message_ur || r.detail)}</div>` : ''}
+  <div class="d">${fd(r.remark_date)}</div></div>`;
+const remList = (rows, n = 5) => rows.length ? rows.slice(0, n).map(remItem).join('') : `<p class="sub">${L('کوئی ریمارک نہیں', 'No remarks')}</p>`;
+const holList = rows => rows.length ? rows.map(h => `<div class="hol"><span>🎉 ${esc(L(h.name_ur, h.name_en || h.name_ur))}</span><span>${fd(h.holiday_date)}</span></div>`).join('') : `<p class="sub">${L('کوئی آنے والی چھٹی درج نہیں', 'No upcoming holiday listed')}</p>`;
+const msgStatus = m => m.status === 'done' ? `<span class="chip done">✅ ${L('مکمل', 'Done')}</span>` : `<span class="chip open">⏳ ${L('کھلا', 'Open')}</span>`;
+const kindLabel = k => { const x = KINDS.find(y => y.k === k); return x ? L(x.ur, x.en) : k; };
+
+const timingCard = t => {
+  if (!t || (!t.regular_open && !t.friday_close)) return `<div class="card c-teal"><h3>🕘 ${L('سکول ٹائمنگ', 'School timing')}</h3><p class="sub">${L('ابھی مقرر نہیں', 'Not set yet')}</p></div>`;
+  const note = t.note_ur && lang === 'ur' ? esc(t.note_ur) : (t.note_en && lang !== 'ur' ? esc(t.note_en) : '');
+  return `<div class="card c-teal"><h3>🕘 ${L('سکول ٹائمنگ', 'School timing')}</h3>
+    <div class="timing">
+      <div style="margin-bottom:10px;font-weight:800">📅 ${L('پیر تا ہفتہ سکول کھلا · اتوار چھٹی', 'Monday to Saturday open · Sunday off')}</div>
+      <div class="tr"><span>🌅 ${L('پیر تا جمعرات: کھلنا', 'Mon–Thu: opens')}</span><b>${hm(t.regular_open)}</b></div>
+      <div class="tr"><span>🌇 ${L('پیر تا جمعرات: بند ہونا', 'Mon–Thu: closes')}</span><b>${hm(t.regular_close)}</b></div>
+      <div class="tr"><span>🕌 ${L('جمعہ: کھلنا', 'Friday: opens')}</span><b>${hm(t.friday_open)}</b></div>
+      <div class="tr"><span>🏁 ${L('جمعہ: بند ہونا', 'Friday: closes')}</span><b>${hm(t.friday_close)}</b></div>
+      ${note ? `<div style="margin-top:6px;font-weight:700">📝 ${note}</div>` : ''}
+    </div></div>`;
+};
+const tabHead = t => `<div class="card" style="--acc:${t.c}"><h3>${t.ic} ${L(t.ur, t.en)}</h3><p class="sub">${L(t.dUR, t.dEN)}</p></div>`;
+
+function rHome() {
+  const s = curStu();
+  if (!s.id) return $('view').innerHTML = timingCard(state.data.timing) + `<div class="card c-red"><h3>🎉 ${L('آنے والی چھٹیاں', 'Upcoming holidays')}</h3>${holList(state.data.hol)}</div>`;
+  const d = state.data, mk = today().slice(0, 7);
+  const m = d.att.filter(a => String(a.att_date).startsWith(mk));
+  const c = { P: 0, A: 0 }; m.forEach(a => { if (a.status === 'P') c.P++; if (a.status === 'A') c.A++; });
+  const pct = m.length ? Math.round(c.P / m.length * 100) : 0;
+  const due = d.fee.reduce((a, v) => a + Number(v.outstanding || 0), 0);
+  const todayHw = d.hw.filter(h => String(h.hw_date).slice(0, 10) === today()).length;
+  $('view').innerHTML = `
+  ${timingCard(d.timing)}
+  <div class="card c-purple">
+    <div class="row" style="justify-content:flex-start"><div style="width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;background:linear-gradient(145deg,#f59e0b,#ec4899);box-shadow:0 5px 0 #9d174d">${esc((s.name || '?')[0])}</div>
+      <div><h2>${esc(s.name)}</h2><div class="sub">${esc(s.class_name || '')}${s.section ? ' · ' + esc(s.section) : ''} · ${esc(s.admission_no)}</div></div></div>
+    <div class="grid">
+      <div class="kpi k1"><b>${pct}%</b><span>${L('حاضری (اس مہینے)', 'Attendance (this month)')}</span></div>
+      <div class="kpi k2"><b>${c.A}</b><span>${L('غیر حاضر (اس مہینے)', 'Absent (this month)')}</span></div>
+      <div class="kpi ${due > 0 ? 'k3' : 'k4'}"><b>${money(due)}</b><span>${L('کل بقایا', 'Total balance')}</span></div>
+      <div class="kpi k5"><b>${todayHw}</b><span>${L('آج کا ہوم ورک', "Today's homework")}</span></div>
+    </div>
+    ${due > 0 ? `<div class="notice">⚠️ ${L(`بقایا ${money(due)} روپے ہے۔ براہ کرم جلد ادا کریں۔`, `Balance Rs. ${money(due)}. Please pay soon.`)}</div>` : ''}
+  </div>
+  <div class="card c-red"><h3>🎉 ${L('آنے والی چھٹیاں', 'Upcoming holidays')}</h3>${holList(d.hol)}</div>
+  <div class="card c-pink"><h3>📝 ${L('تازہ ریمارکس', 'Latest remarks')}</h3>${remList(d.rem)}</div>
+  <div class="card c-blue"><h3>📚 ${L('تازہ ہوم ورک', 'Latest homework')}</h3>${hwList(d.hw.slice(0, 3))}</div>
+  <div class="card c-red"><h3>📢 ${L('تازہ اعلانات', 'Latest notices')}</h3>${annList(d.ann.slice(0, 3))}</div>`;
+}
+
+function rAtt() {
+  const now = new Date(), months = [];
+  for (let i = 0; i < 6; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(`${d.getFullYear()}-${pad(d.getMonth()+1)}`); }
+  if (!state.month) state.month = months[0];
+  const [y, m] = state.month.split('-').map(Number);
+  const map = new Map(state.data.att.map(a => [String(a.att_date).slice(0, 10), a.status]));
+  const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+  let cells = ''; for (let i = 0; i < first; i++) cells += '<div></div>';
+  for (let d = 1; d <= days; d++) { const st = map.get(`${y}-${pad(m)}-${pad(d)}`); cells += `<div class="cell" style="${st ? `background:${ST[st].c};color:#fff;border-color:transparent` : ''}" title="${st ? stL(st) : ''}">${d}</div>`; }
+  const rows = state.data.att.filter(a => String(a.att_date).startsWith(state.month));
+  const c = { P: 0, A: 0, L: 0, T: 0 }; rows.forEach(a => { if (c[a.status] != null) c[a.status]++; });
+  const pct = rows.length ? Math.round(c.P / rows.length * 100) : 0;
+  const days7 = L(['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'], ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']);
+  $('view').innerHTML = tabHead(TABS[1]) + `<div class="card c-green">
+    <div class="row"><h3>📅 ${L('ماہانہ کیلنڈر', 'Monthly calendar')}</h3>
+    <select id="mSel" style="width:auto">${months.map(x => `<option value="${x}" ${x === state.month ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+    <div class="week">${days7.map(w => `<div>${w}</div>`).join('')}</div>
+    <div class="cal" style="margin-top:6px">${cells}</div>
+    <div class="legend">${Object.keys(ST).map(k => `<span><i style="background:${ST[k].c}"></i>${stL(k)}</span>`).join('')}</div>
+    <div class="grid">
+      <div class="kpi k4"><b>${c.P}</b><span>${stL('P')}</span></div>
+      <div class="kpi k3"><b>${c.A}</b><span>${stL('A')}</span></div>
+      <div class="kpi k5"><b>${c.L}</b><span>${stL('L')}</span></div>
+      <div class="kpi k2"><b>${c.T}</b><span>${stL('T')}</span></div>
+      <div class="kpi k1"><b>${pct}%</b><span>${L('حاضری کی شرح', 'Attendance rate')}</span></div>
+    </div></div>`;
+  $('mSel').onchange = e => { state.month = e.target.value; rAtt(); };
+}
+
+function rFee() {
+  const rows = state.data.fee, pays = state.data.pay, al = state.data.al;
+  const billed = rows.filter(v => !isOpen(v)).reduce((a, v) => a + Number(v.amount_due || 0), 0);
+  const paid = pays.reduce((a, p) => a + Number(p.amount || 0), 0);
+  const due = rows.reduce((a, v) => a + Number(v.outstanding || 0), 0);
+  const vRows = rows.map(v => `<tr><td>${monthLabel(v)}</td><td>${money(v.base_fee)}</td><td>${money(Number(v.sibling_discount || 0) + Number(v.concession || 0))}</td><td>${money(v.fine)}</td><td><b>${money(v.amount_due)}</b></td><td>${money(v.paid)}</td><td><b>${money(v.outstanding)}</b></td><td><button class="btn sm gold" data-bill="${v.id}">🖨 ${L('بل', 'Bill')}</button></td></tr>`).join('');
+  const pRows = pays.map(p => {
+    const parts = al.filter(a => a.payment_id === p.id).map(a => { const v = rows.find(x => x.id === a.voucher_id); return `${v ? monthLabel(v) : '—'}: ${money(a.amount)}`; }).join('<br>');
+    return `<tr><td>${fdt(p.paid_at)}</td><td>${money(p.amount)}</td><td>${esc(p.method || '')}</td><td>${esc(p.receipt_no || '')}</td><td style="font-size:12px">${parts || '—'}</td></tr>`;
+  }).join('');
+  $('view').innerHTML = tabHead(TABS[2]) + `<div class="card c-amber">
+    <div class="grid"><div class="kpi k1"><b>${money(billed)}</b><span>${L('واجب (کل)', 'Total billed')}</span></div>
+    <div class="kpi k4"><b>${money(paid)}</b><span>${L('ادا شدہ', 'Paid')}</span></div>
+    <div class="kpi ${due > 0 ? 'k3' : 'k4'}"><b>${money(due)}</b><span>${L('باقی بقایا', 'Balance')}</span></div></div>
+    <div class="tw"><table><tr><th>${L('مہینہ', 'Month')}</th><th>${L('فیس', 'Fee')}</th><th>${L('رعایت', 'Discount')}</th><th>${L('جرمانہ', 'Fine')}</th><th>${L('واجب', 'Payable')}</th><th>${L('ادا', 'Paid')}</th><th>${L('باقی', 'Balance')}</th><th></th></tr>
+    ${vRows || `<tr><td colspan="8">${L('کوئی ووچر نہیں', 'No vouchers')}</td></tr>`}</table></div></div>
+  <div class="card c-pink"><h3>🧾 ${L('ادائیگیاں', 'Payments')}</h3><div class="tw"><table>
+    <tr><th>${L('تاریخ', 'Date')}</th><th>${L('رقم', 'Amount')}</th><th>${L('طریقہ', 'Method')}</th><th>${L('رسید', 'Receipt')}</th><th>${L('مہینے', 'For')}</th></tr>
+    ${pRows || `<tr><td colspan="5">${L('ابھی کوئی ادائیگی نہیں', 'No payments yet')}</td></tr>`}</table></div></div>`;
+}
+
+function printBill(id) {
+  const v = state.data.fee.find(x => x.id === id); if (!v) return;
+  const s = curStu();
+  const pays = state.data.al.filter(a => a.voucher_id === v.id).map(a => { const p = state.data.pay.find(x => x.id === a.payment_id); return `<tr><td>${p ? fdt(p.paid_at) : '—'}</td><td>${p ? esc(p.receipt_no) : '—'}</td><td>${money(a.amount)}</td></tr>`; }).join('');
+  const w = window.open('', '_blank'); if (!w) return toast(L('پاپ اپ کی اجازت دیں', 'Allow pop-ups'), true);
+  w.document.write(`<!DOCTYPE html><html dir="${lang === 'ur' ? 'rtl' : 'ltr'}"><head><meta charset="UTF-8"><title>Fee Bill</title><style>body{font-family:Tahoma,Arial;padding:18px}h2{text-align:center;margin:0}table{width:100%;border-collapse:collapse;margin:10px 0}td,th{border:1px solid #888;padding:6px;text-align:center;font-size:13px}.tot td{font-weight:bold;background:#eee}@page{size:A4;margin:10mm}</style></head><body>
+  <h2>AL SUFFAH PUBLIC HIGH SCHOOL / الصفہ پبلک ہائی اسکول</h2><p style="text-align:center;font-size:12px">${L('اسٹوڈنٹ کاپی', 'Student copy')}</p>
+  <table><tr><td>${L('نام', 'Name')}</td><td>${esc(s.name)}</td><td>${L('ایڈمیشن', 'Adm')}</td><td>${esc(s.admission_no)}</td></tr><tr><td>${L('کلاس', 'Class')}</td><td>${esc(s.class_name || '')}</td><td>${L('مہینہ', 'Month')}</td><td>${esc(monthLabel(v))}</td></tr></table>
+  <table><tr><td>${L('ماہانہ فیس', 'Monthly fee')}</td><td>${money(v.base_fee)}</td></tr><tr><td>${L('رعایت', 'Discount')}</td><td>- ${money(Number(v.sibling_discount||0)+Number(v.concession||0))}</td></tr><tr><td>${L('جرمانہ', 'Fine')}</td><td>+ ${money(v.fine)}</td></tr><tr class="tot"><td>${L('کل واجب', 'Payable')}</td><td>${money(v.amount_due)}</td></tr><tr><td>${L('ادا شدہ', 'Paid')}</td><td>${money(v.paid)}</td></tr><tr class="tot"><td>${L('باقی بقایا', 'Balance')}</td><td>${money(v.outstanding)}</td></tr></table>
+  <table><tr><th>${L('تاریخ', 'Date')}</th><th>${L('رسید', 'Receipt')}</th><th>${L('رقم', 'Amount')}</th></tr>${pays || '<tr><td colspan="3">—</td></tr>'}</table></body></html>`);
+  w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 500);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-bill]'); if (b) printBill(Number(b.dataset.bill)); });
+
+function rHw() {
+  const g = {}; state.data.hw.forEach(h => { const k = String(h.hw_date).slice(0, 10); (g[k] = g[k] || []).push(h); });
+  const html = Object.keys(g).sort().reverse().map(k => `<h4>${fd(k)}</h4>${g[k].map(h => `<div class="item" style="--acc:#0ea5e9"><div class="t">${esc(h.subject)}</div><div>${esc(h.task)}</div></div>`).join('')}`).join('');
+  $('view').innerHTML = tabHead(TABS[3]) + `<div class="card c-blue">${html || `<p class="sub">${L('ابھی کوئی ہوم ورک نہیں', 'No homework yet')}</p>`}</div>`;
+}
+
+function remRange() {
+  const to = new Date(), from = new Date();
+  from.setDate(to.getDate() - (state.remKind === 'week' ? 6 : 29));
+  return { from: iso(from), to: iso(to) };
+}
+function rRem() {
+  const { from, to } = remRange();
+  const rows = state.data.rem.filter(r => String(r.remark_date).slice(0, 10) >= from && String(r.remark_date).slice(0, 10) <= to)
+    .sort((a, b) => String(b.remark_date).localeCompare(String(a.remark_date)));
+  const kindTxt = state.remKind === 'week' ? L('ہفتہ وار', 'Weekly') : L('ماہانہ', 'Monthly');
+  $('view').innerHTML = tabHead(TABS[4]) + `<div class="card c-pink">
+    <div class="seg">
+      <button class="btn ${state.remKind === 'week' ? '' : 'off'}" data-rk="week">📆 ${L('ہفتہ وار', 'Weekly')}</button>
+      <button class="btn ${state.remKind === 'month' ? '' : 'off'}" data-rk="month">🗓️ ${L('ماہانہ', 'Monthly')}</button>
+    </div>
+    <div class="row" style="margin-bottom:8px"><b>${kindTxt} · ${fd(from)} — ${fd(to)} (${rows.length})</b>
+      <button class="btn sm dark" id="remPrint">🖨 ${L('پرنٹ', 'Print')}</button></div>
+    ${rows.length ? rows.map(remItem).join('') : `<p class="sub">${L('اس مدت میں کوئی ریمارک نہیں', 'No remarks in this period')}</p>`}
+  </div>`;
+  document.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => { state.remKind = b.dataset.rk; rRem(); });
+  $('remPrint').onclick = () => {
+    const w = window.open('', '_blank'); if (!w) return toast(L('پاپ اپ کی اجازت دیں', 'Allow pop-ups'), true);
+    const s = curStu();
+    const body = rows.map(r => `<tr><td>${fd(r.remark_date)}</td><td><b>${esc(typeLabel(r.category))}</b></td><td><b>${esc(r.subject || '—')}</b></td><td style="text-align:start">${esc(r.message_ur || r.detail || '—')}</td></tr>`).join('');
+    w.document.write(`<!DOCTYPE html><html dir="${lang === 'ur' ? 'rtl' : 'ltr'}"><head><meta charset="UTF-8"><title>Remarks</title><style>body{font-family:Tahoma,Arial;padding:16px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #888;padding:6px;font-size:13px;text-align:center}@page{size:A4;margin:10mm}</style></head><body>
+    <h3 style="text-align:center">AL SUFFAH PUBLIC HIGH SCHOOL</h3>
+    <p style="text-align:center">${esc(s.name || '')} (${esc(s.admission_no || '')}) · ${kindTxt} · ${fd(from)} — ${fd(to)}</p>
+    <table><tr><th>${L('تاریخ', 'Date')}</th><th>${L('قسم', 'Type')}</th><th>${L('مضمون', 'Subject')}</th><th>${L('پیغام', 'Message')}</th></tr>${body || '<tr><td colspan="4">—</td></tr>'}</table></body></html>`);
+    w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 400);
+  };
+}
+
+function rRes() {
+  const by = {}; state.data.res.forEach(r => (by[r.exam] = by[r.exam] || []).push(r));
+  const colors = ['#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'];
+  const html = Object.keys(by).map((ex, i) => {
+    const list = by[ex], tot = list.reduce((a, r) => a + Number(r.total_marks || 0), 0), ob = list.reduce((a, r) => a + Number(r.obtained || 0), 0), p = tot ? Math.round(ob / tot * 100) : 0;
+    return `<div class="card" style="--acc:${colors[i % 5]}"><div class="row"><h3>${esc(ex)}</h3><span class="chip">${money(ob)} / ${money(tot)} · ${p}% · ${grade(p)}</span></div>
+    <div class="tw"><table><tr><th>${L('مضمون', 'Subject')}</th><th>${L('حاصل', 'Obtained')}</th><th>${L('کل', 'Total')}</th><th>%</th><th>${L('گریڈ', 'Grade')}</th></tr>
+    ${list.map(r => { const pp = Number(r.total_marks) ? Math.round(r.obtained / r.total_marks * 100) : 0; return `<tr><td>${esc(r.subject)}</td><td>${money(r.obtained)}</td><td>${money(r.total_marks)}</td><td>${pp}%</td><td><b>${grade(pp)}</b></td></tr>`; }).join('')}</table></div></div>`;
+  }).join('');
+  $('view').innerHTML = tabHead(TABS[5]) + (html || `<div class="card"><p class="sub">${L('ابھی کوئی رزلٹ جاری نہیں ہوا', 'No results yet')}</p></div>`);
+}
+function rAnn() { $('view').innerHTML = tabHead(TABS[6]) + `<div class="card c-red">${annList(state.data.ann)}</div>`; }
+
+/* ---------- ایڈمن کو پیغام: تیار شدہ پیغام، آواز، جوابات ---------- */
+function presetText(p) { return state.msgLang === 'en' ? (p.body_en || p.body_ur) : p.body_ur; }
+function presetTitle(p) { return state.msgLang === 'en' ? (p.label_en || p.label_ur) : p.label_ur; }
+
+function rMsg() {
+  const mine = state.data.msgs.filter(m => !state.me || m.parent_uid === state.me.uid);
+  const ur = state.msgLang === 'ur';
+  $('view').innerHTML = tabHead(TABS[7]) + `
+  <div class="card c-blue">
+    <h3>✍️ ${L('نیا پیغام', 'New message')}</h3>
+    <label>${L('قسم', 'Type')}</label>
+    <div class="kind-tg">${KINDS.map(k => `<button class="${k.cls} ${state.msgKind === k.k ? '' : 'off'}" data-kind="${k.k}">${L(k.ur, k.en)}</button>`).join('')}</div>
+    <label>${L('زبان', 'Language')}</label>
+    <div class="lang-tg" style="margin-bottom:8px">
+      <button class="${ur ? 'on' : ''}" data-mlang="ur">اردو</button>
+      <button class="${!ur ? 'on' : ''}" data-mlang="en">English</button>
+    </div>
+
+    <div class="row" style="justify-content:flex-start;margin-bottom:8px">
+      <button class="btn gold sm" id="presetBtn">💡 ${L('پیغام میں مدد', 'Message help')}</button>
+      <span class="sub">${L('تیار پیغام چنیں، پھر ____ کی جگہ لکھیں', 'Pick a ready message, then fill the ____ blank')}</span>
+    </div>
+    <div id="presetBox" ${state.showPresets ? '' : 'hidden'}>
+      ${state.presets.length ? state.presets.map(p => `<div class="preset" data-preset="${p.id}"><div class="t">${esc(presetTitle(p))}</div><div class="s">${esc(presetText(p))}</div></div>`).join('') : `<p class="sub">${L('کوئی تیار پیغام نہیں', 'No ready messages')}</p>`}
+    </div>
+
+    <textarea id="msgBody" dir="${ur ? 'rtl' : 'ltr'}" placeholder="${ur ? 'مثلاً میرے بچے کو 11 بجے چھٹی دے دیں' : 'e.g. Please allow my child to leave at 11 am'}">${esc(state.msgText)}</textarea>
+    <div class="live" id="msgCount"></div>
+
+    <div class="row" style="justify-content:flex-start;margin-bottom:6px">
+      <button class="btn mic sm" id="micBtn">📝 ${L('لکھنے کے لیے بولیں', 'Speak to type')}</button>
+      <button class="btn ${state.recording ? 'bad' : 'ok'} sm" id="recBtn">${state.recording ? '⏹️ ' + L('ریکارڈنگ روکیں', 'Stop recording') : '🎙️ ' + L('آواز ریکارڈ کریں', 'Record voice')}</button>
+      ${state.voiceBlob && !state.recording ? `<button class="btn bad sm" id="recDel">🗑️ ${L('آواز حذف', 'Delete voice')}</button>` : ''}
+    </div>
+    <div class="sub" id="recMsg"></div>
+    ${state.voiceBlob && state.voiceUrl && !state.recording ? `<audio controls src="${state.voiceUrl}"></audio>` : ''}
+    <p class="sub" style="margin-top:6px">${L('آواز پانچ دن بعد خودکار حذف ہو جائے گی۔', 'Voice messages are deleted automatically after 5 days.')}</p>
+
+    <button class="btn ok" id="msgSend" style="width:100%;margin-top:6px">📢 ${L('شائع کریں (ایڈمن کو بھیجیں)', 'Publish (send to admin)')}</button>
+  </div>
+
+  <div class="card c-purple"><h3>📂 ${L('میرے پیغامات', 'My messages')}</h3>
+    ${mine.length ? mine.map(m => `<div class="msgCard ${m.status === 'done' ? 'done' : 'open'}">
+      <div class="t"><b>${esc(kindLabel(m.kind))}</b> ${msgStatus(m)} <span class="sub">· ${fdt(m.created_at)}</span></div>
+      <div class="msgBody" dir="${m.lang === 'en' ? 'ltr' : 'rtl'}">${esc(m.body)}</div>
+      ${m.audio_path ? `<div class="sub">🎙️ ${L('میرا آواز والا پیغام', 'My voice message')}</div><audio controls preload="none" data-bucket="parent-voice" data-apath="${esc(m.audio_path)}"></audio>` : ''}
+      ${m.admin_reply ? `<div class="reply">✅ ${L('ایڈمن کا جواب', 'Admin reply')}: ${esc(m.admin_reply)} <span class="sub">· ${fdt(m.replied_at)}</span></div>` : `<div class="sub" style="margin-top:6px">${L('ابھی جواب نہیں آیا', 'No reply yet')}</div>`}
+      ${m.admin_reply_audio ? `<div class="sub">🔊 ${L('ایڈمن کا آواز والا جواب', 'Admin voice reply')}</div><audio controls preload="none" data-bucket="admin-voice" data-apath="${esc(m.admin_reply_audio)}"></audio>` : ''}
+    </div>`).join('') : `<p class="sub">${L('ابھی کوئی پیغام نہیں بھیجا', 'No messages sent yet')}</p>`}
+  </div>`;
+
+  // ٹیب کی سادہ حالت کو برقرار رکھنا
+  const body = $('msgBody');
+  body.oninput = () => { state.msgText = body.value; $('msgCount').textContent = `${body.value.trim().length} ${L('حروف', 'characters')}`; };
+  body.oninput();
+
+  document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { state.msgKind = b.dataset.kind; rMsg(); });
+  document.querySelectorAll('[data-mlang]').forEach(b => b.onclick = () => { state.msgLang = b.dataset.mlang; rMsg(); });
+  $('presetBtn').onclick = () => { state.showPresets = !state.showPresets; rMsg(); };
+  document.querySelectorAll('[data-preset]').forEach(el => el.onclick = () => {
+    const p = state.presets.find(x => String(x.id) === el.dataset.preset);
+    if (!p) return;
+    state.msgText = presetText(p);
+    state.presetId = p.id;
+    state.msgKind = 'leave';
+    state.showPresets = false;
+    rMsg();
+    toast(L('✅ پیغام چن لیا گیا۔ ____ کی جگہ لکھیں۔', '✅ Message selected. Fill the blank.'));
+  });
+
+  $('recBtn').onclick = () => state.recording ? stopRec() : startRec();
+  if ($('recDel')) $('recDel').onclick = () => { state.voiceBlob = null; state.voiceUrl = null; rMsg(); };
+  setupSpeechToText();
+  $('msgSend').onclick = sendMessage;
+  hydrateAudio();
+  if (state.recording) recTick();
+}
+
+/* آواز ریکارڈنگ */
+async function startRec() {
+  if (!navigator.mediaDevices || !window.MediaRecorder) return toast(L('اس براؤزر میں آواز ریکارڈ نہیں ہو سکتی', 'Voice recording is not supported here'), true);
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { return toast(L('مائیک کی اجازت دیں', 'Allow microphone access'), true); }
+  const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  state.recChunks = [];
+  const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : {});
+  mr.ondataavailable = e => { if (e.data && e.data.size) state.recChunks.push(e.data); };
+  mr.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(state.recChunks, { type: mr.mimeType || 'audio/webm' });
+    if (state.voiceUrl) URL.revokeObjectURL(state.voiceUrl);
+    state.voiceBlob = blob;
+    state.voiceMime = blob.type;
+    state.voiceUrl = URL.createObjectURL(blob);
+    state.recording = false;
+    clearInterval(state.recTimer);
+    rMsg();
+  };
+  mr.start();
+  state.recMR = mr;
+  state.recording = true;
+  state.recStart = Date.now();
+  state.recTimer = setInterval(recTick, 500);
+  rMsg();
+}
+function stopRec() { if (state.recMR && state.recMR.state !== 'inactive') state.recMR.stop(); }
+function recTick() {
+  const s = Math.floor((Date.now() - state.recStart) / 1000);
+  const el = $('recMsg');
+  if (el && state.recording) el.textContent = `🔴 ${L('ریکارڈ ہو رہا ہے', 'Recording')} ${s}s (${L('زیادہ سے زیادہ 120s', 'max 120s')})`;
+  if (s >= 120 && state.recording) stopRec();
+}
+
+/* بولنے سے لکھنا (براؤزر کی سہولت) */
+function setupSpeechToText() {
+  const btn = $('micBtn');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, listening = false;
+  btn.onclick = () => {
+    if (!SR) return toast(L('اس براؤزر میں بول کر لکھنا سپورٹ نہیں۔ Chrome استعمال کریں۔', 'Speech to text not supported here. Use Chrome.'), true);
+    if (listening) { rec && rec.stop(); return; }
+    rec = new SR();
+    rec.lang = state.msgLang === 'ur' ? 'ur-PK' : 'en-US';
+    rec.continuous = true; rec.interimResults = true;
+    let base = state.msgText ? state.msgText + ' ' : '';
+    rec.onresult = e => {
+      let txt = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) base += e.results[i][0].transcript + ' ';
+        else txt += e.results[i][0].transcript;
+      }
+      state.msgText = (base + txt).replace(/\s+/g, ' ').trimStart();
+      $('msgBody').value = state.msgText;
+      $('msgBody').dispatchEvent(new Event('input'));
+    };
+    rec.onend = () => { listening = false; btn.textContent = '📝 ' + L('لکھنے کے لیے بولیں', 'Speak to type'); };
+    rec.onerror = e => toast(L('آواز کی خرابی: ', 'Voice error: ') + e.error, true);
+    rec.start();
+    listening = true;
+    btn.textContent = '⏹️ ' + L('روکیں', 'Stop');
+  };
+}
+
+async function sendMessage() {
+  const text = (state.msgText || '').trim();
+  if (state.recording) return toast(L('پہلے ریکارڈنگ روکیں', 'Stop the recording first'), true);
+  if (!text && !state.voiceBlob) return toast(L('پیغام لکھیں یا آواز ریکارڈ کریں', 'Write or record a message'), true);
+  const s = curStu();
+  if (!s.id) return toast(L('پہلے بچہ منتخب کریں', 'Select a child first'), true);
+  let apath = null;
+  if (state.voiceBlob) {
+    const ext = (state.voiceMime || '').includes('mp4') ? 'm4a' : 'webm';
+    apath = `${state.me.uid}/${Date.now()}.${ext}`;
+    const { error: ue } = await sb.storage.from('parent-voice').upload(apath, state.voiceBlob, { contentType: state.voiceMime || 'audio/webm', upsert: false });
+    if (ue) return toast(L('آواز اپلوڈ نہیں ہو سکی: ', 'Voice upload failed: ') + ue.message, true);
+  }
+  const { error } = await sb.from('parent_messages').insert({
+    parent_uid: state.me.uid,
+    student_id: s.id,
+    kind: state.msgKind,
+    lang: state.msgLang,
+    body: text || '🎙️ آواز کا پیغام / Voice message',
+    preset_id: state.presetId,
+    audio_path: apath
+  });
+  if (error) return toast(L('پیغام نہیں بھیجا جا سکا: ', 'Message not sent: ') + error.message, true);
+  toast(L('✅ آپ کا پیغام ایڈمن تک پہنچا دیا گیا', '✅ Your message was delivered to admin'));
+  if (state.voiceUrl) URL.revokeObjectURL(state.voiceUrl);
+  state.msgText = ''; state.voiceBlob = null; state.voiceUrl = null; state.presetId = null; state.showPresets = false;
+  await loadData();
+  rMsg();
+}
+
+/* آواز کے پلیئر: ہر بار نیا signed link (گھنٹہ بھر کا) */
+async function hydrateAudio() {
+  const els = document.querySelectorAll('audio[data-apath]');
+  for (const el of els) {
+    const { data, error } = await sb.storage.from(el.dataset.bucket).createSignedUrl(el.dataset.apath, 3600);
+    if (!error && data) el.src = data.signedUrl;
+  }
+}
+
+function rPw() {
+  $('view').innerHTML = tabHead(TABS[8]) + `<div class="card c-teal">
+    <p class="sub">${L('نیا 6 ہندسوں کا پاس ورڈ لکھیں، مثلاً 482910۔', 'Enter a new 6-digit password, e.g. 482910.')}</p>
+    <input id="newPin" inputmode="numeric" maxlength="6" placeholder="••••••">
+    <button class="btn ok" id="pinSave">💾 ${L('محفوظ کریں', 'Save')}</button></div>`;
+  $('pinSave').onclick = async () => {
+    const pin = $('newPin').value.trim();
+    if (!/^\d{6}$/.test(pin)) return toast(L('6 ہندسے لکھیں', 'Enter 6 digits'), true);
+    const { data, error } = await sb.functions.invoke('parent-admin', { body: { action: 'self', pin } });
+    if (error || (data && data.error)) return toast(data?.error || L('ناکام', 'Failed'), true);
+    $('newPin').value = ''; toast(L('✅ پاس ورڈ بدل گیا', '✅ Password changed'));
+  };
+}
+
+function updBell() { $('badge').hidden = !state.badge; $('badge').textContent = state.badge; }
+async function checkUpdates() {
+  if (!state.me) return;
+  const since = localStorage.getItem('pSince') || new Date(Date.now() - 864e5).toISOString();
+  const { data, error } = await sb.rpc('parent_updates', { p_since: since });
+  if (error || !data) return;
+  localStorage.setItem('pSince', new Date().toISOString());
+  if (data > 0) {
+    state.badge += data; updBell();
+    $('bell').classList.remove('ring'); void $('bell').offsetWidth; $('bell').classList.add('ring');
+    beep(); toast(`🔔 ${data} ${L('نیا پیغام', 'new update')}`);
+    await loadData(); render();
+  }
+}
+let pollTimer = null;
+function startPoll() {
+  if (pollTimer) return;
+  if (!localStorage.getItem('pSince')) localStorage.setItem('pSince', new Date().toISOString());
+  pollTimer = setInterval(checkUpdates, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdates(); });
+}
+$('bell').onclick = () => { if (window.OS) { window.OS.Slidedown.promptPush(); toast(L('اطلاعات کی اجازت کی درخواست', 'Notification permission request')); } };
+$('mC').onclick = () => $('modal').hidden = true;
+applyStatic();
+</script>
+</body>
+</html>

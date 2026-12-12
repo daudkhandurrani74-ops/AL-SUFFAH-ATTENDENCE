@@ -93,6 +93,9 @@ th{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
 .chk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .chk label{flex-direction:row;align-items:center;font-weight:normal;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px}
 .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.sug{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;max-height:160px;overflow:auto;font-size:13px}
+.sug div{padding:7px 9px;cursor:pointer;border-bottom:1px solid #e2e8f0}
+.sug div:hover{background:#e0e7ff}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:11px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.3s;z-index:60;font-weight:bold;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 #toast.err{background:var(--red)}
@@ -282,6 +285,7 @@ const normalizePK = num => {
   return d;
 };
 const isValidMobile = n => /^92\d{10}$/.test(normalizePK(n));
+const last10 = n => String(n ?? '').replace(/\D/g, '').slice(-10);
 const smsNum = s => isValidMobile(s.sim_number || '') ? s.sim_number : s.mobile;
 const sectionName = sec => (sec === 'Green' || sec === 'Yellow') ? sec : '';
 const DEFAULT_ADDR = DEFAULT_ADDRESS;
@@ -340,6 +344,7 @@ const state = {
   hwChk: new Set(), hwStudents: []
 };
 let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '', barStop = null, recList = [];
+let ALLSTU = null;
 
 const FMT_DEF = { tbl: { size: 13, bold: false, color: '' }, head: { size: 14, bold: false, color: '' }, all: { size: 15, bold: false, color: '' } };
 let FMT = JSON.parse(JSON.stringify(FMT_DEF));
@@ -411,6 +416,10 @@ async function insertChunks(table, rows) {
 
 function classNameOf(id) { return (state.classes.find(c => c.id === id) || {}).name || ''; }
 function classBase(id) { return Number((state.classes.find(c => c.id === id) || {}).base_fee || 0); }
+function nextClassId(cid) {
+  const i = state.classes.findIndex(c => c.id === cid);
+  return (i >= 0 && state.classes[i + 1]) ? state.classes[i + 1].id : '';
+}
 const remarkOf = code => REMARK_TYPES.find(x => x.k === code) || { k: code, en: code, ur: code, msgUr: '', msgEn: '' };
 const remarkLabel = code => lang === 'ur' ? remarkOf(code).ur : remarkOf(code).en;
 const secPass = (s, sec) => !sec || sec === 'all' || sectionName(s.section) === sec;
@@ -848,6 +857,12 @@ function remarkBuild(type, name, subject, detail) {
 
 /* ---------- ریمارک: مضمون اور قسم (ڈیٹابیس سے، Add کے ساتھ) ---------- */
 let RM_TYPES = [], RM_SUBJ = [];
+const NO_SUBJ_CODES = ['uniform', 'shoes', 'cleanliness', 'property', 'other'];
+function needsSubj(code) {
+  const t = RM_TYPES.find(x => x.code === code);
+  if (t && t.needs_subject !== undefined && t.needs_subject !== null) return !!t.needs_subject;
+  return !NO_SUBJ_CODES.includes(code);
+}
 async function loadRemarkLists() {
   const [t1, s1] = await Promise.all([
     sb.from('remark_types').select('*').eq('active', true).order('sort_order').order('id'),
@@ -874,9 +889,9 @@ async function openRemarks(preS = null) {
     <div class="row2"><b>ریمارک کی قسم / Remark type</b><button class="btn sm b-green" id="rmAddType" type="button">➕ Add</button></div>
     <div class="chk" id="rmTypeBox"></div>
     <div class="grid2">
-      <label>📚 مضمون / Subject
+      <div id="rmSubjBox"><label>📚 مضمون / Subject
         <div class="row2" style="margin:0;flex-wrap:nowrap"><select id="rmSubj" style="flex:1"></select><button class="btn sm b-green" id="rmAddSubj" type="button">➕ Add</button></div>
-      </label>
+      </label></div>
       <label>تفصیل (صرف "دیگر" کے لیے) / Detail<input id="rmDetail"></label>
     </div>
     <div class="sec">پیغام کا پریویو (یہی متن والدین کی ایپ میں جائے گا) / Message preview</div>
@@ -899,10 +914,14 @@ async function openRemarks(preS = null) {
   const current = () => rmList.find(s => String(s.id) === stu.value) || null;
   const getType = () => (document.querySelector('input[name="rmType"]:checked') || {}).value || '';
   const getSubj = () => { const o = $('rmSubj').selectedOptions[0]; return o ? o.textContent : ''; };
+  const refreshTypeUi = () => {
+    const tp = getType();
+    $('rmSubjBox').style.display = (tp && !needsSubj(tp)) ? 'none' : '';
+  };
 
   const renderTypes = sel => {
     $('rmTypeBox').innerHTML = RM_TYPES.map(r => `<label><input type="radio" name="rmType" value="${esc(r.code)}" ${r.code === sel ? 'checked' : ''}> ${esc(r.label_ur)}</label>`).join('');
-    document.querySelectorAll('input[name="rmType"]').forEach(r => r.onchange = refreshPreview);
+    document.querySelectorAll('input[name="rmType"]').forEach(r => r.onchange = () => { refreshTypeUi(); refreshPreview(); });
   };
   const renderSubj = sel => {
     $('rmSubj').innerHTML = RM_SUBJ.map(x => `<option value="${esc(x.id)}">${esc(x.label_ur)}</option>`).join('');
@@ -914,7 +933,7 @@ async function openRemarks(preS = null) {
     if (!s || !type) return null;
     const detail = $('rmDetail').value.trim();
     if (type === 'other' && !detail) return null;
-    return remarkBuild(type, s.name, getSubj(), detail || typeLabelUr(type));
+    return remarkBuild(type, s.name, needsSubj(type) ? getSubj() : '', detail || typeLabelUr(type));
   };
   const refreshPreview = () => { const m = buildMsg(); if (m) $('rmPreview').value = m; };
 
@@ -946,6 +965,7 @@ async function openRemarks(preS = null) {
 
   renderTypes('');
   renderSubj('');
+  refreshTypeUi();
 
   cls.onchange = loadStudents;
   sec.onchange = loadStudents;
@@ -957,13 +977,15 @@ async function openRemarks(preS = null) {
     const ur = prompt('نئی ریمارک قسم (اردو نام)', '');
     if (!ur || !ur.trim()) return;
     const en = prompt('English name', '') || ur.trim();
+    const needs = confirm('کیا اس قسم کے ساتھ مضمون لکھنا ضروری ہے؟\nOK = ہاں، Cancel = نہیں');
     const code = 'custom_' + Date.now();
-    const { error } = await sb.from('remark_types').insert({ code, label_ur: ur.trim(), label_en: en.trim(), sort_order: 50 });
+    const { error } = await sb.from('remark_types').insert({ code, label_ur: ur.trim(), label_en: en.trim(), sort_order: 50, needs_subject: needs });
     if (error) return toast(error.message, true);
     plog('remarks', `نئی ریمارک قسم: ${ur.trim()}`);
     toast('✅ قسم شامل ہو گئی');
     await loadRemarkLists();
     renderTypes(code);
+    refreshTypeUi();
     refreshPreview();
   };
 
@@ -999,7 +1021,7 @@ async function openRemarks(preS = null) {
     const msg = $('rmPreview').value.trim() || buildMsg() || '';
     if (!msg) return toast('پہلے پیغام بنائیں (Preview)', true);
     if (publish && !confirm('یہ پیغام والدین کی ایپ میں جائے گا اور بیل بجے گی۔ جاری رکھیں؟')) return;
-    const subj = type === 'other' ? '' : getSubj();
+    const subj = needsSubj(type) ? getSubj() : '';
     const { error } = await sb.from('student_remarks').insert({
       student_id: s.id, remark_date: $('rmDate').value || state.date, category: type,
       subject: subj || null, subject_label: subj || null,
@@ -1469,6 +1491,36 @@ async function openFaceCheckin() {
 }
 $('faceCheckBtn').onclick = openFaceCheckin;
 
+/* ---------- داخلہ: خودکار مدد (والد، اگلی کلاس، تجاویز، بی فارم) ---------- */
+async function loadAllStudentsForSuggest() {
+  if (ALLSTU) return ALLSTU;
+  ALLSTU = await fetchAll('students', 'id,name,admission_no,father_name,father_cnic,mobile,sim_number,address');
+  return ALLSTU;
+}
+function famsOf(all) {
+  const m = new Map();
+  all.forEach(s => {
+    const fn = (s.father_name || '').trim();
+    if (!fn) return;
+    const k = fn.toLowerCase() + '|' + last10(s.mobile);
+    if (!m.has(k)) m.set(k, { father_name: fn, father_cnic: s.father_cnic || '', mobile: s.mobile || '', sim_number: s.sim_number || '', address: s.address || '' });
+  });
+  return [...m.values()];
+}
+function showSug(boxId, items, pick) {
+  const box = $(boxId);
+  if (!box) return;
+  if (!items.length) { box.innerHTML = ''; return; }
+  box.innerHTML = items.map((it, i) => `<div data-i="${i}">${esc(it.label)}</div>`).join('');
+  box.querySelectorAll('div').forEach(d => d.addEventListener('mousedown', e => {
+    e.preventDefault();
+    pick(items[Number(d.dataset.i)]);
+    box.innerHTML = '';
+  }));
+}
+
+async function openBForm(s = null) { }
+
 function optList(list, sel, noneLabel) {
   return (noneLabel !== undefined ? `<option value="">${noneLabel}</option>` : '') +
     list.map(c => `<option value="${c.id}" ${String(c.id) === String(sel ?? '') ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
@@ -1492,7 +1544,7 @@ function openStudentForm(s = null) {
       </div>
       <div class="sec">Student</div>
       <div class="grid2">
-        <label>Student name (required)<input name="name" required value="${v('name')}"></label>
+        <label>Student name (required)<input name="name" id="fStuName" required autocomplete="off" value="${v('name')}"></label>
         <label>Admission No (required)<input name="admission_no" required value="${v('admission_no')}"></label>
         <label>Roll number<input name="roll_number" value="${v('roll_number')}"></label>
         <label>Gender<select name="gender">
@@ -1503,6 +1555,7 @@ function openStudentForm(s = null) {
         <label>Date of birth<input name="date_of_birth" type="date" value="${v('date_of_birth')}"></label>
         <label>Admission date<input name="admission_date" type="date" value="${s?.admission_date || todayStr()}"></label>
       </div>
+      <div id="sugStu" class="sug"></div>
       <div class="sec">Photo (passport size)</div>
       <div class="grid2">
         <label>Choose photo<input id="fPhoto" type="file" accept="image/*"></label>
@@ -1510,15 +1563,17 @@ function openStudentForm(s = null) {
       </div>
       <div class="sec">Father / Guardian</div>
       <div class="grid2">
-        <label>Father's name<input name="father_name" value="${v('father_name')}"></label>
-        <label>Father's CNIC<input name="father_cnic" value="${v('father_cnic')}"></label>
-        <label>Father WhatsApp mobile (required)<input name="mobile" type="tel" required value="${v('mobile')}"></label>
-        <label>Father SIM number (optional)<input name="sim_number" type="tel" value="${v('sim_number')}"></label>
+        <label>Father's name<input name="father_name" id="fFatherName" autocomplete="off" value="${v('father_name')}"></label>
+        <label>Father's CNIC<input name="father_cnic" id="fFatherCnic" value="${v('father_cnic')}"></label>
+        <label>Father WhatsApp mobile (required)<input name="mobile" id="fMobile" type="tel" required value="${v('mobile')}"></label>
+        <label>Father SIM number (optional)<input name="sim_number" id="fSim" type="tel" value="${v('sim_number')}"></label>
       </div>
+      <div id="sugFather" class="sug"></div>
+      <div id="famMsg" class="hint" style="color:#15803d;font-weight:bold"></div>
       <div class="sec">Fees</div>
       <div class="grid2">
         <label>Monthly fee (auto from class, editable)<input name="monthly_fee" id="fFee" type="number" min="0" value="${defFee}"></label>
-        <label>Expected next class<select name="expected_class_id">${optList(state.classes, s?.expected_class_id, '— none —')}</select></label>
+        <label>Expected next class (خودکار، بدلا جا سکتا ہے)<select name="expected_class_id" id="fExp">${optList(state.classes, s?.expected_class_id, '— none —')}</select></label>
         <label>Exam fee<input name="exam_fee" type="number" min="0" value="${s?.exam_fee ?? 0}"></label>
         <label>Sports fee<input name="sports_fee" type="number" min="0" value="${s?.sports_fee ?? 0}"></label>
         <label>Admission fee<input name="admission_fee" type="number" min="0" value="${s?.admission_fee ?? 0}"></label>
@@ -1535,12 +1590,19 @@ function openStudentForm(s = null) {
         <label>Previous school<input name="previous_school" value="${v('previous_school')}"></label>
       </div>
       <div class="ma">
+        <button class="btn b-teal" type="button" id="prtB">🧾 B-Form</button>
         <button class="btn b-indigo" type="button" id="prtA4">🖨 Print A4 (blank form)</button>
         <button class="btn b-indigo" type="button" id="prtLegal">🖨 Print Legal (blank form)</button>
         <button class="btn b-green" type="submit">💾 Save</button>
       </div>
     </form>`);
-  $('fClass').onchange = () => { if (isNew) $('fFee').value = classBase(Number($('fClass').value)); };
+
+  if (!$('fExp').value) $('fExp').value = nextClassId(Number(defClass)) || '';
+  $('fClass').onchange = () => {
+    const cid = Number($('fClass').value);
+    if (isNew) $('fFee').value = classBase(cid);
+    $('fExp').value = nextClassId(cid) || '';
+  };
   document.querySelectorAll('[data-fpct]').forEach(b => b.onclick = () => {
     $('fFee').value = Math.round(classBase(Number($('fClass').value)) * Number(b.dataset.fpct) / 100);
   });
@@ -1554,6 +1616,63 @@ function openStudentForm(s = null) {
   };
   $('prtA4').onclick = () => printAdmission(readStudentForm(), 'A4');
   $('prtLegal').onclick = () => printAdmission(readStudentForm(), 'Legal');
+  $('prtB').onclick = () => printBForm(readStudentForm());
+
+  // نام: پچھلے ناموں کی تجویز
+  $('fStuName').addEventListener('input', async e => {
+    const all = await loadAllStudentsForSuggest();
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) return showSug('sugStu', [], () => {});
+    const seen = new Set(), items = [];
+    all.forEach(x => {
+      if (x.name && x.name.toLowerCase().includes(q) && !seen.has(x.name)) {
+        seen.add(x.name);
+        items.push({ label: `${x.name} — ${x.admission_no}`, value: x.name });
+      }
+    });
+    showSug('sugStu', items.slice(0, 8), it => { $('fStuName').value = it.value; });
+  });
+  $('fStuName').addEventListener('blur', () => setTimeout(() => { $('sugStu').innerHTML = ''; }, 200));
+
+  // والد کا نام: پچھلے والدین کی فہرست، کلک پر سارا ڈیٹا بھر جائے
+  const pickFamily = f => {
+    $('fFatherName').value = f.father_name;
+    $('fFatherCnic').value = f.father_cnic;
+    $('fMobile').value = f.mobile;
+    $('fSim').value = f.sim_number;
+    $('famMsg').textContent = `✅ ${f.father_name} کا ڈیٹا بھر دیا گیا`;
+  };
+  const famInput = async () => {
+    const all = await loadAllStudentsForSuggest();
+    const q = $('fFatherName').value.trim().toLowerCase();
+    const items = famsOf(all)
+      .filter(f => !q || f.father_name.toLowerCase().includes(q))
+      .slice(0, 8)
+      .map(f => ({ ...f, label: `${f.father_name} — ${f.mobile}` }));
+    showSug('sugFather', items, pickFamily);
+  };
+  $('fFatherName').addEventListener('input', famInput);
+  $('fFatherName').addEventListener('focus', famInput);
+  $('fFatherName').addEventListener('blur', () => setTimeout(() => { $('sugFather').innerHTML = ''; }, 200));
+
+  // موبائل لکھتے ہی: پہلے سے موجود والد یا بھائی ہو تو ڈیٹا خودکار بھر جائے
+  $('fMobile').addEventListener('input', async e => {
+    const d = last10(e.target.value);
+    if (d.length !== 10) { $('famMsg').textContent = ''; return; }
+    const all = await loadAllStudentsForSuggest();
+    const sibs = all.filter(x => last10(x.mobile) === d);
+    if (!sibs.length) { $('famMsg').textContent = ''; return; }
+    const hit = sibs.find(x => x.father_name) || sibs[0];
+    if (!$('fFatherName').value.trim()) $('fFatherName').value = hit.father_name || '';
+    if (!$('fFatherCnic').value.trim()) $('fFatherCnic').value = hit.father_cnic || '';
+    if (!$('fSim').value.trim()) $('fSim').value = hit.sim_number || '';
+    if (!$('fStuName').value.trim() || isNew) { /* نام ہاتھ سے لکھا جائے */ }
+    $('famMsg').textContent = `👨‍👦 اس نمبر پر پہلے سے داخل: ${sibs.map(x => x.name).slice(0, 5).join('، ')}۔ والد کا ڈیٹا خودکار بھر دیا گیا ہے۔`;
+  });
+  $('fMobile').addEventListener('blur', () => setTimeout(() => {}, 0));
+
+  loadAllStudentsForSuggest();
+
   $('sForm').onsubmit = async e => {
     e.preventDefault();
     const row = readStudentForm();
@@ -1563,6 +1682,7 @@ function openStudentForm(s = null) {
     const res = s ? await sb.from('students').update(row).eq('id', s.id) : await sb.from('students').insert(row);
     if (res.error) return toast(res.error.code === '23505' ? t('dupAdm') : res.error.message, true);
     plog('admission', `${s ? 'ترمیم' : 'نیا داخلہ'}: ${row.name} (${row.admission_no}) · ${classNameOf(row.class_id)}`);
+    ALLSTU = null;
     closeModal();
     toast(t('saved'));
     loadDay();
@@ -1595,6 +1715,8 @@ function readStudentForm() {
     photo_url: state.photoData || null
   };
 }
+
+/* ---------- سیاہ و سفید پرنٹ: ایڈمیشن فارم اور بی فارم ڈیٹا شیٹ ---------- */
 function admissionBody(d) {
   const row = (a, b) => `<tr><td class="k">${a}</td><td>${esc(b || '')}</td></tr>`;
   const ins = [
@@ -1651,23 +1773,67 @@ function printAdmission(d, size) {
   w.document.write(`<!DOCTYPE html><html dir="ltr"><head><meta charset="UTF-8"><title>Admission Form</title>
   <style>
     @page{size:${size === 'Legal' ? 'legal' : 'A4'} portrait;margin:10mm}
-    body{font-family:Tahoma,Arial,sans-serif;color:#111;margin:0}
-    .head{text-align:center;font-size:24px;font-weight:900;color:#fff;background:linear-gradient(90deg,#4c1d95,#1d4ed8,#0891b2);padding:8px;border-radius:6px;letter-spacing:1px}
-    .sub{text-align:center;font-size:12px;margin:4px 0;color:#1d4ed8;font-weight:bold}
-    .title{text-align:center;font-size:18px;font-weight:bold;background:#fde68a;border:2px solid #b45309;margin:8px 0;padding:4px;color:#7c2d12}
+    body{font-family:Arial,Tahoma,sans-serif;color:#000;margin:0;background:#fff}
+    .head{text-align:center;font-size:22px;font-weight:900;color:#000;border:2px solid #000;padding:8px;letter-spacing:1px}
+    .sub{text-align:center;font-size:12px;margin:4px 0;color:#000}
+    .title{text-align:center;font-size:17px;font-weight:bold;border:2px solid #000;margin:8px 0;padding:4px;color:#000}
     .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
     .top table.info{flex:1}
     table.info{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
-    table.info td{border:1px solid #1d4ed8;padding:6px}
-    td.k{width:34%;font-weight:bold;background:#dbeafe;color:#1e3a8a}
+    table.info td{border:1px solid #000;padding:6px;color:#000}
+    td.k{width:34%;font-weight:bold;background:#fff;color:#000}
     .photoWrap{flex:none}
-    .pimg{width:35mm;height:45mm;object-fit:cover;border:2px solid #1d4ed8}
-    .pbox{width:35mm;height:45mm;border:2px dashed #1d4ed8;display:flex;align-items:center;justify-content:center;font-size:12px;color:#1d4ed8;text-align:center}
-    h4{margin:10px 0 4px;color:#4c1d95}
-    ol.ins{font-size:12px;line-height:1.6;padding-left:20px;margin:0}
-    .sigs{display:flex;justify-content:space-between;margin-top:18mm;font-size:13px;text-align:center}
-    .sigs>div{width:30%;border-top:1px solid #111;padding-top:4px}
+    .pimg{width:35mm;height:45mm;object-fit:cover;border:1px solid #000}
+    .pbox{width:35mm;height:45mm;border:1px dashed #000;display:flex;align-items:center;justify-content:center;font-size:12px;color:#000;text-align:center}
+    h4{margin:10px 0 4px;color:#000}
+    ol.ins{font-size:12px;line-height:1.6;padding-left:20px;margin:0;color:#000}
+    .sigs{display:flex;justify-content:space-between;margin-top:18mm;font-size:13px;text-align:center;color:#000}
+    .sigs>div{width:30%;border-top:1px solid #000;padding-top:4px}
   </style></head><body>${admissionBody(d)}</body></html>`);
+  w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 500);
+}
+function printBForm(d) {
+  const w = window.open('', '_blank');
+  if (!w) return toast('Please allow pop-ups for this site', true);
+  const row = (a, b) => `<tr><td class="k">${a}</td><td>${esc(b || '')}</td></tr>`;
+  w.document.open();
+  w.document.write(`<!DOCTYPE html><html dir="ltr"><head><meta charset="UTF-8"><title>B-Form Data Sheet</title>
+  <style>
+    @page{size:A4 portrait;margin:12mm}
+    body{font-family:Arial,Tahoma,sans-serif;color:#000;margin:0;background:#fff}
+    h2{text-align:center;margin:0;font-size:18px;color:#000}
+    .sub{text-align:center;font-size:12px;margin:3px 0 10px;color:#000}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    td{border:1px solid #000;padding:7px;vertical-align:top;color:#000}
+    td.k{width:36%;font-weight:bold}
+    .box{border:1px solid #000;padding:6px;font-size:12px;margin-top:10px;color:#000}
+    .sigs{display:flex;justify-content:space-between;margin-top:22mm;font-size:12px;color:#000}
+    .sigs div{width:30%;border-top:1px solid #000;padding-top:3px;text-align:center}
+  </style></head><body>
+  <h2>B-FORM DATA SHEET</h2>
+  <div class="sub">AL SUFFAH PUBLIC HIGH SCHOOL · Daraban Kalan, District D.I. Khan</div>
+  <table>
+    ${row('Child name', d.name)}
+    ${row('Gender', d.gender)}
+    ${row('Date of birth', d.date_of_birth ? prettyDate(d.date_of_birth) : '')}
+    ${row('Place of birth', '')}
+    ${row('Nationality', 'Pakistani')}
+    ${row('Class', classNameOf(d.class_id))}
+    ${row('Admission No', d.admission_no)}
+  </table>
+  <table style="margin-top:8px">
+    ${row("Father's name", d.father_name)}
+    ${row("Father's CNIC", d.father_cnic)}
+    ${row("Mother's name", '')}
+    ${row("Mother's CNIC", '')}
+    ${row('Religion', '')}
+    ${row('Permanent address', d.address)}
+    ${row('Contact (WhatsApp)', d.mobile)}
+  </table>
+  <div class="box">یہ ڈیٹا شیٹ ہے، سرکاری B-Form نہیں۔ معلومات والدین سے تصدیق کر کے اصل فارم میں درج کریں۔ خالی خانے موقع پر بھریں۔</div>
+  <div class="sigs"><div>Parent's signature</div><div>Principal's signature</div></div>
+  </body></html>`);
   w.document.close();
   setTimeout(() => { w.focus(); w.print(); }, 500);
 }
@@ -1677,6 +1843,7 @@ async function deleteStudent(s) {
   const { error } = await sb.from('students').update({ is_active: false }).eq('id', s.id);
   if (error) return toast(error.message, true);
   plog('admission', `حذف (فہرست سے): ${s.name} (${s.admission_no})`);
+  ALLSTU = null;
   toast('🗑️ Removed from the list');
   loadDay();
 }
@@ -2104,6 +2271,7 @@ async function impImportNow() {
     IMP.imported += n;
     IMP.plan = null;
     plog('admission', `امپورٹ: ${n} بچے`);
+    ALLSTU = null;
     toast(`✅ ${n} students imported`);
     loadDay();
     if (impMode() === 'one') {
@@ -2385,6 +2553,7 @@ $('restoreFile').onchange = async e => {
     toast(t('working'));
     await restoreData(JSON.parse(await file.text()));
     plog('settings', 'بیک اپ بحال / restore');
+    ALLSTU = null;
     toast(t('restored'));
     await loadClasses();
     await loadDay();

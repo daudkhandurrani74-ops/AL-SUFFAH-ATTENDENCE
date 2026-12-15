@@ -80,6 +80,8 @@ tr:nth-child(even) td{background:rgba(99,102,241,.04)}
 .voxBox{margin-top:6px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .rec{font-weight:800;color:#be123c}
 audio{width:100%;margin-top:4px}
+.clsDone{display:inline-block;background:linear-gradient(135deg,#bbf7d0,#4ade80);color:#14532d;font-weight:900;font-size:15px;border:2px solid #16a34a;border-radius:12px;padding:6px 12px;margin:4px}
+.clsPend{display:inline-block;background:#fff7ed;color:#9a3412;font-weight:700;font-size:13px;border:1.5px solid #fdba74;border-radius:12px;padding:6px 12px;margin:4px}
 #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#059669;color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:70;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 #toast.show{opacity:1}#toast.err{background:#dc2626}
 </style>
@@ -139,6 +141,11 @@ audio{width:100%;margin-top:4px}
       <div id="clsInfo" class="hint"></div>
       <div id="runProg"></div>
       <div id="runRes"></div>
+    </div>
+
+    <div class="card c-red">
+      <h3 data-u="🔍 کلاس وار لنک کی حالت اور نامکمل بچے" data-e="🔍 Class-wise link status and pending students"></h3>
+      <div id="linkBox"></div>
     </div>
 
     <div class="card c-blue">
@@ -665,6 +672,61 @@ function updClassInfo() {
 $('runCls').onchange = () => { updClassInfo(); loadParents(); };
 $('runSec').onchange = () => { updClassInfo(); loadParents(); };
 
+/* ---------- کلاس وار لنک کی حالت اور نامکمل بچے ---------- */
+async function loadLinkStatus() {
+  if (!$('linkBox')) return;
+  const { data: pl, error } = await sb.from('parent_links').select('student_id');
+  if (error) return $('linkBox').innerHTML = `<p class="msg">${esc(error.message)}</p>`;
+  const linked = new Set((pl || []).map(x => x.student_id));
+  const clsHtml = classes.map(c => {
+    const kids = students.filter(s => String(s.class_id) === String(c.id));
+    if (!kids.length) return '';
+    const miss = kids.filter(s => !linked.has(s.id)).length;
+    return miss === 0
+      ? `<span class="clsDone">✅ ${esc(c.name)}: ${L('تمام بچوں کا لنک بن گیا', 'all links created')} (${kids.length})</span>`
+      : `<span class="clsPend">${esc(c.name)}: ${miss} ${L('بچے باقی', 'pending')} / ${kids.length}</span>`;
+  }).join('');
+  const missing = selectedStudents().filter(s => !linked.has(s.id)).sort(byAdm);
+  $('linkBox').innerHTML = `<div>${clsHtml}</div>` + (missing.length
+    ? `<h4 style="margin-top:12px">⚠️ ${L('لنک نہ بننے والے بچے', 'Students without a link')} (${missing.length})</h4>
+       <div class="tw"><table>
+        <thead><tr><th>${L('ایڈمیشن', 'Adm')}</th><th>${L('طالب علم', 'Student')}</th><th>${L('کلاس', 'Class')}</th><th>${L('موبائل', 'Mobile')}</th><th>${L('SIM', 'SIM')}</th><th>${L('وجہ', 'Reason')}</th><th>${L('درستی', 'Fix')}</th></tr></thead>
+        <tbody>${missing.map(s => `<tr>
+          <td>${esc(s.admission_no)}</td>
+          <td><b>${esc(s.name)}</b></td>
+          <td>${esc((classes.find(c => String(c.id) === String(s.class_id)) || {}).name || '—')}${sectionName(s.section)}</td>
+          <td>${esc(s.mobile || '—')}</td>
+          <td>${esc(s.sim_number || '—')}</td>
+          <td style="text-align:start">${phoneOf(s) ? L('اکاؤنٹ نہیں بنا، دوبارہ کوشش کریں', 'Account not created, retry') : L('موبائل خالی یا غلط ہے', 'Mobile empty or invalid')}</td>
+          <td><button class="btn sm gold" data-act="linkFix" data-id="${s.id}">🔧 ${L('درست کریں / لنک بنائیں', 'Fix / create link')}</button></td>
+        </tr>`).join('')}</tbody></table></div>`
+    : `<p class="hint">${L('اس انتخاب کے تمام بچوں کا لنک بن چکا ہے ✅', 'All students in this selection are linked ✅')}</p>`);
+}
+function sectionName(sec) { return sec ? ' · ' + esc(sec) : ''; }
+async function linkFix(sid) {
+  const s = students.find(x => x.id === sid);
+  if (!s) return;
+  let ph = phoneOf(s);
+  if (!ph) {
+    const v = prompt(L('درست موبائل نمبر (03xxxxxxxxx)', 'Correct mobile (03xxxxxxxxx)'), s.mobile || '');
+    if (!v) return;
+    ph = normalizePK(v);
+    if (!isValidMobile(ph)) return toast(L('نمبر درست نہیں', 'Invalid number'), true);
+    const { error } = await sb.from('students').update({ mobile: ph }).eq('id', sid);
+    if (error) return toast(error.message, true);
+    s.mobile = ph;
+    await logEvt('admission', 'mobile fixed', `${s.name} (${s.admission_no}) ← ${ph}`);
+  }
+  const name = s.father_name || (L('والد', 'Parent of') + ' ' + s.name);
+  const adm = String(s.admission_no);
+  const r = await fn({ action: 'create', name, phone: ph, adms: [adm] });
+  if (!r.ok) return toast(L('ناکام', 'Failed') + ': ' + r.msg, true);
+  if (((r.data && r.data.missing) || []).includes(adm)) return toast(L('ایڈمیشن نمبر سسٹم میں نہیں ملا', 'Admission number not found'), true);
+  await logEvt('admission', 'parent accounts', `${name} (${ph}) · ${adm}`);
+  toast(L('✅ لنک بن گیا', '✅ Link created'));
+  await loadParents();
+}
+
 /* ---------- والدین کی فہرست ---------- */
 async function loadParents() {
   const { data, error } = await sb.rpc('admin_parent_list');
@@ -689,6 +751,7 @@ async function loadParents() {
         <button class="btn sm blue" data-act="pChild" data-phone="${esc(p.phone)}" title="${L('مزید بچہ جوڑیں', 'Link another child')}">➕</button>
       </td></tr>`).join('')}</tbody></table>` : `<p class="hint">${L('اس انتخاب میں کوئی والد نہیں', 'No parents for this selection')}</p>`;
   renderInvite();
+  loadLinkStatus();
 }
 async function loadViews() {
   const { data, error } = await sb.rpc('admin_views_today');
@@ -1479,6 +1542,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
   if (['pInv','pReset','pTog','pChild'].includes(a)) return parentAction(a, b);
+  if (a === 'linkFix') return linkFix(Number(b.dataset.id));
   if (a === 'perm') return openPerms(b.dataset.id, b.dataset.name);
   if (a === 'savePerm') return savePerms(b.dataset.id);
   if (a === 'tToggle') return toggleTeacher(b.dataset.id, b.dataset.on === 'true');

@@ -455,7 +455,7 @@ function toast(msg, err = false) { const el = $('toast'); el.textContent = msg; 
 function beep() { try { const AC = window.AudioContext || window.webkitAudioContext; const c = new AC(); const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = 880; g.gain.value = .2; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .3); } catch (e) {} }
 function normalizePK(num) { let d = String(num || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '92' + d.slice(1); else if (d.length === 10 && d.startsWith('3')) d = '92' + d; return d; }
 const isValidMobile = n => /^92\d{10}$/.test(normalizePK(n));
-const localNum = p => '0' + String(p).replace(/\D/g, '').slice(2);
+const localNum = p => { const d = String(p).replace(/\D/g, ''); return d.startsWith('92') ? '0' + d.slice(2) : d; };
 const admN = s => parseInt(String(s.admission_no).replace(/\D/g, ''), 10) || Infinity;
 const byAdm = (a, b) => admN(a) - admN(b);
 const phoneOf = s => [s.mobile, s.sim_number].map(normalizePK).find(isValidMobile) || null;

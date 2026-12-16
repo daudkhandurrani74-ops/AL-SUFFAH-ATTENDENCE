@@ -342,7 +342,7 @@ const state = {
   alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueObjs: [], queueDone: new Set(), lastWa: 0, cooldown: null,
   remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null, hwText: '', hwChannel: 'wa',
   hwChk: new Set(), hwStudents: [],
-  dashChk: new Set(), pubAlerts: new Map(), absChk: new Set()
+  dashChk: new Set(), pubAlerts: new Map(), absChk: new Set(), absChannel: 'wa'
 };
 let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '', barStop = null, recList = [];
 let ALLSTU = null;
@@ -650,8 +650,7 @@ async function loadDashboard() {
   state.dash = state.dash.filter(d => !state.pubAlerts.has(d.s.id));
 }
 
-/* ---------- پیغام: صرف متعلقہ حالت کا ذکر ---------- */
-// kind: 'A' غیر حاضر، 'L' چھٹی، 'T' لیٹ
+/* ---------- متواتر (کنسکٹیو) فہرست کا پیغام: صرف متعلقہ حالت ---------- */
 function kindOf(d) {
   const k = d.kinds;
   if (k.A >= k.L && k.A >= k.T && k.A > 0) return 'A';
@@ -1317,20 +1316,27 @@ document.addEventListener('click', e => {
   if (pn) return unpubAlert(Number(pn.dataset.punpub));
 });
 
-/* ---------- شائع کریں (مشترک فنکشن: فرنٹ پیج اور Absent students دونوں کے لیے) ---------- */
+/* ---------- شائع کریں (روزانہ متن: WhatsApp والا) ---------- */
+function dailyText(d, l) {
+  const prev = state.msgLang;
+  state.msgLang = l;
+  const txt = messageText(d.s.name, state.att.get(d.s.id) || 'A', state.date);
+  state.msgLang = prev;
+  return txt;
+}
 function openPublish(list) {
   openModal(`📢 والدین کو شائع کریں (${list.length} بچے)`, `
-    <p class="hint">ہر بچے کا پیغام خودکار بنا ہے، صرف متعلقہ حالت کا ذکر۔ آپ اسے براہِ راست بدل سکتے ہیں۔ شائع ہونے کے بعد یہ بچے فہرست سے ہٹ جائیں گے اور والد کی ایپ میں پیغام دکھے گا۔</p>
+    <p class="hint">ہر بچے کا پیغام وہی روزانہ متن ہے جو WhatsApp پر جاتا ہے۔ آپ اسے براہِ راست بدل سکتے ہیں۔ شائع ہونے کے بعد یہ بچے فہرست سے ہٹ جائیں گے اور والد کی ایپ میں پیغام دکھے گا۔</p>
     <div class="actions" style="margin-bottom:8px">
       <button class="btn b-dark sm" id="pubLangUr">اردو</button>
       <button class="btn b-dark sm" id="pubLangEn">English</button>
     </div>
     ${list.map(d => `<div style="border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:8px">
       <b>${esc(d.s.name)}</b> <span class="hint">· ${esc(classNameOf(d.s.class_id))} · ${d.days} دن</span>
-      <textarea id="pm_${d.s.id}" rows="6" style="width:100%;margin-top:6px;direction:${state.msgLang === 'en' ? 'ltr' : 'rtl'}">${esc(autoAlertText(d, state.msgLang))}</textarea>
+      <textarea id="pm_${d.s.id}" rows="6" style="width:100%;margin-top:6px;direction:${state.msgLang === 'en' ? 'ltr' : 'rtl'}">${esc(dailyText(d, state.msgLang))}</textarea>
     </div>`).join('')}
     <div class="ma"><button class="btn b-publish" id="pubGo">📢 شائع کریں</button></div>`);
-  const regen = l => list.forEach(d => { const ta = $(`pm_${d.s.id}`); if (ta) { ta.value = autoAlertText(d, l); ta.style.direction = l === 'en' ? 'ltr' : 'rtl'; } });
+  const regen = l => list.forEach(d => { const ta = $(`pm_${d.s.id}`); if (ta) { ta.value = dailyText(d, l); ta.style.direction = l === 'en' ? 'ltr' : 'rtl'; } });
   $('pubLangUr').onclick = () => regen('ur');
   $('pubLangEn').onclick = () => regen('en');
   $('pubGo').onclick = () => publishAlerts(list);
@@ -1630,7 +1636,6 @@ async function openFaceCheckin() {
 }
 $('faceCheckBtn').onclick = openFaceCheckin;
 
-/* ---------- داخلہ: خودکار مدد (والد، اگلی کلاس، تجاویز، بی فارم) ---------- */
 async function loadAllStudentsForSuggest() {
   if (ALLSTU) return ALLSTU;
   ALLSTU = await fetchAll('students', 'id,name,admission_no,father_name,father_cnic,mobile,sim_number,address');
@@ -1850,7 +1855,6 @@ function readStudentForm() {
   };
 }
 
-/* ---------- سیاہ و سفید پرنٹ: ایڈمیشن فارم اور بی فارم ڈیٹا شیٹ ---------- */
 function admissionBody(d) {
   const row = (a, b) => `<tr><td class="k">${a}</td><td>${esc(b || '')}</td></tr>`;
   const ins = [
@@ -2491,7 +2495,6 @@ function absentList() {
     });
 }
 function absentRows() {
-  // Absent students کی فہرست: ہر بچے کی آج کی حالت کے ساتھ (شائع شدہ بچے ہٹ جائیں گے)
   const pub = state.pubAlerts;
   return absentList().filter(x => !pub.has(x.s.id));
 }
@@ -2501,12 +2504,11 @@ function absentKindLabel(st) {
 }
 function renderAbsentModal() {
   const rows = absentRows();
-  state.absChk = state.absChk || new Set();
-  openModal(`🚫 Absent / Leave / Late (${rows.length}) — تمام کلاسیں: ${$('classPick').value === 'all' ? 'ہاں' : 'نہیں'}`, `
+  openModal(`🚫 Absent / Leave / Late (${rows.length})`, `
     <div class="row2">
       <button class="btn b-dark sm" id="absAll">✔ سب چنیں</button>
       <button class="btn b-dark sm" id="absNone">✖ ہٹائیں</button>
-      <span class="hint">منتخب: <b id="absCnt">${[...state.absChk].filter(id => rows.some(r => r.s.id === id)).length}</b> / ${rows.length}</span>
+      <span class="hint">منتخب: <b id="absCnt">${rows.filter(x => state.absChk.has(x.s.id)).length}</b> / ${rows.length}</span>
     </div>
     ${rows.length ? `<div class="tw"><table>
       <tr><th>✔</th><th>#</th><th>Name</th><th>Class</th><th>Status</th><th>Mobile</th></tr>
@@ -2537,12 +2539,10 @@ function renderAbsentModal() {
   $('absPub').onclick = () => {
     const list = sel();
     if (!list.length) return toast('پہلے طلباء منتخب کریں', true);
-    // تفصیلی پیغام کے لیے ایک جیسی شکل: days = 1 (آج کی حالت)
     closeModal();
     openPublish(list);
   };
 }
-// ایک ایک کر کے بھیجنا (ہر کلک پر ایک، 10 سیکنڈ وقفہ)
 function absSend(list, channel) {
   if (!list.length) return toast('پہلے طلباء منتخب کریں', true);
   state.queueObjs = list.map(x => x.s);
@@ -2567,8 +2567,7 @@ function renderAbsQueue(list) {
   if (btn && next) btn.onclick = () => {
     state.lastWa = Date.now();
     state.queueDone.add(next.s.id);
-    const d = next;
-    sendRaw(d.s, state.absChannel, autoAlertText(d, state.msgLang));
+    sendRaw(next.s, state.absChannel, messageText(next.s.name, state.att.get(next.s.id) || 'A', state.date));
     renderAbsQueue(list);
   };
 }

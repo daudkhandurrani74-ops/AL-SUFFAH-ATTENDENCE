@@ -341,7 +341,8 @@ const state = {
   classId: 'all', date: '', seq: 0, msgLang: store.get('msgLang') || 'ur',
   alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueObjs: [], queueDone: new Set(), lastWa: 0, cooldown: null,
   remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null, hwText: '', hwChannel: 'wa',
-  hwChk: new Set(), hwStudents: []
+  hwChk: new Set(), hwStudents: [],
+  dashChk: new Set(), pubAlerts: new Map()
 };
 let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '', barStop = null, recList = [];
 let ALLSTU = null;
@@ -627,25 +628,55 @@ async function loadAlerts() {
 }
 async function loadDashboard() {
   state.dash = [];
+  state.pubAlerts = new Map();
   const by = await loadRecentAtt();
-  if (!by) return;
-  by.forEach((rows, sid) => {
-    let run = 0, kinds = { A: 0, L: 0, T: 0 };
-    for (const r of rows) {
-      if (['A', 'L', 'T'].includes(r.status)) { run++; kinds[r.status]++; }
-      else break;
-    }
-    const s = state.students.find(x => x.id === sid);
-    if (run >= DASH_MIN_DAYS && s) state.dash.push({ s, days: run, kinds });
-  });
-  state.dash.sort((a, b) => b.days - a.days);
+  if (by) {
+    by.forEach((rows, sid) => {
+      let run = 0, kinds = { A: 0, L: 0, T: 0 };
+      for (const r of rows) {
+        if (['A', 'L', 'T'].includes(r.status)) { run++; kinds[r.status]++; }
+        else break;
+      }
+      const s = state.students.find(x => x.id === sid);
+      if (run >= DASH_MIN_DAYS && s) state.dash.push({ s, days: run, kinds });
+    });
+    state.dash.sort((a, b) => b.days - a.days);
+  }
+  // آج شائع شدہ پیغامات: یہ بچے فہرست سے ہٹ جائیں گے
+  const ids = state.students.map(s => s.id);
+  if (ids.length) {
+    const { data } = await sb.from('attendance_alerts').select('*').eq('alert_date', state.date).in('student_id', ids);
+    (data || []).forEach(r => state.pubAlerts.set(r.student_id, r));
+  }
+  state.dash = state.dash.filter(d => !state.pubAlerts.has(d.s.id));
+}
+
+function autoAlertText(d, l) {
+  const k = d.kinds;
+  if (l === 'en') {
+    return `Dear Parent,\n\nYour child ${d.s.name} (${classNameOf(d.s.class_id)}) has been absent, on leave or late for ${d.days} consecutive school days (up to ${prettyDate(state.date)}).\nAbsent: ${k.A} | Leave: ${k.L} | Late: ${k.T}\n\nKindly ensure regular attendance. Please contact the school if you have any concern.\n\nAl Suffah Public High School`;
+  }
+  return `محترم والدین، السلام علیکم!\n\nآپ کا بچہ ${d.s.name} (${classNameOf(d.s.class_id)}) مسلسل ${d.days} اسکولی دنوں سے غیر حاضر / چھٹی / لیٹ ہے (مورخہ ${prettyDate(state.date)} تک)۔\nغیر حاضر: ${k.A} | چھٹی: ${k.L} | لیٹ: ${k.T}\n\nبراہِ کرم بچے کی باقاعدہ حاضری یقینی بنائیں۔ کسی بھی معاملے پر اسکول سے رابطہ کریں۔\n\nالصفہ پبلک ہائی اسکول`;
+}
+function nameOfStu(id) {
+  const s = state.students.find(x => x.id === id);
+  return s ? `${s.name} (${s.admission_no})` : String(id);
 }
 function renderDashboard() {
-  if (!state.dash.length) { $('dashBox').innerHTML = ''; return; }
-  $('dashBox').innerHTML = `<div class="dash"><h3>🚨 ${lang === 'ur' ? `مسلسل ${DASH_MIN_DAYS} یا زیادہ دن غیر حاضر / چھٹی / لیٹ` : `${DASH_MIN_DAYS}+ consecutive days absent / leave / late`} (${state.dash.length})</h3>
-    <div class="tw"><table>
-      <tr><th>#</th><th>Name</th><th>Class</th><th>Adm</th><th>Days</th><th>A</th><th>L</th><th>T</th><th>Remarks</th><th>Send</th></tr>
+  const pubRows = [...state.pubAlerts.values()].filter(r => state.students.some(s => s.id === r.student_id));
+  let html = '';
+  if (state.dash.length) {
+    const selN = state.dash.filter(d => state.dashChk.has(d.s.id)).length;
+    html += `<div class="dash"><h3>🚨 ${lang === 'ur' ? `مسلسل ${DASH_MIN_DAYS} یا زیادہ دن غیر حاضر / چھٹی / لیٹ` : `${DASH_MIN_DAYS}+ consecutive days absent / leave / late`} (${state.dash.length})</h3>
+      <div class="row2">
+        <button class="btn b-dark sm" data-dchkall="1">✔ سب چنیں</button>
+        <button class="btn b-dark sm" data-dchknone="1">✖ ہٹائیں</button>
+        <button class="btn b-publish" data-dpub="1">📢 شائع کریں (منتخب: ${selN})</button>
+      </div>
+      <div class="tw"><table>
+      <tr><th>✔</th><th>#</th><th>Name</th><th>Class</th><th>Adm</th><th>Days</th><th>A</th><th>L</th><th>T</th><th>Remarks</th><th>Send</th></tr>
       ${state.dash.map((d, i) => `<tr>
+        <td><input type="checkbox" data-dchk="${d.s.id}" ${state.dashChk.has(d.s.id) ? 'checked' : ''} style="width:18px;height:18px"></td>
         <td>${i + 1}</td><td><b>${esc(d.s.name)}</b></td><td>${esc(classNameOf(d.s.class_id))}${sectionName(d.s.section) ? ' · ' + sectionName(d.s.section) : ''}</td>
         <td>${esc(d.s.admission_no)}</td><td><b class="warn">${d.days}</b></td>
         <td>${d.kinds.A}</td><td>${d.kinds.L}</td><td>${d.kinds.T}</td>
@@ -654,9 +685,24 @@ function renderDashboard() {
           <button class="btn sm b-wa" data-dwa="${d.s.id}">📲 WA</button>
           <button class="btn sm b-sms" data-dsms="${d.s.id}">📱 SMS</button>
         </td></tr>`).join('')}
-    </table></div>
-    <div class="ma"><button class="btn b-dark" data-dashall="1">📨 All (one by one)</button></div>
-  </div>`;
+      </table></div>
+      <div class="ma"><button class="btn b-dark" data-dashall="1">📨 All (one by one)</button></div>
+    </div>`;
+  }
+  if (pubRows.length) {
+    html += `<div class="dash" style="border-color:#16a34a;background:#f0fdf4">
+      <h3 style="color:#166534">📣 آج شائع شدہ پیغامات (${pubRows.length}) — یہ بچے اوپر کی فہرست سے ہٹ چکے ہیں</h3>
+      ${pubRows.map(r => `<div style="background:#fff;border-radius:10px;padding:8px;margin-bottom:8px">
+        <b>${esc(nameOfStu(r.student_id))}</b> <span class="hint">· ${r.days} دن · A:${r.absent} L:${r.leave} T:${r.late}</span>
+        <textarea id="ed_${r.student_id}" rows="5" style="width:100%;direction:rtl;margin-top:6px">${esc(r.message)}</textarea>
+        <div class="actions">
+          <button class="btn sm b-green" data-pupd="${r.student_id}">💾 اپڈیٹ</button>
+          <button class="btn sm b-red" data-punpub="${r.student_id}">↩ واپس فہرست میں</button>
+        </div>
+      </div>`).join('')}
+    </div>`;
+  }
+  $('dashBox').innerHTML = html;
 }
 function renderAlerts() {
   if (!state.alerts.length) { $('alertBox').innerHTML = ''; return; }
@@ -1240,6 +1286,90 @@ function renderDashQueue() {
   };
 }
 
+/* ---------- فرنٹ پیج: چیک باکس، شائع کریں، شائع شدہ پیغامات ---------- */
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-dchk]');
+  if (!c) return;
+  const id = Number(c.dataset.dchk);
+  c.checked ? state.dashChk.add(id) : state.dashChk.delete(id);
+  renderDashboard();
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-dchkall]')) { state.dash.forEach(d => state.dashChk.add(d.s.id)); renderDashboard(); return; }
+  if (e.target.closest('[data-dchknone]')) { state.dashChk.clear(); renderDashboard(); return; }
+  if (e.target.closest('[data-dpub]')) {
+    const list = state.dash.filter(d => state.dashChk.has(d.s.id));
+    if (!list.length) return toast('پہلے طلباء منتخب کریں', true);
+    openPublish(list);
+    return;
+  }
+  const pu = e.target.closest('[data-pupd]');
+  if (pu) return updAlert(Number(pu.dataset.pupd));
+  const pn = e.target.closest('[data-punpub]');
+  if (pn) return unpubAlert(Number(pn.dataset.punpub));
+});
+
+function openPublish(list) {
+  openModal(`📢 والدین کو شائع کریں (${list.length} بچے)`, `
+    <p class="hint">ہر بچے کا پیغام خودکار بنا ہے۔ آپ اسے براہِ راست بدل سکتے ہیں۔ شائع ہونے کے بعد یہ بچے اس فہرست سے ہٹ جائیں گے اور والد کی ایپ میں پیغام دکھے گا۔</p>
+    <div class="actions" style="margin-bottom:8px">
+      <button class="btn b-dark sm" id="pubLangUr">اردو</button>
+      <button class="btn b-dark sm" id="pubLangEn">English</button>
+    </div>
+    ${list.map(d => `<div style="border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:8px">
+      <b>${esc(d.s.name)}</b> <span class="hint">· ${esc(classNameOf(d.s.class_id))} · ${d.days} دن</span>
+      <textarea id="pm_${d.s.id}" rows="6" style="width:100%;margin-top:6px;direction:${state.msgLang === 'en' ? 'ltr' : 'rtl'}">${esc(autoAlertText(d, state.msgLang))}</textarea>
+    </div>`).join('')}
+    <div class="ma"><button class="btn b-publish" id="pubGo">📢 شائع کریں</button></div>`);
+  const regen = l => list.forEach(d => { const ta = $(`pm_${d.s.id}`); if (ta) { ta.value = autoAlertText(d, l); ta.style.direction = l === 'en' ? 'ltr' : 'rtl'; } });
+  $('pubLangUr').onclick = () => regen('ur');
+  $('pubLangEn').onclick = () => regen('en');
+  $('pubGo').onclick = () => publishAlerts(list);
+}
+async function publishAlerts(list) {
+  const rows = list.map(d => ({
+    student_id: d.s.id,
+    alert_date: state.date,
+    days: d.days,
+    absent: d.kinds.A,
+    leave: d.kinds.L,
+    late: d.kinds.T,
+    message: ($(`pm_${d.s.id}`) ? $(`pm_${d.s.id}`).value : '').trim(),
+    lang: state.msgLang,
+    created_by: state.user.id,
+    updated_at: new Date().toISOString()
+  })).filter(r => r.message);
+  if (!rows.length) return toast('پیغام خالی ہے', true);
+  if (!confirm(`${rows.length} والدین کو پیغام شائع کریں؟`)) return;
+  const { error } = await sb.from('attendance_alerts').upsert(rows, { onConflict: 'student_id,alert_date' });
+  if (error) return toast(error.message, true);
+  plog('alerts', `والدین کو پیغام شائع: ${rows.length} بچے · ${prettyDate(state.date)}`);
+  rows.forEach(r => state.dashChk.delete(r.student_id));
+  closeModal();
+  toast(`✅ ${rows.length} والدین کو پیغام شائع ہو گیا`);
+  await loadDay();
+}
+async function updAlert(id) {
+  const box = $(`ed_${id}`); if (!box) return;
+  const msg = box.value.trim();
+  if (!msg) return toast('متن خالی ہے', true);
+  const { error } = await sb.from('attendance_alerts')
+    .update({ message: msg, updated_at: new Date().toISOString() })
+    .eq('student_id', id).eq('alert_date', state.date);
+  if (error) return toast(error.message, true);
+  plog('alerts', `پیغام ترمیم: ${nameOfStu(id)} · ${prettyDate(state.date)}`);
+  toast('✅ پیغام اپڈیٹ ہو گیا، والد کی ایپ میں نیا متن دکھے گا');
+  await loadDay();
+}
+async function unpubAlert(id) {
+  if (!confirm('یہ بچہ دوبارہ فہرست میں لائیں؟ والد کی ایپ سے یہ پیغام ہٹ جائے گا۔')) return;
+  const { error } = await sb.from('attendance_alerts').delete().eq('student_id', id).eq('alert_date', state.date);
+  if (error) return toast(error.message, true);
+  plog('alerts', `پیغام واپس: ${nameOfStu(id)} · ${prettyDate(state.date)}`);
+  toast('↩ بچہ دوبارہ فہرست میں آ گیا');
+  await loadDay();
+}
+
 function openExitForm(s) {
   openModal(`🚪 Exit: ${s.name} (${s.admission_no})`, `
     <div class="form">
@@ -1666,10 +1796,8 @@ function openStudentForm(s = null) {
     if (!$('fFatherName').value.trim()) $('fFatherName').value = hit.father_name || '';
     if (!$('fFatherCnic').value.trim()) $('fFatherCnic').value = hit.father_cnic || '';
     if (!$('fSim').value.trim()) $('fSim').value = hit.sim_number || '';
-    if (!$('fStuName').value.trim() || isNew) { /* نام ہاتھ سے لکھا جائے */ }
     $('famMsg').textContent = `👨‍👦 اس نمبر پر پہلے سے داخل: ${sibs.map(x => x.name).slice(0, 5).join('، ')}۔ والد کا ڈیٹا خودکار بھر دیا گیا ہے۔`;
   });
-  $('fMobile').addEventListener('blur', () => setTimeout(() => {}, 0));
 
   loadAllStudentsForSuggest();
 

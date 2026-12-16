@@ -342,7 +342,7 @@ const state = {
   alerts: [], dash: [], feeMap: {}, remarkCount: new Map(), queue: [], queueObjs: [], queueDone: new Set(), lastWa: 0, cooldown: null,
   remarkMsgLang: store.get('remarkMsgLang') || 'ur', photoData: null, hwText: '', hwChannel: 'wa',
   hwChk: new Set(), hwStudents: [],
-  dashChk: new Set(), pubAlerts: new Map()
+  dashChk: new Set(), pubAlerts: new Map(), absChk: new Set()
 };
 let faceStop = null, pendingFile = null, repRows = [], repKind = 'weekly', repStart = '', repEnd = '', barStop = null, recList = [];
 let ALLSTU = null;
@@ -642,7 +642,6 @@ async function loadDashboard() {
     });
     state.dash.sort((a, b) => b.days - a.days);
   }
-  // آج شائع شدہ پیغامات: یہ بچے فہرست سے ہٹ جائیں گے
   const ids = state.students.map(s => s.id);
   if (ids.length) {
     const { data } = await sb.from('attendance_alerts').select('*').eq('alert_date', state.date).in('student_id', ids);
@@ -651,12 +650,23 @@ async function loadDashboard() {
   state.dash = state.dash.filter(d => !state.pubAlerts.has(d.s.id));
 }
 
-function autoAlertText(d, l) {
+/* ---------- پیغام: صرف متعلقہ حالت کا ذکر ---------- */
+// kind: 'A' غیر حاضر، 'L' چھٹی، 'T' لیٹ
+function kindOf(d) {
   const k = d.kinds;
+  if (k.A >= k.L && k.A >= k.T && k.A > 0) return 'A';
+  if (k.L >= k.T && k.L > 0) return 'L';
+  return 'T';
+}
+function autoAlertText(d, l) {
+  const kd = kindOf(d);
   if (l === 'en') {
-    return `Dear Parent,\n\nYour child ${d.s.name} (${classNameOf(d.s.class_id)}) has been absent, on leave or late for ${d.days} consecutive school days (up to ${prettyDate(state.date)}).\nAbsent: ${k.A} | Leave: ${k.L} | Late: ${k.T}\n\nKindly ensure regular attendance. Please contact the school if you have any concern.\n\nAl Suffah Public High School`;
+    const word = kd === 'A' ? 'absent' : kd === 'L' ? 'on leave' : 'late';
+    const cnt = d.kinds[kd];
+    return `Dear Parent,\n\nYour child ${d.s.name} (${classNameOf(d.s.class_id)}) has been ${word} for ${cnt} day(s) in the last ${d.days} consecutive school days (up to ${prettyDate(state.date)}).\n\nKindly ensure regular attendance. Please contact the school if you have any concern.\n\nAl Suffah Public High School`;
   }
-  return `محترم والدین، السلام علیکم!\n\nآپ کا بچہ ${d.s.name} (${classNameOf(d.s.class_id)}) مسلسل ${d.days} اسکولی دنوں سے غیر حاضر / چھٹی / لیٹ ہے (مورخہ ${prettyDate(state.date)} تک)۔\nغیر حاضر: ${k.A} | چھٹی: ${k.L} | لیٹ: ${k.T}\n\nبراہِ کرم بچے کی باقاعدہ حاضری یقینی بنائیں۔ کسی بھی معاملے پر اسکول سے رابطہ کریں۔\n\nالصفہ پبلک ہائی اسکول`;
+  const word = kd === 'A' ? 'غیر حاضر' : kd === 'L' ? 'چھٹی پر' : 'لیٹ';
+  return `محترم والدین، السلام علیکم!\n\nآپ کا بچہ ${d.s.name} (${classNameOf(d.s.class_id)}) مسلسل ${d.days} اسکولی دنوں سے ${word} ہے (مورخہ ${prettyDate(state.date)} تک)۔\n\nبراہِ کرم بچے کی باقاعدہ حاضری یقینی بنائیں۔ کسی بھی معاملے پر اسکول سے رابطہ کریں۔\n\nالصفہ پبلک ہائی اسکول`;
 }
 function nameOfStu(id) {
   const s = state.students.find(x => x.id === id);
@@ -1057,7 +1067,6 @@ async function openRemarks(preS = null) {
     refreshPreview();
   };
 
-  // محفوظ یا شائع: دونوں میں وہی پری ویو کا متن جائے گا
   const saveRem = async publish => {
     const s = current(), type = getType();
     if (!s) return toast('طالب علم منتخب کریں', true);
@@ -1186,7 +1195,6 @@ document.addEventListener('click', async e => {
   loadHwList();
 });
 
-// ہوم ورک کا پیغام: ہر کلک پر ایک بچہ، پہلے موبائل کی جانچ
 async function sendHwToParents(channel) {
   const cid = Number($('hwCls').value);
   const cname = classNameOf(cid);
@@ -1309,9 +1317,10 @@ document.addEventListener('click', e => {
   if (pn) return unpubAlert(Number(pn.dataset.punpub));
 });
 
+/* ---------- شائع کریں (مشترک فنکشن: فرنٹ پیج اور Absent students دونوں کے لیے) ---------- */
 function openPublish(list) {
   openModal(`📢 والدین کو شائع کریں (${list.length} بچے)`, `
-    <p class="hint">ہر بچے کا پیغام خودکار بنا ہے۔ آپ اسے براہِ راست بدل سکتے ہیں۔ شائع ہونے کے بعد یہ بچے اس فہرست سے ہٹ جائیں گے اور والد کی ایپ میں پیغام دکھے گا۔</p>
+    <p class="hint">ہر بچے کا پیغام خودکار بنا ہے، صرف متعلقہ حالت کا ذکر۔ آپ اسے براہِ راست بدل سکتے ہیں۔ شائع ہونے کے بعد یہ بچے فہرست سے ہٹ جائیں گے اور والد کی ایپ میں پیغام دکھے گا۔</p>
     <div class="actions" style="margin-bottom:8px">
       <button class="btn b-dark sm" id="pubLangUr">اردو</button>
       <button class="btn b-dark sm" id="pubLangEn">English</button>
@@ -1344,7 +1353,7 @@ async function publishAlerts(list) {
   const { error } = await sb.from('attendance_alerts').upsert(rows, { onConflict: 'student_id,alert_date' });
   if (error) return toast(error.message, true);
   plog('alerts', `والدین کو پیغام شائع: ${rows.length} بچے · ${prettyDate(state.date)}`);
-  rows.forEach(r => state.dashChk.delete(r.student_id));
+  rows.forEach(r => { state.dashChk.delete(r.student_id); state.absChk.delete(r.student_id); });
   closeModal();
   toast(`✅ ${rows.length} والدین کو پیغام شائع ہو گیا`);
   await loadDay();
@@ -1748,7 +1757,6 @@ function openStudentForm(s = null) {
   $('prtLegal').onclick = () => printAdmission(readStudentForm(), 'Legal');
   $('prtB').onclick = () => printBForm(readStudentForm());
 
-  // نام: پچھلے ناموں کی تجویز
   $('fStuName').addEventListener('input', async e => {
     const all = await loadAllStudentsForSuggest();
     const q = e.target.value.trim().toLowerCase();
@@ -1764,7 +1772,6 @@ function openStudentForm(s = null) {
   });
   $('fStuName').addEventListener('blur', () => setTimeout(() => { $('sugStu').innerHTML = ''; }, 200));
 
-  // والد کا نام: پچھلے والدین کی فہرست، کلک پر سارا ڈیٹا بھر جائے
   const pickFamily = f => {
     $('fFatherName').value = f.father_name;
     $('fFatherCnic').value = f.father_cnic;
@@ -1785,7 +1792,6 @@ function openStudentForm(s = null) {
   $('fFatherName').addEventListener('focus', famInput);
   $('fFatherName').addEventListener('blur', () => setTimeout(() => { $('sugFather').innerHTML = ''; }, 200));
 
-  // موبائل لکھتے ہی: پہلے سے موجود والد یا بھائی ہو تو ڈیٹا خودکار بھر جائے
   $('fMobile').addEventListener('input', async e => {
     const d = last10(e.target.value);
     if (d.length !== 10) { $('famMsg').textContent = ''; return; }
@@ -2475,76 +2481,104 @@ document.addEventListener('click', e => {
 });
 $('importBtn').onclick = openImport;
 
-function absentList() { return state.students.filter(s => ['A', 'L', 'T'].includes(state.att.get(s.id))); }
-$('showAbsentBtn').onclick = renderAbsentModal;
-function renderAbsentModal() {
-  const list = absentList();
-  openModal(`🚫 Absent / Leave / Late (${list.length})`, list.length ? `
-    <table>
-      <tr><th>#</th><th>Name</th><th>Class</th><th>Status</th><th>Mobile</th><th>Message</th><th>✔</th></tr>
-      ${list.map((s, i) => `<tr>
-        <td>${i + 1}</td><td>${esc(s.name)}</td>
-        <td>${esc(classNameOf(s.class_id))}${sectionName(s.section) ? ' · ' + sectionName(s.section) : ''}</td>
-        <td>${statusLabelOf(state.att.get(s.id))}</td>
-        <td>${esc(s.mobile)}${s.sim_number ? '<br><small>SIM: ' + esc(s.sim_number) + '</small>' : ''}</td>
-        <td class="nowrap">
-          <button class="btn sm wa" data-mwa="${s.id}">WA</button>
-          <button class="btn sm sms" data-msms="${s.id}">SMS</button>
-        </td>
-        <td><button class="btn sm b-green" data-present="${s.id}">✅ Present</button></td>
-      </tr>`).join('')}
-    </table>` : `<p>${t('noAbsent')}</p>`);
+/* ---------- Absent students: غیر حاضر + چھٹی + لیٹ، چیک باکس، واٹس ایپ / SMS / شائع ---------- */
+function absentList() {
+  return state.students
+    .filter(s => ['A', 'L', 'T'].includes(state.att.get(s.id)))
+    .map(s => {
+      const st = state.att.get(s.id);
+      return { s, days: 1, kinds: { A: st === 'A' ? 1 : 0, L: st === 'L' ? 1 : 0, T: st === 'T' ? 1 : 0 }, status: st };
+    });
 }
-$('sendAbsentBtn').onclick = () => {
-  const list = absentList();
-  if (!list.length) return toast(t('noAbsent'));
-  state.queueObjs = list;
-  state.queueDone = new Set();
-  state.lastWa = 0;
-  openModal(`📩 Parents of absent students (${list.length})`, '');
-  renderQueue();
-};
-function renderQueue() {
-  const list = state.queueObjs || [];
-  const next = list.find(s => !state.queueDone.has(s.id));
-  const remaining = state.lastWa + COOLDOWN_MS - Date.now();
-  clearTimeout(state.cooldown);
-  if (next && remaining > 0) state.cooldown = setTimeout(renderQueue, remaining + 50);
-  const label = !next ? '✅ All messages sent' : remaining > 0 ? `Wait ${Math.ceil(remaining / 1000)} sec...` : `▶ Next: ${next.name}`;
-  $('modalBody').innerHTML = `
-    <p class="hint">Each click opens WhatsApp with the message ready. Press Send there.</p>
-    <div class="actions" style="margin:10px 0">
-      <button class="btn b-wa" id="queueNext" ${(!next || remaining > 0) ? 'disabled' : ''}>${label}</button>
+function absentRows() {
+  // Absent students کی فہرست: ہر بچے کی آج کی حالت کے ساتھ (شائع شدہ بچے ہٹ جائیں گے)
+  const pub = state.pubAlerts;
+  return absentList().filter(x => !pub.has(x.s.id));
+}
+$('showAbsentBtn').onclick = renderAbsentModal;
+function absentKindLabel(st) {
+  return st === 'A' ? '❌ غیر حاضر / Absent' : st === 'L' ? '🌴 چھٹی / Leave' : '⏰ لیٹ / Late';
+}
+function renderAbsentModal() {
+  const rows = absentRows();
+  state.absChk = state.absChk || new Set();
+  openModal(`🚫 Absent / Leave / Late (${rows.length}) — تمام کلاسیں: ${$('classPick').value === 'all' ? 'ہاں' : 'نہیں'}`, `
+    <div class="row2">
+      <button class="btn b-dark sm" id="absAll">✔ سب چنیں</button>
+      <button class="btn b-dark sm" id="absNone">✖ ہٹائیں</button>
+      <span class="hint">منتخب: <b id="absCnt">${[...state.absChk].filter(id => rows.some(r => r.s.id === id)).length}</b> / ${rows.length}</span>
     </div>
-    <table>
-      <tr><th>#</th><th>Name</th><th>Mobile</th><th>Status</th><th>✔</th></tr>
-      ${list.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.mobile)}</td>
-        <td>${statusLabelOf(state.att.get(s.id))}</td><td>${state.queueDone.has(s.id) ? '✅' : ''}</td></tr>`).join('')}
-    </table>`;
-  const btn = $('queueNext');
-  if (btn && next) btn.onclick = () => {
-    state.lastWa = Date.now();
-    state.queueDone.add(next.id);
-    if (!isValidMobile(next.mobile)) { toast(`${next.name}: invalid mobile`, true); renderQueue(); return; }
-    sendMessage(next, 'wa');
-    renderQueue();
+    ${rows.length ? `<div class="tw"><table>
+      <tr><th>✔</th><th>#</th><th>Name</th><th>Class</th><th>Status</th><th>Mobile</th></tr>
+      ${rows.map((x, i) => `<tr>
+        <td><input type="checkbox" data-abschk="${x.s.id}" ${state.absChk.has(x.s.id) ? 'checked' : ''} style="width:18px;height:18px"></td>
+        <td>${i + 1}</td><td><b>${esc(x.s.name)}</b></td>
+        <td>${esc(classNameOf(x.s.class_id))}${sectionName(x.s.section) ? ' · ' + sectionName(x.s.section) : ''}</td>
+        <td>${absentKindLabel(x.status)}</td>
+        <td>${esc(x.s.mobile)}</td>
+      </tr>`).join('')}
+    </table></div>` : `<p>${t('noAbsent')}</p>`}
+    <div class="actions" style="margin-top:10px">
+      <button class="btn b-wa" id="absWa">📲 WhatsApp (منتخب)</button>
+      <button class="btn b-sms" id="absSms">📱 SMS (منتخب)</button>
+      <button class="btn b-publish" id="absPub">📢 شائع کریں (منتخب)</button>
+    </div>`);
+  const sel = () => rows.filter(x => state.absChk.has(x.s.id));
+  const cnt = () => { const el = $('absCnt'); if (el) el.textContent = sel().length; };
+  $('absAll').onclick = () => { rows.forEach(x => state.absChk.add(x.s.id)); renderAbsentModal(); };
+  $('absNone').onclick = () => { state.absChk.clear(); renderAbsentModal(); };
+  document.querySelectorAll('[data-abschk]').forEach(c => c.onchange = () => {
+    const id = Number(c.dataset.abschk);
+    c.checked ? state.absChk.add(id) : state.absChk.delete(id);
+    cnt();
+  });
+  $('absWa').onclick = () => absSend(sel(), 'wa');
+  $('absSms').onclick = () => absSend(sel(), 'sms');
+  $('absPub').onclick = () => {
+    const list = sel();
+    if (!list.length) return toast('پہلے طلباء منتخب کریں', true);
+    // تفصیلی پیغام کے لیے ایک جیسی شکل: days = 1 (آج کی حالت)
+    closeModal();
+    openPublish(list);
   };
 }
-$('modalBody').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  const d = b.dataset;
-  if (d.mwa || d.msms) {
-    const s = state.students.find(x => x.id === Number(d.mwa || d.msms));
-    if (s) sendMessage(s, d.mwa ? 'wa' : 'sms');
-    return;
-  }
-  if (d.present) { setStatus(Number(d.present), 'P').then(renderAbsentModal); return; }
-  if (d.rwa !== undefined || d.rsms !== undefined) {
-    const x = repRows[Number(d.rwa !== undefined ? d.rwa : d.rsms)];
-    if (x) sendRaw(x.s, d.rwa !== undefined ? 'wa' : 'sms', reportText(x, repKind, repStart, repEnd));
-  }
-});
+// ایک ایک کر کے بھیجنا (ہر کلک پر ایک، 10 سیکنڈ وقفہ)
+function absSend(list, channel) {
+  if (!list.length) return toast('پہلے طلباء منتخب کریں', true);
+  state.queueObjs = list.map(x => x.s);
+  state.queueDone = new Set();
+  state.lastWa = 0;
+  state.absChannel = channel;
+  openModal(`📨 ${channel === 'wa' ? 'WhatsApp' : 'SMS'} (${list.length})`, '');
+  renderAbsQueue(list);
+}
+function renderAbsQueue(list) {
+  const next = list.find(x => !state.queueDone.has(x.s.id));
+  const remaining = state.lastWa + COOLDOWN_MS - Date.now();
+  clearTimeout(state.cooldown);
+  if (next && remaining > 0) state.cooldown = setTimeout(() => renderAbsQueue(list), remaining + 50);
+  const label = !next ? '✅ All messages sent' : remaining > 0 ? `Wait ${Math.ceil(remaining / 1000)} sec...` : `▶ Next: ${next.s.name}`;
+  $('modalBody').innerHTML = `
+    <p class="hint">ہر کلک پر ایک بچے کا پیغام کھلے گا۔ Send دبائیں۔ 10 سیکنڈ کا وقفہ۔</p>
+    <div class="actions" style="margin:10px 0">
+      <button class="btn ${state.absChannel === 'wa' ? 'b-wa' : 'b-sms'}" id="absNext" ${(!next || remaining > 0) ? 'disabled' : ''}>${label}</button>
+    </div>`;
+  const btn = $('absNext');
+  if (btn && next) btn.onclick = () => {
+    state.lastWa = Date.now();
+    state.queueDone.add(next.s.id);
+    const d = next;
+    sendRaw(d.s, state.absChannel, autoAlertText(d, state.msgLang));
+    renderAbsQueue(list);
+  };
+}
+
+$('sendAbsentBtn').onclick = () => {
+  const list = absentRows();
+  if (!list.length) return toast(t('noAbsent'));
+  state.absChk = new Set(list.map(x => x.s.id));
+  renderAbsentModal();
+};
 
 async function fetchRange(start, end) {
   const ids = state.students.map(s => s.id);

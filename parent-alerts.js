@@ -1,107 +1,110 @@
 /* والد کی ایپ: ایڈمن کا شائع شدہ حاضری پیغام
+   - ایک بار دکھے، اگلی بار ایپ کھولنے پر خودکار غائب
+   - فوری بند کرنے کا ✖ بٹن
    - موبائل اور ونڈو دونوں کے لیے ریسپانسیو
-   - دیکھنے کے بعد خودکار طور پر غائب
-   parent.html کے sb، state، esc، fd، iso استعمال کرتی ہے */
+   parent.html کے sb، state، esc، fd، iso، beep استعمال کرتی ہے */
 (function () {
   const SEEN_KEY = 'pSeenAlerts';
-  let rows = [];
-  let timers = new Map();
+  const active = new Map(); // اس سیشن میں دکھائے جانے والے پیغامات
 
   const getSeen = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (e) { return []; } };
   const setSeen = a => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(a.slice(-300))); } catch (e) {} };
 
   const css = document.createElement('style');
   css.textContent = `
-    #alertBanner{background:linear-gradient(135deg,#fff1f2,#ffe4e6);border:2px solid #e11d48;border-radius:18px;padding:12px;margin-bottom:14px;box-shadow:0 10px 26px rgba(225,29,72,.18);box-sizing:border-box;width:100%}
-    #alertBanner h3{margin:0 0 10px;color:#9f1239;font-size:17px}
-    #alertBanner .ac-grid{display:grid;grid-template-columns:1fr;gap:10px}
-    #alertBanner .ac{background:#fff;border-radius:14px;padding:12px;border-inline-start:6px solid #e11d48;min-width:0;transition:opacity .4s,transform .4s}
-    #alertBanner .ac-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-    #alertBanner .ac-kind{font-weight:800;color:#be123c;font-size:15px;word-break:break-word}
-    #alertBanner .ac-date{font-size:12px;color:#64748b;white-space:nowrap}
-    #alertBanner .ac-msg{white-space:pre-wrap;word-break:break-word;line-height:1.9;font-size:15px;color:#0f172a}
-    #alertBanner .ac-x{border:none;background:#e2e8f0;border-radius:10px;padding:4px 10px;cursor:pointer;font-weight:700;font-size:12px}
+    #alertBanner{width:100%;margin-bottom:14px;padding:12px;border-radius:20px;box-sizing:border-box;
+      background:linear-gradient(135deg,#fdf2f8,#eef2ff,#ecfeff);background-size:200% 200%;
+      animation:ab-bg 8s ease infinite;border:2px solid #a78bfa;box-shadow:0 12px 28px rgba(124,58,237,.18)}
+    @keyframes ab-bg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    .ab-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+    .ab-head h3{margin:0;font-size:17px;color:#4c1d95}
+    .ab-bell{display:inline-block;font-size:22px;animation:ac-ring 1.2s ease-in-out 3}
+    @keyframes ac-ring{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(0)}}
+    .ac-grid{display:grid;grid-template-columns:1fr;gap:10px}
+    .ac{position:relative;background:#fff;border-radius:16px;padding:12px 12px 12px 14px;min-width:0;
+      border-inline-start:6px solid var(--c);box-shadow:0 6px 16px rgba(15,23,42,.08);animation:ac-in .5s ease both;transition:opacity .35s,transform .35s}
+    .ac.ac-out{opacity:0;transform:translateX(30px)}
+    @keyframes ac-in{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+    .ac-new{position:absolute;top:-9px;left:12px;background:var(--c);color:#fff;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;animation:ab-pulse 1.4s infinite}
+    @keyframes ab-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+    .ac-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:4px 0 8px;flex-wrap:wrap}
+    .ac-kind{font-weight:800;color:var(--c);font-size:15px;word-break:break-word;flex:1;min-width:0}
+    .ac-date{font-size:12px;color:#64748b;white-space:nowrap}
+    .ac-x{border:none;background:var(--c);color:#fff;border-radius:50%;width:30px;height:30px;cursor:pointer;font-weight:900;flex:none;font-size:14px}
+    .ac-msg{white-space:pre-wrap;word-break:break-word;line-height:1.9;font-size:15px;color:#0f172a}
     @media (min-width:700px){
-      #alertBanner .ac-grid{grid-template-columns:1fr 1fr}
-      #alertBanner .ac-msg{font-size:16px}
-      #alertBanner h3{font-size:19px}
+      .ac-grid{grid-template-columns:1fr 1fr}
+      .ac-msg{font-size:16px}
+      .ab-head h3{font-size:19px}
     }
   `;
   document.head.appendChild(css);
 
-  function kindText(r) {
-    const k = [];
-    if (Number(r.absent) > 0) k.push('غیر حاضر ' + r.absent + ' دن');
-    if (Number(r.leave) > 0) k.push('چھٹی ' + r.leave + ' دن');
-    if (Number(r.late) > 0) k.push('لیٹ ' + r.late + ' بار');
-    return k.join(' · ') || 'حاضری';
+  function kindOf(r) {
+    if (Number(r.absent) > 0) return { t: '❌ غیر حاضری ' + r.absent + ' دن', c: '#e11d48' };
+    if (Number(r.leave) > 0) return { t: '🌴 چھٹی ' + r.leave + ' دن', c: '#f59e0b' };
+    if (Number(r.late) > 0) return { t: '⏰ لیٹ ' + r.late + ' بار', c: '#8b5cf6' };
+    return { t: '📢 حاضری', c: '#0ea5e9' };
   }
 
-  function markSeen(id) {
-    const s = getSeen();
-    if (!s.includes(id)) { s.push(id); setSeen(s); }
-    const el = document.querySelector(`#alertBanner .ac[data-aid="${id}"]`);
-    if (el) {
-      el.style.opacity = '0';
-      el.style.transform = 'translateX(20px)';
-      setTimeout(() => {
-        el.remove();
-        const box = document.getElementById('alertBanner');
-        if (box && !box.querySelector('.ac')) box.remove();
-      }, 400);
-    }
-    if (timers.has(id)) { clearTimeout(timers.get(id)); timers.delete(id); }
+  function card(r) {
+    const k = kindOf(r);
+    return `<div class="ac" data-aid="${r.id}" style="--c:${k.c}">
+      <span class="ac-new">نیا</span>
+      <div class="ac-top">
+        <span class="ac-kind">${esc(k.t)}</span>
+        <span class="ac-date">${fd(r.alert_date)}</span>
+        <button class="ac-x" data-close="${r.id}" title="بند کریں">✖</button>
+      </div>
+      <div class="ac-msg">${esc(r.message)}</div>
+    </div>`;
   }
-
-  const io = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      const id = Number(en.target.dataset.aid);
-      if (en.isIntersecting) {
-        if (!timers.has(id)) timers.set(id, setTimeout(() => markSeen(id), 4000));
-      } else if (timers.has(id)) {
-        clearTimeout(timers.get(id)); timers.delete(id);
-      }
-    });
-  }, { threshold: 0.6 }) : null;
 
   function show() {
     const v = document.getElementById('view');
     if (!v) return;
-    const seen = getSeen();
-    const list = rows.filter(r => !seen.includes(r.id));
+    const list = [...active.values()].filter(r => r.student_id === state.cur);
     let box = document.getElementById('alertBanner');
     if (!list.length) { if (box) box.remove(); return; }
     if (!box) { box = document.createElement('div'); box.id = 'alertBanner'; }
-    box.innerHTML = `<h3>📢 اسکول کا پیغام</h3><div class="ac-grid">` +
-      list.map(r => `<div class="ac" data-aid="${r.id}">
-        <div class="ac-top">
-          <span class="ac-kind">${esc(kindText(r))}</span>
-          <span class="ac-date">${fd(r.alert_date)}</span>
-          <button class="ac-x" data-close="${r.id}">✖ دیکھ لیا</button>
-        </div>
-        <div class="ac-msg">${esc(r.message)}</div>
-      </div>`).join('') + `</div>`;
+    box.innerHTML = `<div class="ab-head"><span class="ab-bell">🔔</span><h3>نیا اسکول پیغام</h3></div>
+      <div class="ac-grid">${list.map(card).join('')}</div>`;
     if (v.firstChild !== box) v.prepend(box);
-    if (io) box.querySelectorAll('.ac').forEach(el => io.observe(el));
   }
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-close]');
-    if (b) markSeen(Number(b.dataset.close));
+    if (!b) return;
+    const id = Number(b.dataset.close);
+    const el = b.closest('.ac');
+    if (el) el.classList.add('ac-out');
+    setTimeout(() => { active.delete(id); show(); }, el ? 350 : 0);
   });
 
   async function fetchAlerts() {
     try {
-      if (!state || !state.cur || !state.me) { rows = []; show(); return; }
+      if (!state || !state.cur || !state.me) return;
       const from = iso(new Date(Date.now() - 7 * 864e5));
       const { data, error } = await sb.from('attendance_alerts')
         .select('*')
         .eq('student_id', state.cur)
         .gte('alert_date', from)
-        .order('alert_date', { ascending: false })
+        .order('id', { ascending: false })
         .limit(10);
-      if (error) return;
-      rows = data || [];
+      if (error || !data) return;
+      const seen = getSeen();
+      let added = false;
+      data.forEach(r => {
+        if (!seen.includes(r.id) && !active.has(r.id)) {
+          active.set(r.id, r);
+          seen.push(r.id);
+          added = true;
+        }
+      });
+      if (added) {
+        setSeen(seen);
+        try { beep(); } catch (e) {}
+      }
       show();
     } catch (e) { /* خاموشی سے نظرانداز */ }
   }

@@ -65,6 +65,9 @@ label{font-size:13px;color:var(--mut);font-weight:700}
 .hol{background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:16px;padding:10px 12px;margin-bottom:8px;box-shadow:0 5px 0 #f59e0b;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;color:#78350f}
 .item{border-inline-start:6px solid var(--acc,#6366f1);padding:11px 13px;background:var(--bg);border-radius:14px;margin-bottom:9px;box-shadow:0 3px 0 rgba(15,23,42,.06)}
 .item .t{font-weight:800}.item .d{font-size:12px;color:var(--mut)}
+.nh-x{border:none;background:#e11d48;color:#fff;border-radius:50%;width:30px;height:30px;cursor:pointer;font-weight:900;flex:none;font-size:13px;box-shadow:0 3px 0 #9f1239;font-family:inherit}
+.nh-x:active{transform:translateY(2px);box-shadow:none}
+.nh-out{opacity:0;transform:translateX(30px);transition:opacity .3s,transform .3s}
 .chip{display:inline-block;background:linear-gradient(135deg,#ddd6fe,#c4b5fd);color:#4c1d95;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;margin-inline-start:4px;box-shadow:0 2px 0 #a78bfa}
 .chip.open{background:linear-gradient(135deg,#fde68a,#fbbf24);color:#78350f}
 .chip.done{background:linear-gradient(135deg,#bbf7d0,#4ade80);color:#14532d}
@@ -218,7 +221,7 @@ const state = {
   me: null, students: [], cur: null, tab: 'home', data: { ...EMPTY }, month: null, badge: 0,
   rtypes: [], remKind: 'week', msgKind: 'message', msgLang: 'ur', presets: [], showPresets: false,
   msgText: '', presetId: null, recording: false, recMR: null, recChunks: [], recTimer: null, recStart: 0,
-  voiceBlob: null, voiceMime: '', voiceUrl: null
+  voiceBlob: null, voiceMime: '', voiceUrl: null, hiddenNotices: new Set()
 };
 const curStu = () => state.students.find(s => s.id === state.cur) || {};
 
@@ -311,11 +314,13 @@ async function loadStudents() {
 }
 async function loadData() {
   const id = state.cur, f = new Date(); f.setMonth(f.getMonth() - 5); f.setDate(1);
-  const [tm, hol, msgs] = await Promise.all([
+  const [tm, hol, msgs, hid] = await Promise.all([
     sb.rpc('parent_school_timing'),
     sb.from('public_holidays').select('name_ur,name_en,holiday_date').eq('active', true).gte('holiday_date', today()).order('holiday_date').limit(8),
-    sb.from('parent_messages').select('*').order('created_at', { ascending: false }).limit(100)
+    sb.from('parent_messages').select('*').order('created_at', { ascending: false }).limit(100),
+    state.me ? sb.from('notice_hidden').select('notice_id').eq('user_id', state.me.uid) : Promise.resolve({ data: [] })
   ]);
+  state.hiddenNotices = new Set(((hid && hid.data) || []).map(r => Number(r.notice_id)));
   const timing = (tm.data && tm.data[0]) || null;
   const holidays = hol.data || [];
   const myMsgs = msgs.data || [];
@@ -351,7 +356,15 @@ const typeLabel = code => {
   return code || '—';
 };
 const hwList = rows => rows.length ? rows.map(h => `<div class="item" style="--acc:#0ea5e9"><div class="t">${esc(h.subject)} <span class="chip">${fd(h.hw_date)}</span></div><div>${esc(h.task)}</div></div>`).join('') : `<p class="sub">${L('کوئی ہوم ورک نہیں', 'No homework')}</p>`;
-const annList = rows => rows.length ? rows.map(a => `<div class="item" style="--acc:#f43f5e"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div>${a.image_url ? `<img src="${esc(a.image_url)}" style="max-width:100%;border-radius:14px;margin-top:6px">` : ''}<div class="d">${fdt(a.created_at)}</div></div>`).join('') : `<p class="sub">${L('کوئی اعلان نہیں', 'No notices')}</p>`;
+
+/* اعلانات: وہ جو والد نے ہٹا دیے وہ نہیں دکھتے */
+const visibleAnn = () => (state.data.ann || []).filter(a => !state.hiddenNotices.has(Number(a.id)));
+const annList = rows => rows.length ? rows.map(a => `<div class="item" data-nid="${a.id}" style="--acc:#f43f5e">
+  <div class="row" style="flex-wrap:nowrap;align-items:flex-start">
+    <div style="min-width:0;flex:1"><div class="t">${esc(a.title)}</div><div>${esc(a.body || '')}</div>${a.image_url ? `<img src="${esc(a.image_url)}" style="max-width:100%;border-radius:14px;margin-top:6px">` : ''}<div class="d">${fdt(a.created_at)}</div></div>
+    <button class="nh-x" data-nhide="${a.id}" title="${L('ہٹائیں', 'Remove')}">✖</button>
+  </div></div>`).join('') : `<p class="sub">${L('کوئی اعلان نہیں', 'No notices')}</p>`;
+
 const remItem = r => `<div class="item" style="--acc:#ec4899">
   <div class="t"><b>${esc(typeLabel(r.category))}</b>${r.subject ? ` <span class="chip">📚 ${esc(r.subject)}</span>` : ''}</div>
   ${(r.detail || r.message_ur) ? `<div style="margin-top:4px">${esc(r.message_ur || r.detail)}</div>` : ''}
@@ -401,7 +414,7 @@ function rHome() {
   <div class="card c-red"><h3>🎉 ${L('آنے والی چھٹیاں', 'Upcoming holidays')}</h3>${holList(d.hol)}</div>
   <div class="card c-pink"><h3>📝 ${L('تازہ ریمارکس', 'Latest remarks')}</h3>${remList(d.rem)}</div>
   <div class="card c-blue"><h3>📚 ${L('تازہ ہوم ورک', 'Latest homework')}</h3>${hwList(d.hw.slice(0, 3))}</div>
-  <div class="card c-red"><h3>📢 ${L('تازہ اعلانات', 'Latest notices')}</h3>${annList(d.ann.slice(0, 3))}</div>`;
+  <div class="card c-red"><h3>📢 ${L('تازہ اعلانات', 'Latest notices')}</h3>${annList(visibleAnn().slice(0, 3))}</div>`;
 }
 
 function rAtt() {
@@ -517,7 +530,21 @@ function rRes() {
   }).join('');
   $('view').innerHTML = tabHead(TABS[5]) + (html || `<div class="card"><p class="sub">${L('ابھی کوئی رزلٹ جاری نہیں ہوا', 'No results yet')}</p></div>`);
 }
-function rAnn() { $('view').innerHTML = tabHead(TABS[6]) + `<div class="card c-red">${annList(state.data.ann)}</div>`; }
+
+function rAnn() { $('view').innerHTML = tabHead(TABS[6]) + `<div class="card c-red">${annList(visibleAnn())}</div>`; }
+
+/* اعلان ہٹانا: ✖ دبانے پر دیکھے جانے کا نشان محفوظ، اسکرین سے غائب */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-nhide]');
+  if (!b || !state.me) return;
+  const id = Number(b.dataset.nhide);
+  const card = b.closest('[data-nid]');
+  if (card) card.classList.add('nh-out');
+  const { error } = await sb.from('notice_hidden').upsert({ user_id: state.me.uid, notice_id: id });
+  if (error) { if (card) card.classList.remove('nh-out'); return toast(L('ہٹایا نہیں جا سکا: ', 'Could not remove: ') + error.message, true); }
+  state.hiddenNotices.add(id);
+  setTimeout(() => render(), 300);
+});
 
 /* ---------- ایڈمن کو پیغام: تیار شدہ پیغام، آواز، جوابات ---------- */
 function presetText(p) { return state.msgLang === 'en' ? (p.body_en || p.body_ur) : p.body_ur; }
@@ -570,7 +597,6 @@ function rMsg() {
     </div>`).join('') : `<p class="sub">${L('ابھی کوئی پیغام نہیں بھیجا', 'No messages sent yet')}</p>`}
   </div>`;
 
-  // ٹیب کی سادہ حالت کو برقرار رکھنا
   const body = $('msgBody');
   body.oninput = () => { state.msgText = body.value; $('msgCount').textContent = `${body.value.trim().length} ${L('حروف', 'characters')}`; };
   body.oninput();

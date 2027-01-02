@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL SUFFAH – مضامین کی نمبر بندی</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:#f3f5ff;margin:0;padding:12px 12px 40px;color:#0f172a;font-size:14px}
+.top{background:linear-gradient(135deg,#4c1d95,#7c3aed,#2563eb,#0891b2);color:#fff;border-radius:18px;padding:14px;margin-bottom:12px;text-align:center}
+.top h2{margin:0 0 8px;font-size:18px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 8px 22px rgba(15,23,42,.07);border:1px solid #e2e8f0;border-top:4px solid var(--acc,#6366f1)}
+h3{margin:0 0 8px;font-size:16px}
+.hint{font-size:12px;color:#64748b;margin:4px 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+label{font-size:12px;color:#64748b;font-weight:700}
+input,select{width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;background:#fff;font-family:inherit;margin-bottom:6px}
+.btn{border:none;color:#fff;padding:10px 14px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn:disabled{opacity:.5}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:10px}
+.b-add{background:linear-gradient(145deg,#22c55e,#15803d)}
+.b-save{background:linear-gradient(145deg,#3b82f6,#1d4ed8)}
+.b-edit{background:linear-gradient(145deg,#f59e0b,#b45309)}
+.b-del{background:linear-gradient(145deg,#ef4444,#991b1b)}
+.b-cancel{background:linear-gradient(145deg,#94a3b8,#475569)}
+.b-refresh{background:linear-gradient(145deg,#14b8a6,#0f766e)}
+.b-back{background:linear-gradient(145deg,#64748b,#1e293b)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #e2e8f0;padding:8px 6px;text-align:center;vertical-align:middle}
+th{color:#fff;background:linear-gradient(90deg,#6366f1,#8b5cf6)}
+.msg{font-weight:800;min-height:18px;margin:6px 0;color:#047857}
+.msg.err{color:#dc2626}
+.passbox{background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:10px;font-weight:800;color:#065f46;margin:6px 0}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#059669;color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:70;max-width:92vw;text-align:center}
+#toast.show{opacity:1}#toast.err{background:#dc2626}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-12px;background:linear-gradient(135deg,#6f42c1,#2563eb,#0dcaf0)}
+.lc{width:min(360px,92vw);display:grid;gap:10px;background:#fff;border-radius:20px;padding:22px}
+</style>
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+  <div class="lc">
+    <div style="text-align:center;font-weight:800;color:#4c1d95;font-size:18px">🏫 ایڈمن لاگ اِن</div>
+    <input id="lPhone" type="tel" placeholder="موبائل نمبر">
+    <input id="lPass" type="password" placeholder="پاس ورڈ">
+    <button class="btn b-save" id="lBtn">🔐 لاگ اِن</button>
+    <p id="lMsg" class="msg err"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="top">
+    <h2>📊 مضامین کی نمبر بندی / Subject Marks Configuration</h2>
+    <a class="btn b-back sm" href="exam.html" style="text-decoration:none">← امتحانات</a>
+  </div>
+
+  <div class="card" style="--acc:#6366f1">
+    <h3>🎯 امتحان، کلاس اور مضمون منتخب کریں</h3>
+    <div class="grid3">
+      <div><label>امتحان / Examination</label><select id="cExam"></select></div>
+      <div><label>کلاس / Class</label><select id="cClass"></select></div>
+      <div><label>مضمون / Subject</label><select id="cSubject"></select></div>
+    </div>
+    <div class="grid2">
+      <div><label>کل نمبر / Total marks</label><input id="cTotal" type="number" min="1" step="0.5" placeholder="مثلاً 100"></div>
+      <div><label>پاس فیصد / Passing %</label><input id="cPct" type="number" min="0" max="100" step="0.5"></div>
+    </div>
+    <div class="passbox">پاس نمبر (خودکار): <span id="cPass">—</span></div>
+    <div class="row" style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn b-save sm" id="cSave">💾 SAVE</button>
+      <button class="btn b-edit sm" id="cUpdate" hidden>✏️ UPDATE</button>
+      <button class="btn b-cancel sm" id="cCancel">CANCEL</button>
+      <button class="btn b-refresh sm" id="cReset">RESET</button>
+      <button class="btn b-add sm" id="cAddSubject">➕ ADD SUBJECT (نیا مضمون)</button>
+    </div>
+    <p id="cMsg" class="msg"></p>
+  </div>
+
+  <div class="card" style="--acc:#ec4899">
+    <h3>📋 محفوظ شدہ نمبر بندی</h3>
+    <div class="grid2">
+      <div><label>امتحان فلٹر</label><select id="fExam"></select></div>
+      <div><label>کلاس فلٹر</label><select id="fClass"></select></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="btn b-refresh sm" id="rRefresh">🔄 Refresh</button></div>
+    <div id="cfgList" class="tw"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="exam-config.js"></script>
+</body>
+</html>

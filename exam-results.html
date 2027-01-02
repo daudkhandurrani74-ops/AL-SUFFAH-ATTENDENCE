@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL SUFFAH – نتیجہ اور منظوری</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:#f3f5ff;margin:0;padding:12px 12px 40px;color:#0f172a;font-size:14px}
+.top{background:linear-gradient(135deg,#7c3aed,#4f46e5,#0891b2);color:#fff;border-radius:18px;padding:14px;margin-bottom:12px;text-align:center}
+.top h2{margin:0 0 8px;font-size:18px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 8px 22px rgba(15,23,42,.07);border:1px solid #e2e8f0;border-top:4px solid var(--acc,#7c3aed)}
+h3{margin:0 0 8px;font-size:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:640px){.grid3{grid-template-columns:1fr}}
+label{font-size:12px;color:#64748b;font-weight:700}
+select{width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;background:#fff;font-family:inherit;margin-bottom:6px}
+.btn{border:none;color:#fff;padding:10px 14px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn:disabled{opacity:.5}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:10px}
+.b-load{background:linear-gradient(145deg,#3b82f6,#1d4ed8)}
+.b-approve{background:linear-gradient(145deg,#22c55e,#15803d)}
+.b-publish{background:linear-gradient(145deg,#ec4899,#be185d)}
+.b-reopen{background:linear-gradient(145deg,#f59e0b,#b45309)}
+.b-back{background:linear-gradient(145deg,#64748b,#1e293b)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #e2e8f0;padding:8px 6px;text-align:center;vertical-align:middle}
+th{color:#fff;background:linear-gradient(90deg,#7c3aed,#4f46e5)}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;margin:2px}
+.c-pass{background:#d1fae5;color:#065f46}.c-fail{background:#fee2e2;color:#be123c}
+.c-draft{background:#fef3c7;color:#92400e}.c-ok{background:#dbeafe;color:#1e3a8a}.c-pub{background:#fce7f3;color:#9d174d}
+.info{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.msg{font-weight:800;min-height:18px;margin:6px 0;color:#047857}
+.msg.err{color:#dc2626}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#059669;color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:70;max-width:92vw;text-align:center}
+#toast.show{opacity:1}#toast.err{background:#dc2626}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-12px;background:linear-gradient(135deg,#6f42c1,#2563eb,#0dcaf0)}
+.lc{width:min(360px,92vw);display:grid;gap:10px;background:#fff;border-radius:20px;padding:22px}
+input{width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;font-family:inherit}
+</style>
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+  <div class="lc">
+    <div style="text-align:center;font-weight:800;color:#4c1d95;font-size:18px">🏫 ایڈمن لاگ اِن</div>
+    <input id="lPhone" type="tel" placeholder="موبائل نمبر">
+    <input id="lPass" type="password" placeholder="پاس ورڈ">
+    <button class="btn b-load" id="lBtn">🔐 لاگ اِن</button>
+    <p id="lMsg" class="msg err"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="top">
+    <h2>🏆 نتیجہ، منظوری اور اشاعت / Results & Publication</h2>
+    <div class="info">
+      <a class="btn b-back sm" href="exam.html" style="text-decoration:none">← امتحانات</a>
+      <button class="btn b-back sm" id="logout">Logout</button>
+    </div>
+  </div>
+
+  <div class="card" style="--acc:#7c3aed">
+    <h3>🎯 امتحان، کلاس اور مضمون (اختیاری)</h3>
+    <div class="grid3">
+      <div><label>امتحان</label><select id="rExam"></select></div>
+      <div><label>کلاس</label><select id="rClass"></select></div>
+      <div><label>مضمون (خالی = تمام)</label><select id="rSubject"></select></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn b-load sm" id="loadBtn">📥 دیکھیں</button></div>
+    <p id="rMsg" class="msg"></p>
+  </div>
+
+  <div class="card" style="--acc:#4f46e5">
+    <h3>📋 مضمون وار نمبر</h3>
+    <div id="marksBox" class="tw"></div>
+  </div>
+
+  <div class="card" style="--acc:#ec4899">
+    <h3>🏅 کلاس کا نتیجہ (فیصد اور گریڈ)</h3>
+    <div id="resBox" class="tw"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button class="btn b-approve" id="approveBtn">✅ منظور کریں / Approve</button>
+      <button class="btn b-reopen" id="reopenBtn">↩️ درستی کے لیے کھولیں / Reopen</button>
+      <button class="btn b-publish" id="publishBtn">📢 شائع کریں / Publish</button>
+    </div>
+    <p id="aMsg" class="msg"></p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://mjwnyvaofwyhrhkrmifz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_sXLOkuE5Bzpdx2HNQnzQ-Q_PFeiaVW4';
+const DOMAIN = '@suffah.com';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normalizePK = n => { let d = String(n || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '92' + d.slice(1); else if (d.length === 10 && d.startsWith('3')) d = '92' + d; return d; };
+const isValidMobile = n => /^92\d{10}$/.test(normalizePK(n));
+const grade = p => p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B' : p >= 60 ? 'C' : p >= 50 ? 'D' : 'F';
+
+let ME = null, EXAMS = [], CLASSES = [], SUBJECTS = [], CFGS = [], MARKS = [], STUDENTS = new Map(), RES = [];
+
+function toast(m, err = false) {
+  const el = $('toast'); el.textContent = m; el.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 3000);
+}
+
+$('lBtn').onclick = async () => {
+  $('lMsg').textContent = '';
+  const ph = normalizePK($('lPhone').value.trim());
+  if (!isValidMobile(ph)) return $('lMsg').textContent = 'موبائل نمبر درست نہیں';
+  const { error } = await sb.auth.signInWithPassword({ email: ph + DOMAIN, password: $('lPass').value });
+  if (error) $('lMsg').textContent = 'نمبر یا پاس ورڈ غلط ہے';
+};
+$('lPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('lBtn').click(); });
+$('logout').onclick = () => sb.auth.signOut();
+
+async function handle(session) {
+  if (!session) { $('login').hidden = false; $('app').hidden = true; return; }
+  ME = session.user;
+  const { data: isAdm } = await sb.rpc('has_role', { p_uid: ME.id, p_role: 'admin' });
+  if (!isAdm) { await sb.auth.signOut(); return toast('صرف ایڈمن کے لیے', true); }
+  $('login').hidden = true; $('app').hidden = false;
+  await loadBase();
+}
+
+async function loadBase() {
+  const [e, c, s] = await Promise.all([
+    sb.from('exams').select('id,name,exam_year,published').eq('archived', false).order('exam_year', { ascending: false }),
+    sb.from('classes').select('id,name,sort_order').order('sort_order'),
+    sb.from('subjects').select('id,name').order('name')
+  ]);
+  if (e.error || c.error || s.error) return toast((e.error || c.error || s.error).message, true);
+  EXAMS = e.data || []; CLASSES = c.data || []; SUBJECTS = s.data || [];
+  $('rExam').innerHTML = EXAMS.map(x => `<option value="${x.id}">${esc(x.name)} (${x.exam_year})</option>`).join('') || '<option value="">— کوئی امتحان نہیں —</option>';
+  $('rClass').innerHTML = CLASSES.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  $('rSubject').innerHTML = `<option value="all">تمام مضامین</option>` + SUBJECTS.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+}
+
+/* دیکھیں: جمع شدہ نمبر، فیصد اور گریڈ */
+$('loadBtn').onclick = async () => {
+  $('rMsg').textContent = '';
+  const exam_id = Number($('rExam').value), class_id = Number($('rClass').value);
+  if (!exam_id || !class_id) return $('rMsg').textContent = 'امتحان اور کلاس منتخب کریں';
+  const subj = $('rSubject').value;
+  let mq = sb.from('exam_marks').select('student_id,subject_id,obtained,status').eq('exam_id', exam_id).eq('class_id', class_id);
+  if (subj !== 'all') mq = mq.eq('subject_id', Number(subj));
+  const [m, cf, st, rs] = await Promise.all([
+    mq,
+    sb.from('exam_subject_config').select('subject_id,total_marks,passing_marks').eq('exam_id', exam_id).eq('class_id', class_id),
+    sb.from('students').select('id,name,admission_no').eq('class_id', class_id).eq('is_active', true).eq('status', 'active'),
+    sb.from('exam_results').select('*').eq('exam_id', exam_id).eq('class_id', class_id)
+  ]);
+  const err = m.error || cf.error || st.error || rs.error;
+  if (err) return $('rMsg').textContent = err.message;
+  MARKS = m.data || []; CFGS = cf.data || [];
+  STUDENTS = new Map((st.data || []).map(x => [x.id, x]));
+  RES = rs.data || [];
+  drawMarks(exam_id, class_id);
+  drawResults(exam_id, class_id);
+  updateButtons(exam_id, class_id);
+};
+
+function subjName(id) { const x = SUBJECTS.find(y => y.id === id); return x ? x.name : '—'; }
+
+function drawMarks() {
+  if (!MARKS.length) { $('marksBox').innerHTML = '<p style="color:#64748b">کوئی نمبر درج نہیں</p>'; return; }
+  const subs = [...new Set(MARKS.map(x => x.subject_id))];
+  const byKey = new Map(MARKS.map(x => [x.student_id + '|' + x.subject_id, x]));
+  const ids = [...new Set(MARKS.map(x => x.student_id))].sort((a, b) => Number(STUDENTS.get(a)?.admission_no) - Number(STUDENTS.get(b)?.admission_no));
+  $('marksBox').innerHTML = `<table><tr><th>ایڈمیشن</th><th>نام</th>${subs.map(s => `<th>${esc(subjName(s))}</th>`).join('')}</tr>
+    ${ids.map(sid => `<tr><td>${esc(STUDENTS.get(sid)?.admission_no || '')}</td><td style="text-align:start">${esc(STUDENTS.get(sid)?.name || '')}</td>
+      ${subs.map(s => { const m = byKey.get(sid + '|' + s); const c = CFGS.find(x => x.subject_id === s); const pass = m && c && m.obtained >= c.passing_marks;
+        return `<td style="${m ? (pass ? 'color:#047857' : 'color:#be123c') : ''}"><b>${m?.obtained ?? '—'}</b>${c ? `/${c.total_marks}` : ''}</td>`; }).join('')}
+    </tr>`).join('')}</table>`;
+}
+
+function drawResults() {
+  if (!RES.length) { $('resBox').innerHTML = '<p style="color:#64748b">ابھی کوئی جمع شدہ نتیجہ نہیں</p>'; return; }
+  const rows = [...RES].sort((a, b) => b.pct - a.pct);
+  $('resBox').innerHTML = `<table><tr><th>#</th><th>ایڈمیشن</th><th>نام</th><th>کل حاصل</th><th>کل نمبر</th><th>فیصد</th><th>گریڈ</th><th>نتیجہ</th></tr>
+    ${rows.map((r, i) => `<tr>
+      <td>${i + 1}</td><td>${esc(STUDENTS.get(r.student_id)?.admission_no || '')}</td>
+      <td style="text-align:start"><b>${esc(STUDENTS.get(r.student_id)?.name || '')}</b></td>
+      <td>${r.obtained}</td><td>${r.total}</td><td><b>${r.pct}%</b></td><td><b>${grade(r.pct)}</b></td>
+      <td><span class="chip ${r.all_passed ? 'c-pass' : 'c-fail'}">${r.all_passed ? 'پاس' : 'فیل'}</span></td>
+    </tr>`).join('')}</table>`;
+}
+
+/* حالت کے مطابق بٹن */
+async function updateButtons(exam_id, class_id) {
+  const { data: ex } = await sb.from('exams').select('published').eq('id', exam_id).maybeSingle();
+  const submitted = MARKS.some(x => x.status === 'submitted');
+  const allSubmitted = MARKS.length > 0 && MARKS.every(x => x.status === 'submitted');
+  const { data: ap } = await sb.from('exam_approvals').select('action').eq('exam_id', exam_id).eq('class_id', class_id).order('id', { ascending: false }).limit(1);
+  const last = ap && ap[0] ? ap[0].action : null;
+  $('approveBtn').disabled = !(allSubmitted && last !== 'approve');
+  $('reopenBtn').disabled = !(last === 'approve' && !(ex && ex.published));
+  $('publishBtn').disabled = !(last === 'approve' && !(ex && ex.published));
+  $('aMsg').textContent = !submitted ? 'نمبر ابھی جمع نہیں ہوئے' : last === 'approve' ? (ex?.published ? '📢 یہ نتیجہ شائع ہو چکا ہے' : '✅ منظور شدہ؛ اب شائع کر سکتے ہیں') : '';
+}
+
+async function log(exam_id, class_id, action) {
+  await sb.from('exam_approvals').insert({ exam_id, class_id, subject_id: SUBJECTS[0]?.id, action, by_user: ME.id });
+}
+
+$('approveBtn').onclick = async () => {
+  const exam_id = Number($('rExam').value), class_id = Number($('rClass').value);
+  if (!confirm('یہ نتیجہ منظور کریں؟ منظوری کے بعد نمبروں میں تبدیلی صرف درستی کھولنے سے ہوگی۔')) return;
+  await log(exam_id, class_id, 'approve');
+  toast('✅ منظور ہو گیا'); $('loadBtn').click();
+};
+$('reopenBtn').onclick = async () => {
+  const exam_id = Number($('rExam').value), class_id = Number($('rClass').value);
+  if (!confirm('درستی کے لیے کھولیں؟ منظوری ختم ہو جائے گی۔')) return;
+  await log(exam_id, class_id, 'reopen');
+  toast('↩️ درستی کے لیے کھل گیا'); $('loadBtn').click();
+};
+$('publishBtn').onclick = async () => {
+  const exam_id = Number($('rExam').value), class_id = Number($('rClass').value);
+  if (!confirm('یہ نتیجہ والدین کی ایپ میں شائع کریں؟')) return;
+  const { error } = await sb.from('exams').update({ published: true, published_at: new Date().toISOString() }).eq('id', exam_id);
+  if (error) return toast(error.message, true);
+  await log(exam_id, class_id, 'publish');
+  toast('📢 شائع ہو گیا'); $('loadBtn').click();
+};
+
+sb.auth.getSession().then(({ data }) => handle(data.session));
+sb.auth.onAuthStateChange((_e, s) => handle(s));
+</script>
+</body>
+</html>

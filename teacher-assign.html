@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL SUFFAH – ٹیچر کو مضمون تفویض</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:#f3f5ff;margin:0;padding:12px 12px 40px;color:#0f172a;font-size:14px}
+.top{background:linear-gradient(135deg,#047857,#0d9488,#0891b2);color:#fff;border-radius:18px;padding:14px;margin-bottom:12px;text-align:center}
+.top h2{margin:0 0 8px;font-size:18px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 8px 22px rgba(15,23,42,.07);border:1px solid #e2e8f0;border-top:4px solid var(--acc,#10b981)}
+h3{margin:0 0 8px;font-size:16px}
+.hint{font-size:12px;color:#64748b;margin:4px 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+label{font-size:12px;color:#64748b;font-weight:700}
+input,select{width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;background:#fff;font-family:inherit;margin-bottom:6px}
+.btn{border:none;color:#fff;padding:10px 14px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:10px}
+.b-add{background:linear-gradient(145deg,#22c55e,#15803d)}
+.b-save{background:linear-gradient(145deg,#3b82f6,#1d4ed8)}
+.b-del{background:linear-gradient(145deg,#ef4444,#991b1b)}
+.b-cancel{background:linear-gradient(145deg,#94a3b8,#475569)}
+.b-refresh{background:linear-gradient(145deg,#14b8a6,#0f766e)}
+.b-back{background:linear-gradient(145deg,#64748b,#1e293b)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #e2e8f0;padding:8px 6px;text-align:center;vertical-align:middle}
+th{color:#fff;background:linear-gradient(90deg,#10b981,#0d9488)}
+.msg{font-weight:800;min-height:18px;margin:6px 0;color:#047857}
+.msg.err{color:#dc2626}
+.chip{display:inline-block;background:#d1fae5;color:#065f46;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;margin:2px}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#059669;color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:70;max-width:92vw;text-align:center}
+#toast.show{opacity:1}#toast.err{background:#dc2626}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-12px;background:linear-gradient(135deg,#6f42c1,#2563eb,#0dcaf0)}
+.lc{width:min(360px,92vw);display:grid;gap:10px;background:#fff;border-radius:20px;padding:22px}
+</style>
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+  <div class="lc">
+    <div style="text-align:center;font-weight:800;color:#4c1d95;font-size:18px">🏫 ایڈمن لاگ اِن</div>
+    <input id="lPhone" type="tel" placeholder="موبائل نمبر">
+    <input id="lPass" type="password" placeholder="پاس ورڈ">
+    <button class="btn b-save" id="lBtn">🔐 لاگ اِن</button>
+    <p id="lMsg" class="msg err"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="top">
+    <h2>👩‍🏫 ٹیچر کو مضمون تفویض / Teacher Subject Assignment</h2>
+    <a class="btn b-back sm" href="exam.html" style="text-decoration:none">← امتحانات</a>
+  </div>
+
+  <div class="card" style="--acc:#10b981">
+    <h3>➕ نیا تفویض</h3>
+    <div class="grid3">
+      <div><label>ٹیچر / Teacher</label><select id="aTeacher"></select></div>
+      <div><label>کلاس / Class</label><select id="aClass"></select></div>
+      <div><label>مضمون / Subject</label><select id="aSubject"></select></div>
+    </div>
+    <div class="row" style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn b-add sm" id="aSave">💾 SAVE</button>
+      <button class="btn b-cancel sm" id="aReset">RESET</button>
+    </div>
+    <p id="aMsg" class="msg"></p>
+  </div>
+
+  <div class="card" style="--acc:#0d9488">
+    <h3>📋 ٹیچر کے مضامین</h3>
+    <div class="grid2">
+      <div><label>ٹیچر فلٹر</label><select id="fTeacher"></select></div>
+      <div><label>کلاس فلٹر</label><select id="fClass"></select></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="btn b-refresh sm" id="rRefresh">🔄 Refresh</button></div>
+    <div id="taList" class="tw"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://mjwnyvaofwyhrhkrmifz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_sXLOkuE5Bzpdx2HNQnzQ-Q_PFeiaVW4';
+const DOMAIN = '@suffah.com';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normalizePK = n => { let d = String(n || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '92' + d.slice(1); else if (d.length === 10 && d.startsWith('3')) d = '92' + d; return d; };
+const isValidMobile = n => /^92\d{10}$/.test(normalizePK(n));
+
+let TEACHERS = [], CLASSES = [], SUBJECTS = [], ASSIGN = [];
+
+function toast(m, err = false) {
+  const el = $('toast'); el.textContent = m; el.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 3000);
+}
+
+$('lBtn').onclick = async () => {
+  $('lMsg').textContent = '';
+  const ph = normalizePK($('lPhone').value.trim());
+  if (!isValidMobile(ph)) return $('lMsg').textContent = 'موبائل نمبر درست نہیں';
+  const { error } = await sb.auth.signInWithPassword({ email: ph + DOMAIN, password: $('lPass').value });
+  if (error) $('lMsg').textContent = 'نمبر یا پاس ورڈ غلط ہے';
+};
+$('lPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('lBtn').click(); });
+
+async function handle(session) {
+  if (!session) { $('login').hidden = false; $('app').hidden = true; return; }
+  const { data: isAdm } = await sb.rpc('has_role', { p_uid: session.user.id, p_role: 'admin' });
+  if (!isAdm) { await sb.auth.signOut(); return toast('صرف ایڈمن کے لیے', true); }
+  $('login').hidden = true; $('app').hidden = false;
+  await loadBase();
+}
+
+/* ٹیچر وہ ہیں جن کے roles میں teacher ہو، یا role = teacher */
+async function loadBase() {
+  const [a, b, t, s, c] = await Promise.all([
+    sb.from('user_profiles').select('user_id,full_name,phone,role,roles,is_active').eq('role', 'teacher'),
+    sb.from('user_profiles').select('user_id,full_name,phone,role,roles,is_active').contains('roles', ['teacher']),
+    sb.from('classes').select('id,name,sort_order').order('sort_order'),
+    sb.from('subjects').select('id,name').eq('active', true).order('name'),
+    sb.from('teacher_assignments').select('*').order('id', { ascending: false })
+  ]);
+  const err = a.error || b.error || t.error || s.error || c.error;
+  if (err) return toast(err.message, true);
+  const map = new Map();
+  [...(a.data || []), ...(b.data || [])].forEach(x => { if (x.is_active) map.set(x.user_id, x); });
+  TEACHERS = [...map.values()].sort((x, y) => String(x.full_name || x.phone).localeCompare(String(y.full_name || y.phone)));
+  CLASSES = t.data || [];
+  SUBJECTS = s.data || [];
+  ASSIGN = c.data || [];
+  fillSelects();
+  drawAssign();
+}
+
+function tName(uid) { const x = TEACHERS.find(y => y.user_id === uid); return x ? (x.full_name || x.phone) : '—'; }
+function cName(id) { const x = CLASSES.find(y => y.id === id); return x ? x.name : '—'; }
+function sName(id) { const x = SUBJECTS.find(y => y.id === id); return x ? x.name : '—'; }
+
+function fillSelects() {
+  const tOpts = TEACHERS.map(x => `<option value="${esc(x.user_id)}">${esc(x.full_name || x.phone)}</option>`).join('');
+  const cOpts = CLASSES.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  const sOpts = SUBJECTS.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  $('aTeacher').innerHTML = tOpts || `<option value="">— کوئی ٹیچر نہیں —</option>`;
+  $('aClass').innerHTML = cOpts;
+  $('aSubject').innerHTML = sOpts || `<option value="">— کوئی مضمون نہیں —</option>`;
+  $('fTeacher').innerHTML = `<option value="all">تمام ٹیچرز</option>` + tOpts;
+  $('fClass').innerHTML = `<option value="all">تمام کلاسیں</option>` + cOpts;
+}
+
+/* SAVE: ڈپلیکیٹ روکیں، پھر محفوظ کریں */
+$('aSave').onclick = async () => {
+  const uid = $('aTeacher').value, class_id = Number($('aClass').value), subject_id = Number($('aSubject').value);
+  if (!uid) return $('aMsg').textContent = 'ٹیچر منتخب کریں';
+  if (!class_id) return $('aMsg').textContent = 'کلاس منتخب کریں';
+  if (!subject_id) return $('aMsg').textContent = 'مضمون منتخب کریں';
+  const dup = ASSIGN.find(x => x.user_id === uid && x.class_id === class_id && x.subject_id === subject_id);
+  if (dup) return $('aMsg').textContent = 'Duplicate record: یہ ٹیچر اس کلاس میں یہ مضمون پہلے سے پڑھاتا ہے';
+  const { error } = await sb.from('teacher_assignments').insert({ user_id: uid, class_id, subject_id });
+  if (error) return $('aMsg').textContent = error.message;
+  toast('✅ Successfully Saved');
+  $('aMsg').textContent = '';
+  loadBase();
+};
+$('aReset').onclick = () => { $('aMsg').textContent = ''; $('aTeacher').selectedIndex = 0; $('aClass').selectedIndex = 0; $('aSubject').selectedIndex = 0; };
+
+/* فہرست */
+function drawAssign() {
+  const ft = $('fTeacher').value, fc = $('fClass').value;
+  const list = ASSIGN.filter(x => (ft === 'all' || x.user_id === ft) && (fc === 'all' || String(x.class_id) === fc));
+  $('taList').innerHTML = list.length ? `<table>
+    <tr><th>#</th><th>ٹیچر</th><th>کلاس</th><th>مضمون</th><th>عمل</th></tr>
+    ${list.map((x, i) => `<tr>
+      <td>${i + 1}</td>
+      <td><b>${esc(tName(x.user_id))}</b></td>
+      <td>${esc(cName(x.class_id))}</td>
+      <td>${esc(sName(x.subject_id))}</td>
+      <td><button class="btn sm b-del" data-id="${x.id}">🗑️ Delete</button></td>
+    </tr>`).join('')}
+  </table>` : '<p class="hint">کوئی تفویض نہیں ملی</p>';
+}
+$('fTeacher').onchange = drawAssign;
+$('fClass').onchange = drawAssign;
+$('rRefresh').onclick = loadBase;
+
+$('taList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  const x = ASSIGN.find(y => String(y.id) === b.dataset.id); if (!x) return;
+  if (!confirm(`"${tName(x.user_id)}" سے ${cName(x.class_id)} کا "${sName(x.subject_id)}" ہٹائیں؟`)) return;
+  const { error } = await sb.from('teacher_assignments').delete().eq('id', x.id);
+  if (error) return toast(error.message, true);
+  toast('🗑️ Successfully Deleted'); loadBase();
+});
+
+sb.auth.getSession().then(({ data }) => handle(data.session));
+sb.auth.onAuthStateChange((_e, s) => handle(s));
+</script>
+</body>
+</html>

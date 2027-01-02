@@ -1,4 +1,6 @@
-/* مضامین کی کلاس وار نمبر بندی (صرف ایڈمن) */
+/* مضامین کی کلاس وار نمبر بندی (صرف ایڈمن)
+   - امتحان کی فہرست خالی ہو تو خودکار امتحان بنتا ہے
+   - امتحان نہ ہو تو واضح پیغام اور امتحانات کا لنک */
 const SUPABASE_URL = 'https://mjwnyvaofwyhrhkrmifz.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_sXLOkuE5Bzpdx2HNQnzQ-Q_PFeiaVW4';
 const DOMAIN = '@suffah.com';
@@ -16,7 +18,7 @@ function toast(m, err = false) {
   clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 3000);
 }
 
-/* لاگ اِن اور ایڈمن کی جانچ */
+/* لاگ اِن */
 $('lBtn').onclick = async () => {
   $('lMsg').textContent = '';
   const ph = normalizePK($('lPhone').value.trim());
@@ -31,32 +33,53 @@ async function handle(session) {
   const { data: isAdm } = await sb.rpc('has_role', { p_uid: session.user.id, p_role: 'admin' });
   if (!isAdm) { await sb.auth.signOut(); return toast('صرف ایڈمن کے لیے', true); }
   $('login').hidden = true; $('app').hidden = false;
+  await ensureDefaultExam();
   await loadBase();
+}
+
+/* امتحان نہ ہو تو ایک ڈیفالٹ امتحان خودکار بنائیں */
+async function ensureDefaultExam() {
+  const { count, error } = await sb.from('exams').select('id', { count: 'exact', head: true }).eq('archived', false);
+  if (error || (count || 0) > 0) return;
+  const { data: types } = await sb.from('exam_types').select('id,name').eq('active', true).order('sort_order').limit(1);
+  if (!types || !types.length) return;
+  const year = new Date().getFullYear();
+  await sb.from('exams').insert({
+    name: 'Default Examination ' + year,
+    exam_type_id: types[0].id,
+    session: year + '-' + (year + 1),
+    exam_year: year,
+    passing_pct: 33,
+    status: 'active'
+  });
 }
 
 /* بنیادی ڈیٹا */
 async function loadBase() {
   const [e, c, s] = await Promise.all([
-    sb.from('exams').select('id,name,exam_year,archived').order('exam_year', { ascending: false }).order('name'),
+    sb.from('exams').select('id,name,exam_year,archived').eq('archived', false).order('exam_year', { ascending: false }).order('name'),
     sb.from('classes').select('id,name,sort_order').order('sort_order'),
     sb.from('subjects').select('id,name,active').eq('active', true).order('name')
   ]);
   if (e.error || c.error || s.error) return toast((e.error || c.error || s.error).message, true);
-  EXAMS = (e.data || []).filter(x => !x.archived);
+  EXAMS = e.data || [];
   CLASSES = c.data || [];
   SUBJECTS = s.data || [];
   fillSelects();
   await loadConfigs();
 }
+
 function fillSelects() {
   const exOpts = EXAMS.map(x => `<option value="${x.id}">${esc(x.name)} (${x.exam_year})</option>`).join('');
   const clOpts = CLASSES.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
   const suOpts = SUBJECTS.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
-  const cx = $('cExam').value, cc = $('cClass').value, cs = $('cSubject').value;
-  $('cExam').innerHTML = exOpts; $('cClass').innerHTML = clOpts; $('cSubject').innerHTML = suOpts;
-  if (cx) $('cExam').value = cx; if (cc) $('cClass').value = cc; if (cs) $('cSubject').value = cs;
+  $('cExam').innerHTML = exOpts || `<option value="">— کوئی امتحان نہیں —</option>`;
+  $('cClass').innerHTML = clOpts;
+  $('cSubject').innerHTML = suOpts || `<option value="">— کوئی مضمون نہیں —</option>`;
   $('fExam').innerHTML = `<option value="all">تمام امتحانات</option>` + exOpts;
   $('fClass').innerHTML = `<option value="all">تمام کلاسیں</option>` + clOpts;
+  $('cExamHint').textContent = EXAMS.length ? '' : 'کوئی امتحان نہیں ملا۔ پہلے امتحان بنائیں۔';
+  $('cExamHint').innerHTML = EXAMS.length ? '' : 'کوئی امتحان نہیں ملا۔ <a href="exam.html" style="color:#be185d;font-weight:800">📝 امتحان بنانے کے لیے یہاں دبائیں</a>';
 }
 
 /* پاس نمبر خودکار */
@@ -67,7 +90,7 @@ function updPass() {
 $('cTotal').oninput = updPass;
 $('cPct').oninput = updPass;
 
-/* ADD SUBJECT: نیا مضمون (ڈپلیکیٹ روکتا ہے) */
+/* نیا مضمون */
 $('cAddSubject').onclick = async () => {
   const name = (prompt('نئے مضمون کا نام / Subject name') || '').trim().replace(/\s+/g, ' ');
   if (!name) return;
@@ -91,8 +114,10 @@ $('cReset').onclick = () => { clearForm(); $('cExam').selectedIndex = 0; $('cCla
 $('cSave').onclick = async () => {
   const exam_id = Number($('cExam').value), class_id = Number($('cClass').value), subject_id = Number($('cSubject').value);
   const total = Number($('cTotal').value), pct = Number($('cPct').value);
-  if (!exam_id || !class_id || !subject_id) return $('cMsg').textContent = 'Missing information: امتحان، کلاس اور مضمون منتخب کریں';
-  if (!(total > 0)) return $('cMsg').textContent = 'Missing information: کل نمبر لکھیں (0 سے زیادہ)';
+  if (!exam_id) return $('cMsg').textContent = 'امتحان منتخب کریں (اگر فہرست خالی ہو تو اوپر دیا گیا لنک استعمال کریں)';
+  if (!class_id) return $('cMsg').textContent = 'کلاس منتخب کریں';
+  if (!subject_id) return $('cMsg').textContent = 'مضمون منتخب کریں';
+  if (!(total > 0)) return $('cMsg').textContent = 'کل نمبر لکھیں (0 سے زیادہ)';
   if (!(pct >= 0 && pct <= 100)) return $('cMsg').textContent = 'پاس فیصد 0 سے 100 کے درمیان ہو';
   const dup = CFGS.find(x => x.exam_id === exam_id && x.class_id === class_id && x.subject_id === subject_id);
   if (dup) return $('cMsg').textContent = 'Duplicate record: اس امتحان، کلاس اور مضمون کی نمبر بندی پہلے سے موجود ہے (Edit کریں)';
@@ -102,7 +127,7 @@ $('cSave').onclick = async () => {
   clearForm(); await loadConfigs();
 };
 
-/* UPDATE (پہلے پرانی قیمت دکھاتا ہے) */
+/* UPDATE */
 $('cUpdate').onclick = async () => {
   if (!EDIT_ID) return;
   const total = Number($('cTotal').value), pct = Number($('cPct').value);

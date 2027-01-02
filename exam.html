@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL SUFFAH – Examinations</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{font-family:Inter,'Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;background:#f3f5ff;margin:0;padding:12px 12px 40px;color:#0f172a;font-size:14px}
+.top{background:linear-gradient(135deg,#4c1d95,#7c3aed,#2563eb,#0891b2);color:#fff;border-radius:18px;padding:14px;margin-bottom:12px}
+.top h2{margin:0;font-size:18px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button{flex:1 1 auto;border:none;border-radius:14px;padding:11px 12px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit}
+.tabs button.off{opacity:.6}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 8px 22px rgba(15,23,42,.07);border:1px solid #e2e8f0;border-top:4px solid var(--acc,#6366f1)}
+h3{margin:0 0 8px;font-size:16px}
+.hint{font-size:12px;color:#64748b;margin:4px 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+label{font-size:12px;color:#64748b;font-weight:700}
+input,select,textarea{width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;background:#fff;font-family:inherit;margin-bottom:6px}
+textarea{min-height:60px;resize:vertical}
+.btn{border:none;color:#fff;padding:10px 14px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:10px}
+.b-add{background:linear-gradient(145deg,#22c55e,#15803d)}
+.b-save{background:linear-gradient(145deg,#3b82f6,#1d4ed8)}
+.b-edit{background:linear-gradient(145deg,#f59e0b,#b45309)}
+.b-del{background:linear-gradient(145deg,#ef4444,#991b1b)}
+.b-off{background:linear-gradient(145deg,#64748b,#1e293b)}
+.b-cancel{background:linear-gradient(145deg,#94a3b8,#475569)}
+.b-search{background:linear-gradient(145deg,#8b5cf6,#6d28d9)}
+.b-refresh{background:linear-gradient(145deg,#14b8a6,#0f766e)}
+.b-ok{background:linear-gradient(145deg,#10b981,#047857)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #e2e8f0;padding:8px 6px;text-align:center;vertical-align:middle}
+th{color:#fff;background:linear-gradient(90deg,#6366f1,#8b5cf6)}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.on-chip{background:#d1fae5;color:#047857}
+.off-chip{background:#fee2e2;color:#be123c}
+.arch-chip{background:#e2e8f0;color:#334155}
+.msg{font-weight:800;min-height:18px;margin:6px 0}
+.msg.err{color:#dc2626}.msg.ok{color:#047857}
+.addbig{width:100%;font-size:16px;padding:14px;margin-bottom:12px}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#059669;color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:70;max-width:92vw;text-align:center}
+#toast.show{opacity:1}#toast.err{background:#dc2626}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;margin:-12px;background:linear-gradient(135deg,#6f42c1,#2563eb,#0dcaf0)}
+.lc{width:min(360px,92vw);display:grid;gap:10px;background:#fff;border-radius:20px;padding:22px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:10px;z-index:50}
+.mbox{background:#fff;border-radius:18px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto}
+</style>
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+  <div class="lc">
+    <div style="text-align:center;font-weight:800;color:#4c1d95;font-size:18px">🏫 ایڈمن لاگ اِن</div>
+    <input id="lPhone" type="tel" placeholder="موبائل نمبر">
+    <input id="lPass" type="password" placeholder="پاس ورڈ">
+    <button class="btn b-save" id="lBtn">🔐 لاگ اِن</button>
+    <p id="lMsg" class="msg err"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="top">
+    <h2>🏫 AL SUFFAH – امتحانات / Examinations</h2>
+    <div class="row">
+      <a class="btn b-off sm" href="index.html" style="text-decoration:none">← حاضری</a>
+      <button class="btn b-cancel sm" id="logout">Logout</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button id="tTypes" style="background:linear-gradient(145deg,#6366f1,#4f46e5)">🏷️ امتحانی اقسام</button>
+    <button id="tExams" class="off" style="background:linear-gradient(145deg,#ec4899,#be185d)">📝 امتحانات</button>
+  </div>
+
+  <!-- امتحانی اقسام -->
+  <section id="secTypes">
+    <div class="card" style="--acc:#6366f1">
+      <h3>🏷️ امتحانی اقسام</h3>
+      <button class="btn b-add addbig" id="addTypeBtn">➕ ADD EXAM TYPE / نئی قسم شامل کریں</button>
+      <div id="typeForm" hidden>
+        <label>قسم کا نام / Name</label>
+        <input id="tName" placeholder="مثلاً Unit Test">
+        <div class="row" style="justify-content:flex-end">
+          <button class="btn b-save sm" id="tSave">💾 Save</button>
+          <button class="btn b-cancel sm" id="tCancel">Cancel</button>
+        </div>
+        <p id="tMsg" class="msg"></p>
+      </div>
+      <div class="row">
+        <input id="tSearch" placeholder="🔍 تلاش / Search" style="width:auto;flex:1">
+        <button class="btn b-refresh sm" id="tRefresh">🔄 Refresh</button>
+      </div>
+      <div id="typeList" class="tw"></div>
+    </div>
+  </section>
+
+  <!-- امتحانات -->
+  <section id="secExams" hidden>
+    <div class="card" style="--acc:#ec4899">
+      <h3>📝 نیا امتحان / New examination</h3>
+      <button class="btn b-add addbig" id="addExamBtn">➕ ADD NEW EXAMINATION / نیا امتحان بنائیں</button>
+      <div id="examForm" hidden>
+        <input type="hidden" id="eId">
+        <div class="grid2">
+          <div><label>امتحان کا نام / Name</label><input id="eName" placeholder="مثلاً First Term 2027"></div>
+          <div><label>امتحانی قسم / Type</label><select id="eType"></select></div>
+        </div>
+        <div class="grid3">
+          <div><label>سیشن / Session</label><input id="eSession" placeholder="مثلاً 2027-2028"></div>
+          <div><label>سال / Year</label><input id="eYear" type="number" min="2000" max="2100"></div>
+          <div><label>پاس فیصد / Passing %</label><input id="ePass" type="number" min="0" max="100" value="33"></div>
+        </div>
+        <div class="grid2">
+          <div><label>آغاز / Start date</label><input id="eStart" type="date"></div>
+          <div><label>اختتام / End date</label><input id="eEnd" type="date"></div>
+        </div>
+        <div class="grid2">
+          <div><label>حالت / Status</label>
+            <select id="eStatus"><option value="draft">Draft</option><option value="active">Active</option><option value="closed">Closed</option></select></div>
+          <div><label>تفصیل / Description</label><input id="eDesc"></div>
+        </div>
+        <div class="row" style="justify-content:flex-end">
+          <button class="btn b-save sm" id="eSave">💾 Save</button>
+          <button class="btn b-edit sm" id="eUpdate" hidden>✏️ Update</button>
+          <button class="btn b-cancel sm" id="eCancel">Cancel</button>
+        </div>
+        <p id="eMsg" class="msg"></p>
+      </div>
+      <div class="row">
+        <input id="eSearch" placeholder="🔍 امتحان تلاش کریں / Search examination" style="width:auto;flex:1">
+        <button class="btn b-search sm" id="eSearchBtn">🔍 Search</button>
+        <button class="btn b-refresh sm" id="eRefresh">🔄 Refresh</button>
+      </div>
+      <div id="examList" class="tw"></div>
+    </div>
+  </section>
+</div>
+
+<div id="toast"></div>
+
+<script src="exam.js"></script>
+</body>
+</html>
